@@ -209,7 +209,27 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <div style="height: 1px; background: #2A2A2A"></div>
 <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>S/ 14.50</span></div>
 </div>
-<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #A8A8A8"><b style="color: #FFFFFF">Andrea te marcó como favorito.</b> Podrá pedirte directamente cuando estés cerca.</div>
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 15px">Califica a Andrea</span>
+<sc-if value="{{rateOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 2px">
+<sc-for list="{{paxStars}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 44px; height: 44px; border: none; background: none; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#D9B97E" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
+</sc-for>
+</div>
+<sc-if value="{{hasPaxStars}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{paxTags}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #444444; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{sendPaxRating}}" style="min-height: 44px; border: none; border-radius: 10px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 14px">Enviar calificación</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{rateSent}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #A8A8A8">Gracias. Calificaste a Andrea con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>. Su calificación como pasajera es 4.8.</span>
+</sc-if>
+</div>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <button style="flex: 1; min-height: 56px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px">Retirar hoy</button>
 <button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 800; font-size: 15px">Siguiente viaje</button>
@@ -223,7 +243,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11 };
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false };
   }
   renderVals() {
     const s = this.state;
@@ -248,7 +268,11 @@ class Component extends DCLogic {
       goTrip: () => this.setState({ step: 3, leg: 0 }),
       tripTitle: leg.t, tripSub: leg.sub, tripCta: leg.cta, tripBg: leg.bg,
       advanceTrip: () => s.leg < 2 ? this.setState({ leg: s.leg + 1 }) : this.setState({ step: 4, earned: s.earned + 14.5, trips: s.trips + 1 }),
-      goWaitingAfter: go(1)
+      goWaitingAfter: () => this.setState({ step: 1, paxStars: 0, paxTags: {}, rateSent: false }),
+      rateOpen: !s.rateSent, rateSent: s.rateSent, hasPaxStars: s.paxStars > 0, paxStarsN: s.paxStars,
+      paxStars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.paxStars ? '#D9B97E' : 'none', pick: () => this.setState({ paxStars: n, paxTags: {} }) })),
+      paxTags: (s.paxStars >= 4 ? ['Puntual', 'Amable', 'Respetuosa', 'Cuidó el auto'] : ['Llegó tarde', 'Hizo esperar', 'Trato irrespetuoso', 'Ensució el auto']).map((t) => ({ label: t, on: !!s.paxTags[t], bg: s.paxTags[t] ? '#D9B97E' : 'transparent', fg: s.paxTags[t] ? '#000000' : '#FFFFFF', toggle: () => this.setState({ paxTags: { ...s.paxTags, [t]: !s.paxTags[t] } }) })),
+      sendPaxRating: () => this.setState({ rateSent: true })
     };
   }
 }

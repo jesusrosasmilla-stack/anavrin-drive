@@ -446,7 +446,23 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 48px; height: 48px; border: none; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="32" height="32" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#000000" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
 </sc-for>
 </div>
-<button onClick="{{goHome}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto; flex: none">Listo</button>
+<sc-if value="{{hasStars}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{rateTags}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: none; background: {{t.bg}}; color: {{t.fg}}; font-size: 13px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+<span style="font-weight: 700; font-size: 14px">Agrega una propina para {{driverName}}</span>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{tips}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" style="flex: 1; min-height: 44px; border-radius: 12px; border: none; background: {{t.bg}}; color: {{t.fg}}; font-size: 14px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{rated}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 12px; padding: 12px; font-size: 13px"><b>Gracias por calificar.</b> {{driverName}} también te calificó: tu promedio como pasajero es 4.48.</div>
+</sc-if>
+<button onClick="{{finishRating}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto; flex: none">{{finishLabel}}</button>
 </sc-if>
 
 <!-- ================= SERVICIOS ================= -->
@@ -500,7 +516,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: flex-start; gap: 12px">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1">Jesús Rosas Milla</h1>
-<div style="display: flex; gap: 6px"><span style="background: #F3F3F3; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700">★ 4.48</span><button onClick="{{toggleVerified}}" style="border: none; background: {{verBg}}; color: {{verFg}}; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700; min-height: 28px">{{verLabel}}</button></div></div>
+<div style="display: flex; gap: 6px"><button onClick="{{openMyRating}}" style="border: none; background: #F3F3F3; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700; min-height: 28px; color: #000000">★ 4.48</button><button onClick="{{toggleVerified}}" style="border: none; background: {{verBg}}; color: {{verFg}}; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700; min-height: 28px">{{verLabel}}</button></div></div>
 <div style="width: 64px; height: 64px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; flex: none">JR</div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -747,7 +763,27 @@ button{font:inherit;cursor:pointer}
 <div style="height: 1px; background: #2A2A2A"></div>
 <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>S/ 14.50</span></div>
 </div>
-<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #A8A8A8"><b style="color: #FFFFFF">Andrea te marcó como favorito.</b> Podrá pedirte directamente cuando estés cerca.</div>
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 15px">Califica a Andrea</span>
+<sc-if value="{{rateOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 2px">
+<sc-for list="{{paxStars}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 44px; height: 44px; border: none; background: none; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#D9B97E" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
+</sc-for>
+</div>
+<sc-if value="{{hasPaxStars}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{paxTags}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #444444; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{sendPaxRating}}" style="min-height: 44px; border: none; border-radius: 10px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 14px">Enviar calificación</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{rateSent}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #A8A8A8">Gracias. Calificaste a Andrea con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>. Su calificación como pasajera es 4.8.</span>
+</sc-if>
+</div>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <button style="flex: 1; min-height: 56px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px">Retirar hoy</button>
 <button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 800; font-size: 15px">Siguiente viaje</button>
@@ -774,7 +810,7 @@ class Component extends DCLogic {
       pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
-      actAcct: 'mine', actType: 'all', detail: 'help', toggles: { autoshare: true, pin: false }, completed: []
+      actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: []
     };
   }
   renderVals() {
@@ -937,6 +973,7 @@ class Component extends DCLogic {
       rewards: { title: 'Recompensas', sub: 'Gana puntos en cada viaje.', rows: [val('Tus puntos', s.points.toLocaleString('es-PE')), val('Nivel', 'Oro'), val('Canjea 1,000 pts', 'S/ 10')] },
       promos: { title: 'Promociones', sub: '', rows: [val('LIMA10', '10% en 3 viajes'), val('Primer envío', 'S/ 3 menos')] },
       manage: { title: 'Administra tu cuenta', sub: '', rows: [val('Nombre', 'Jesús Rosas Milla'), val('Celular', s.phone ? '+51 ' + fmtPhone(s.phone) : '+51 9•• ••• 321'), val('Contraseña', '›'), val('Eliminar cuenta', '›')] },
+      myrating: { title: 'Tu calificación: 4.48', sub: 'Los conductores te califican después de cada viaje. Es el promedio de tus últimos 100 viajes.', rows: [val('5 estrellas', '71'), val('4 estrellas', '18'), val('3 estrellas o menos', '11'), val('Lo que más destacan', 'Puntual · Amable'), val('Consejo', 'Espera listo en el punto de recogida')] },
       logout: { title: 'Cerrar sesión', sub: '', rows: [] },
       legal: { title: 'Legal', sub: '', rows: [val('Términos y condiciones', '›'), val('Política de privacidad', '›'), val('Libro de reclamaciones', '›')] },
       renta: { title: 'Renta de autos', sub: 'Muy pronto: alquila un auto por horas o días en Lima.', rows: [sw('rentNotify', 'Avísame cuando esté disponible')] },
@@ -1035,7 +1072,12 @@ class Component extends DCLogic {
       favFill: s.fav ? '#000000' : 'none', favLabel: s.fav ? 'Favorito' : 'Favorito +',
       toggleShare: set({ share: !s.share }), toggleFav: set({ fav: !s.fav }), toggleSos: set({ sos: !s.sos }), sos: s.sos,
       goDone: () => this.setState({ screen: 'done', points: s.points + 145, completed: [{ title: s.dest, when: 'Hoy, 15:' + String(14 + ride.min).padStart(2, '0'), type: ride.g === 'Envíos' ? 'ship' : (ride.g === 'Dos y tres ruedas' ? 'two' : 'ride'), acct: s.profile === 'business' ? 'business' : (s.forOther ? 'family' : 'mine'), price: money(priceOf(ride)), icon: I.car }].concat(s.completed) }),
-      stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n }) })),
+      stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n, rateTags: {} }) })),
+      hasStars: s.stars > 0 && !s.rated, rated: s.rated,
+      rateTags: (s.stars >= 4 ? ['Manejo seguro', 'Auto limpio', 'Puntual', 'Buena ruta', 'Respetó mi ambiente'] : ['Manejo brusco', 'Ruta más larga', 'Auto sucio', 'Llegó tarde', 'Trato descortés']).map((t) => ({ label: t, on: !!s.rateTags[t], ...chip(!!s.rateTags[t]), toggle: () => this.setState({ rateTags: { ...s.rateTags, [t]: !s.rateTags[t] } }) })),
+      tips: [0, 2, 5, 10].map((n) => ({ label: n ? 'S/ ' + n : 'Sin propina', ...chip(s.tip === n), pick: () => this.setState({ tip: n }) })),
+      finishLabel: s.rated || !s.stars ? 'Listo' : 'Enviar calificación' + (s.tip ? ' y S/ ' + s.tip : ''),
+      finishRating: () => (s.rated || !s.stars) ? this.setState({ screen: 'home', stars: 0, rateTags: {}, tip: 0, rated: false }) : this.setState({ rated: true }),
       // Salud
       goHospital: () => this.setState({ screen: 'ride', dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
       toggleNotify: set({ notify: !s.notify }),
@@ -1047,7 +1089,7 @@ class Component extends DCLogic {
       hasNext: s.scheduled && s.actAcct === 'mine', nextTime: s.slot.replace('Mañana ', ''),
       // Cuenta
       verLabel: s.verified ? '✓ Verificado' : 'Verificar identidad', verBg: s.verified ? '#E3F2E8' : '#FFF6E5', verFg: s.verified ? '#1B5E20' : '#6B4A00',
-      toggleVerified: set({ verified: !s.verified }),
+      toggleVerified: set({ verified: !s.verified }), openMyRating: openDetail('myrating'),
       acctTiles: [
         { label: 'Ayuda', icon: I.help, go: openDetail('help') },
         { label: 'Billetera', icon: I.wallet, go: () => this.setState({ screen: 'pay', back: 'account' }) },
@@ -1088,7 +1130,7 @@ APPS['conductor'] = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11 };
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false };
   }
   renderVals() {
     const s = this.state;
@@ -1113,7 +1155,11 @@ class Component extends DCLogic {
       goTrip: () => this.setState({ step: 3, leg: 0 }),
       tripTitle: leg.t, tripSub: leg.sub, tripCta: leg.cta, tripBg: leg.bg,
       advanceTrip: () => s.leg < 2 ? this.setState({ leg: s.leg + 1 }) : this.setState({ step: 4, earned: s.earned + 14.5, trips: s.trips + 1 }),
-      goWaitingAfter: go(1)
+      goWaitingAfter: () => this.setState({ step: 1, paxStars: 0, paxTags: {}, rateSent: false }),
+      rateOpen: !s.rateSent, rateSent: s.rateSent, hasPaxStars: s.paxStars > 0, paxStarsN: s.paxStars,
+      paxStars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.paxStars ? '#D9B97E' : 'none', pick: () => this.setState({ paxStars: n, paxTags: {} }) })),
+      paxTags: (s.paxStars >= 4 ? ['Puntual', 'Amable', 'Respetuosa', 'Cuidó el auto'] : ['Llegó tarde', 'Hizo esperar', 'Trato irrespetuoso', 'Ensució el auto']).map((t) => ({ label: t, on: !!s.paxTags[t], bg: s.paxTags[t] ? '#D9B97E' : 'transparent', fg: s.paxTags[t] ? '#000000' : '#FFFFFF', toggle: () => this.setState({ paxTags: { ...s.paxTags, [t]: !s.paxTags[t] } }) })),
+      sendPaxRating: () => this.setState({ rateSent: true })
     };
   }
 }
@@ -1340,7 +1386,7 @@ class Component extends DCLogic {
   if (window.innerWidth < 900) show('pasajero');
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261219205013';
+  const CURRENT = '20261219205144';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
