@@ -13,10 +13,12 @@
 body{margin:0}
 button{font:inherit;cursor:pointer}
 a{color:#000}a:hover{color:#444}
+[style*="overflow-y: auto"] > *{flex-shrink:0}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #000000; display: flex; flex-direction: column; letter-spacing: -0.01em">
 
+<sc-if value="{{showMap}}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
 <svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
 <rect width="390" height="600" fill="#FFFFFF"></rect>
@@ -159,45 +161,144 @@ a{color:#000}a:hover{color:#444}
 <div style="background: #FFFFFF; color: #000000; font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B08D57"></span>{{points}} pts</div>
 </div>
 </div>
+</sc-if>
 
-<div style="flex: 1; margin-top: -20px; position: relative; background: #FFFFFF; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,0.10); padding: 10px 20px 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div style="flex: 1; min-height: 0; position: relative; background: #FFFFFF; border-radius: {{sheetRadius}}; margin-top: {{sheetMargin}}; box-shadow: {{sheetShadow}}; padding: {{sheetPad}}; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<sc-if value="{{showMap}}" hint-placeholder-val="{{ true }}">
 <div style="width: 40px; height: 4px; border-radius: 2px; background: #D6D6D6; align-self: center; flex: none"></div>
+</sc-if>
 
+<!-- ================= REGISTRO ================= -->
+<sc-if value="{{isAuth}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{authBack}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{authBackGo}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+</sc-if>
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en Lima, al precio que ves</span></div>
+</sc-if>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{authTitle}}</h1>
+<span style="font-size: 14px; color: #5C5C5C">{{authSub}}</span>
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-weight: 700; font-size: 16px">PE +51</div>
+<div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #000000; font-weight: 600; font-size: 18px; letter-spacing: 0.04em; color: {{phoneColor}}">{{phoneShown}}</div>
+</div>
+</sc-if>
+<sc-if value="{{isOtp}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px">
+<sc-for list="{{otpBoxes}}" as="o" hint-placeholder-count="4">
+<div style="width: 56px; height: 60px; border-radius: 12px; border: 2px solid {{o.border}}; background: #F3F3F3; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800">{{o.d}}</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #5C5C5C">Código de prueba: <b>2468</b> · Reenviar SMS en 0:30</span>
+<sc-if value="{{otpBad}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #B71C1C; font-weight: 700">Código incorrecto. Inténtalo de nuevo.</span></sc-if>
+</sc-if>
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Jesús</div>
+<div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Rosas Milla</div>
+</div>
+<button onClick="{{toggleTerms}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; padding: 0; text-align: left; color: #000000; font-size: 14px"><span style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid #000000; background: {{termsBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">{{termsMark}}</span>Acepto los Términos y la Política de privacidad de ANAVRIN</button>
+</sc-if>
+<sc-if value="{{showKeypad}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<button onClick="{{k.press}}" aria-label="{{k.aria}}" style="min-height: 52px; border: none; border-radius: 12px; background: {{k.bg}}; color: #000000; font-size: 22px; font-weight: 700">{{k.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button onClick="{{authNext}}" style="min-height: 56px; border: none; border-radius: 12px; background: {{authCtaBg}}; color: #FFFFFF; font-weight: 700; font-size: 17px; flex: none; margin-top: {{authCtaTop}}">{{authCta}}</button>
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 11px; color: #5C5C5C; text-align: center">Te enviaremos un SMS con un código. Pueden aplicar tarifas de tu operador.</span>
+</sc-if>
+</sc-if>
+
+<!-- ================= INICIO ================= -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
-<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">¿A dónde vamos?</h1>
-<button onClick="{{goChoose}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 8px 0 16px; border: none; border-radius: 999px; background: #F3F3F3; color: #000000; font-size: 17px; font-weight: 600; text-align: left">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="flex: 1">¿A dónde vas?</span>
-<span style="background: #FFFFFF; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700">Ahora</span></button>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">Hola, Jesús. ¿A dónde vamos?</h1>
+<div style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 6px 0 16px; border-radius: 999px; background: #F3F3F3">
+<button onClick="{{goPlan}}" style="flex: 1; display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; background: none; color: #000000; font-size: 17px; font-weight: 600; text-align: left; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>¿A dónde vas?</button>
+<button onClick="{{goPlanLater}}" style="display: flex; align-items: center; gap: 6px; min-height: 42px; border: none; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Más tarde</button>
+</div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<button onClick="{{goChoose}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Reservar</button>
-<button onClick="{{goChoose}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg>Mandados</button>
-<button onClick="{{goChooseElla}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>Ella</button>
-<button onClick="{{goEmerg}}" style="border: none; border-radius: 14px; background: #FDECEC; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800; color: #B71C1C"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D32F2F" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"></path></svg>Salud</button>
+<sc-for list="{{homeShortcuts}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.go}}" style="border: none; border-radius: 14px; background: {{c.bg}}; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: {{c.fg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
+</sc-for>
 </div>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{places}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left">
-<span style="width: 40px; height: 40px; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span>
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #000000">{{p.name}}</span><span style="font-size: 13px; color: #5C5C5C">{{p.sub}}</span></span>
 </button>
 </sc-for>
 </div>
+<button onClick="{{goAcctClub}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; padding: 16px; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 800; font-size: 16px; color: #D9B97E">ANAVRIN Club</span><span style="font-size: 13px; color: #DADADA">10% de vuelta en puntos en cada viaje. Prueba 1 mes gratis.</span></span><span style="width: 44px; height: 44px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 800">A</span></button>
 </sc-if>
 
-<sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
+<!-- ================= PLANIFICAR ================= -->
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 12px">
 <button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #5C5C5C">Precio cerrado · no sube con el tráfico</span></div>
+<span style="font-weight: 800; font-size: 20px; letter-spacing: -0.02em">Planifica tu viaje</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<sc-for list="{{rides}}" as="r" hint-placeholder-count="4">
-<button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px; border-radius: 14px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
-<svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true"><path d="M4 19 L8 11 Q10 8 15 8 H33 Q38 8 41 12 L47 16 Q49 17 49 20 V22 H4 Z" fill="{{r.car}}"></path><path d="M15 10 H25 V15 H11 Z M27 10 H33 Q36 10 38 13 L39 15 H27 Z" fill="#FFFFFF" fill-opacity="0.55"></path><circle cx="14" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle><circle cx="39" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle></svg>
-<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 800; font-size: 16px">{{r.name}}</span><span style="font-size: 12px; color: #5C5C5C">{{r.desc}}</span></span>
-<span style="font-weight: 800; font-size: 16px">{{r.price}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button onClick="{{toggleWhen}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; padding: 0 14px; font-size: 13px; font-weight: 700; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>{{whenLabel}}</button>
+<button onClick="{{toggleForWho}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; padding: 0 14px; font-size: 13px; font-weight: 700; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>{{forWhoLabel}}</button>
+</div>
+<sc-if value="{{whenLater}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{slots}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: none; background: {{t.bg}}; color: {{t.fg}}; font-size: 13px; font-weight: 700">{{t.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{forOther}}" hint-placeholder-val="{{ false }}">
+<div style="background: #F6F6F6; border-radius: 12px; padding: 10px 12px; font-size: 13px">Viaja <b>Rosa Milla (mamá)</b>. Le enviaremos los datos del conductor por SMS.</div>
+</sc-if>
+<div style="display: flex; gap: 12px; align-items: stretch; border: 2px solid #000000; border-radius: 14px; padding: 10px 12px">
+<div style="display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 4px; flex: none"><span style="width: 10px; height: 10px; border-radius: 50%; background: #000000"></span><span style="width: 2px; flex: 1; background: #BDBDBD"></span><span style="width: 10px; height: 10px; background: #000000"></span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600; border-bottom: 1px solid #EEEEEE">Ubicación actual · Av. José Pardo 450</div>
+<sc-for list="{{stops}}" as="st" hint-placeholder-count="0">
+<div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #EEEEEE"><span>Parada {{st.n}} · {{st.name}}</span><button onClick="{{st.remove}}" aria-label="Quitar parada" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F3F3F3; font-weight: 700; color: #000000">×</button></div>
+</sc-for>
+<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 700">{{dest}}</div>
+</div>
+<button onClick="{{addStop}}" aria-label="Agregar parada" style="align-self: center; width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; font-size: 22px; font-weight: 700; color: #000000; flex: none">+</button>
+</div>
+<span style="font-size: 12px; color: #5C5C5C">Hasta 3 paradas. El precio se ajusta con cada parada.</span>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{places}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pickDest}}" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px; color: #000000">{{p.name}}</span><span style="font-size: 12px; color: #5C5C5C">{{p.sub}}</span></span>
 </button>
 </sc-for>
 </div>
+<button onClick="{{goChoose}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; flex: none; margin-top: auto">Ver opciones de viaje</button>
+</sc-if>
+
+<!-- ================= ELEGIR VIAJE ================= -->
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #5C5C5C">{{chooseSub}}</span></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF6E5; color: #6B4A00; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Demanda alta en Miraflores: precios cerrados igual</div>
+<sc-for list="{{rideGroups}}" as="g" hint-placeholder-count="2">
+<span style="font-weight: 800; font-size: 16px; margin-top: 4px">{{g.title}}</span>
+<sc-for list="{{g.items}}" as="r" hint-placeholder-count="2">
+<button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 12px; border-radius: 14px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
+<svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true"><path d="{{r.shape}}" fill="{{r.car}}"></path><circle cx="14" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle><circle cx="39" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 16px">{{r.name}} <span style="font-weight: 600; font-size: 12px; color: #5C5C5C">· {{r.seats}}</span></span><span style="font-size: 12px; color: #000000">{{r.eta}}</span><span style="font-size: 12px; color: #5C5C5C">{{r.desc}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #E3F2E8; color: #1B5E20; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 800">{{r.tag}}</span></sc-if></span>
+<span style="font-weight: 800; font-size: 16px">{{r.price}}</span>
+</button>
+</sc-for>
+</sc-for>
+<sc-if value="{{showMoreBtn}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{showMore}}" style="align-self: center; min-height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #F3F3F3; color: #000000; font-weight: 700; font-size: 15px">Mostrar más opciones</button>
+</sc-if>
 <div style="display: flex; gap: 8px">
 <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; background: #F3F3F3; border-radius: 999px; padding: 0 4px 0 14px; min-height: 48px">
 <span style="font-size: 13px; font-weight: 700">{{paxLabel}}</span>
@@ -211,29 +312,61 @@ a{color:#000}a:hover{color:#444}
 <button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
 </sc-for>
 </div>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<span style="font-size: 12px; font-weight: 700; color: #5C5C5C; width: 62px">Pago</span>
-<sc-for list="{{pays}}" as="m" hint-placeholder-count="3">
-<button onClick="{{m.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
-</sc-for>
+<div style="position: sticky; bottom: -14px; background: #FFFFFF; padding: 8px 0 14px; display: flex; flex-direction: column; gap: 8px; flex: none">
+<button onClick="{{goPay}}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; border: none; background: none; padding: 0; text-align: left; color: #000000"><span style="width: 36px; height: 28px; border-radius: 6px; background: #E3F2E8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #1B5E20">S/</span><span style="flex: 1; font-weight: 700; font-size: 15px">{{payName}} · {{profileLabel}}</span><span style="font-size: 18px">›</span></button>
+<div style="display: flex; gap: 8px">
+<button onClick="{{goRide}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px">{{ctaLabel}}</button>
+<button onClick="{{goPlanLater}}" aria-label="Programar viaje" style="width: 56px; min-height: 56px; border: none; border-radius: 12px; background: #F3F3F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>
 </div>
-<button onClick="{{goRide}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; flex: none">Pedir {{rideName}}</button>
+</div>
 </sc-if>
 
-<sc-if value="{{isRide}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<div style="display: flex; flex-direction: column"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">{{driverWho}} está en camino</span><span style="font-size: 13px; color: #5C5C5C">Llegada estimada 15:04 · {{rideName}}</span></div>
+<!-- ================= PAGO ================= -->
+<sc-if value="{{isPay}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{payBack}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-weight: 800; font-size: 22px; letter-spacing: -0.02em">Billetera y pago</span>
 </div>
+<div style="display: flex; background: #F3F3F3; border-radius: 999px; padding: 4px">
+<button onClick="{{setPersonal}}" style="flex: 1; min-height: 44px; border: none; border-radius: 999px; background: {{personalBg}}; color: #000000; font-weight: 700; font-size: 14px">Personal</button>
+<button onClick="{{setBusiness}}" style="flex: 1; min-height: 44px; border: none; border-radius: 999px; background: {{businessBg}}; color: #000000; font-weight: 700; font-size: 14px">Negocios</button>
+</div>
+<div style="background: #000000; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #BDBDBD">Saldo ANAVRIN</span><span style="font-size: 26px; font-weight: 800">{{balance}}</span></span>
+<button onClick="{{topUp}}" style="min-height: 44px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; padding: 0 16px; font-weight: 800; font-size: 14px">+ Recargar S/ 20</button>
+</div>
+<span style="font-weight: 800; font-size: 16px">Métodos de pago</span>
+<sc-for list="{{payMethods}}" as="m" hint-placeholder-count="4">
+<button onClick="{{m.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 12px; border-radius: 12px; border: 2px solid {{m.border}}; background: #FFFFFF; text-align: left; color: #000000">
+<span style="width: 40px; height: 28px; border-radius: 6px; background: {{m.chip}}; color: {{m.chipFg}}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex: none">{{m.short}}</span>
+<span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{m.label}}</span><span style="font-size: 12px; color: {{m.subColor}}">{{m.sub}}</span></span>
+<span style="font-weight: 800">{{m.check}}</span>
+</button>
+</sc-for>
+<sc-if value="{{cardExpired}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{renewCard}}" style="min-height: 48px; border: 2px solid #B71C1C; border-radius: 12px; background: #FFFFFF; color: #B71C1C; font-weight: 700; font-size: 14px; flex: none">Actualizar tarjeta vencida</button>
+</sc-if>
+<button style="min-height: 48px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 14px; flex: none">+ Agregar tarjeta de crédito o débito</button>
+<span style="font-weight: 800; font-size: 16px">Cupones</span>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; min-height: 48px; border-radius: 12px; background: #F3F3F3; display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #5C5C5C">{{couponText}}</div>
+<button onClick="{{applyCoupon}}" style="min-height: 48px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; padding: 0 16px; font-weight: 700; font-size: 14px">{{couponCta}}</button>
+</div>
+</sc-if>
+
+<!-- ================= EN CAMINO ================= -->
+<sc-if value="{{isRide}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">{{rideHeadline}}</span><span style="font-size: 13px; color: #5C5C5C">{{rideSubline}}</span></div>
 <div style="height: 4px; border-radius: 2px; background: #EEEEEE; overflow: hidden"><div style="width: 35%; height: 100%; background: #000000"></div></div>
 <div style="display: flex; align-items: center; gap: 14px">
 <div style="width: 56px; height: 56px; border-radius: 50%; background: #1A1A1A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex: none; position: relative">{{driverInitial}}<span style="position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: #FFFFFF; color: #000000; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,0.2)">4.9</span></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #5C5C5C">{{carName}} · Verificado</span></div>
 <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 800; font-size: 18px; letter-spacing: 0.04em">ANV-482</span><span style="font-size: 12px; color: #5C5C5C">Placa</span></div>
 </div>
-<div style="display: flex; align-items: center; gap: 8px; background: #F3F3F3; border-radius: 12px; padding: 10px 12px; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"></path></svg><span>Tu ambiente: <b>{{moodSummary}}</b></span></div>
+<div style="display: flex; align-items: center; gap: 8px; background: #F3F3F3; border-radius: 12px; padding: 10px 12px; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"></path></svg><span>Tu ambiente: <b>{{moodSummary}}</b> · Pago: <b>{{payName}}</b></span></div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <button onClick="{{toggleShare}}" style="min-height: 66px; border: none; border-radius: 14px; background: {{shareBg}}; color: {{shareFg}}; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>{{shareLabel}}</button>
-<button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 14px; background: #F3F3F3; color: #000000; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="{{favStroke}}" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
+<button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 14px; background: #F3F3F3; color: #000000; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
 <button onClick="{{toggleSos}}" style="min-height: 66px; border: none; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M12 8v5M12 16v.5"></path></svg>SOS</button>
 </div>
 <sc-if value="{{sos}}" hint-placeholder-val="{{ false }}">
@@ -245,6 +378,7 @@ a{color:#000}a:hover{color:#444}
 </div>
 </sc-if>
 
+<!-- ================= SALUD ================= -->
 <sc-if value="{{isEmerg}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 12px">
 <button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -257,90 +391,441 @@ a{color:#000}a:hover{color:#444}
 </div>
 <button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 17px; flex: none">Llevarme ahora con prioridad</button>
 <button onClick="{{toggleNotify}}" style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: none; border-radius: 12px; background: {{notifyBg}}; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{notifyLabel}}</span><span style="font-size: 12px; color: #5C5C5C">Reciben tu ubicación y datos médicos</span></span></button>
-<button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"></path><path d="M10 13v3a5 5 0 0 0 10 0v-2"></path><circle cx="20" cy="12" r="2"></circle></svg><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #5C5C5C">Un profesional de salud va a tu ubicación</span></span><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 800">PRONTO</span></button>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #5C5C5C">Un profesional de salud va a tu ubicación</span></span><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 800">PRONTO</span></button>
 <a href="tel:106" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #F3F3F3; color: #000000; font-weight: 700; font-size: 15px; text-decoration: none; flex: none">Llamar al SAMU 106</a>
 </sc-if>
 
+<!-- ================= LLEGADA ================= -->
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Llegaste a {{dest}}</span><span style="font-size: 14px; color: #5C5C5C">Pagaste {{ridePrice}} con {{payName}}, el mismo precio que viste al pedir.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Llegaste a {{dest}}</span><span style="font-size: 14px; color: #5C5C5C">Pagaste {{ridePrice}} con {{payName}}, el mismo precio que viste al pedir. Ganaste 145 puntos.</span></div>
 <span style="font-weight: 700; font-size: 15px">¿Cómo estuvo tu viaje con {{driverName}}?</span>
 <div style="display: flex; gap: 2px">
 <sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
-<button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 48px; height: 48px; border: none; background: none; padding: 0"><svg width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#000000" stroke-width="1.5" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"></path></svg></button>
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 48px; height: 48px; border: none; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="32" height="32" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#000000" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
 </sc-for>
 </div>
+<button onClick="{{goHome}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto; flex: none">Listo</button>
+</sc-if>
+
+<!-- ================= SERVICIOS ================= -->
+<sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em">Servicios</h1>
+<span style="font-weight: 800; font-size: 16px">Muévete por Lima</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{services}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.go}}" style="position: relative; border: none; border-radius: 14px; background: {{c.bg}}; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 700; color: {{c.fg}}; padding: 6px"><sc-if value="{{c.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 6px; background: #000000; color: #D9B97E; border-radius: 6px; padding: 1px 5px; font-size: 9px; font-weight: 800">{{c.badge}}</span></sc-if><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
+</sc-for>
 </div>
-<div style="background: #000000; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 700; font-size: 15px">Puntos ANAVRIN</span><span style="color: #D9B97E; font-weight: 800; font-size: 24px">+145</span></div>
-<div style="height: 6px; border-radius: 999px; background: #2E2E2E; overflow: hidden"><div style="width: 78%; height: 100%; background: #D9B97E"></div></div>
-<div style="font-size: 12px; color: #C7C7C7">Te faltan 360 puntos para el nivel Oro: prioridad en horas punta y 10% de descuento.</div>
+<span style="font-weight: 800; font-size: 16px">Para ti y los tuyos</span>
+<sc-for list="{{servicesWide}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; border: none; border-radius: 14px; background: #F3F3F3; padding: 14px; text-align: left; color: #000000; flex: none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 15px">{{c.label}}</span><span style="font-size: 12px; color: #5C5C5C">{{c.sub}}</span></span></button>
+</sc-for>
+</sc-if>
+
+<!-- ================= ACTIVIDAD ================= -->
+<sc-if value="{{isActivity}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em">Actividad</h1>
+<span style="font-size: 12px; font-weight: 700; color: #5C5C5C">CUENTA</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{actAccounts}}" as="m" hint-placeholder-count="4">
+<button onClick="{{m.pick}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
+</sc-for>
 </div>
-<button onClick="{{goHome}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto">Listo</button>
+<span style="font-size: 12px; font-weight: 700; color: #5C5C5C">TIPO</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{actTypes}}" as="m" hint-placeholder-count="6">
+<button onClick="{{m.pick}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{ false }}">
+<span style="font-weight: 800; font-size: 16px">Próximos</span>
+<div style="display: flex; align-items: center; gap: 12px; background: #F3F3F3; border-radius: 14px; padding: 12px"><span style="width: 44px; height: 44px; border-radius: 12px; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px">{{nextTime}}</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700">Viaje programado a {{dest}}</span><span style="font-size: 12px; color: #5C5C5C">Te avisaremos 10 min antes</span></span></div>
+</sc-if>
+<span style="font-weight: 800; font-size: 16px">Pasados</span>
+<sc-for list="{{history}}" as="h" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EEEEEE; padding: 10px 0">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{h.icon}}"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{h.title}}</span><span style="font-size: 12px; color: #5C5C5C">{{h.when}} · {{h.kind}}</span></span>
+<span style="font-weight: 800; font-size: 14px">{{h.price}}</span>
+</div>
+</sc-for>
+<sc-if value="{{historyEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="background: #F6F6F6; border-radius: 14px; padding: 20px; text-align: center; font-size: 14px; color: #5C5C5C">No hay actividad con estos filtros todavía.</div>
+</sc-if>
+</sc-if>
+
+<!-- ================= CUENTA ================= -->
+<sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1">Jesús Rosas Milla</h1>
+<div style="display: flex; gap: 6px"><span style="background: #F3F3F3; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700">★ 4.48</span><button onClick="{{toggleVerified}}" style="border: none; background: {{verBg}}; color: {{verFg}}; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700; min-height: 28px">{{verLabel}}</button></div></div>
+<div style="width: 64px; height: 64px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; flex: none">JR</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{acctTiles}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 10px; min-height: 60px; border: none; border-radius: 14px; background: #F3F3F3; padding: 0 14px; font-size: 15px; font-weight: 700; color: #000000; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
+</sc-for>
+</div>
+<sc-for list="{{acctCards}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: {{c.bg}}; color: {{c.fg}}; padding: 16px; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 800; font-size: 16px">{{c.title}}</span><span style="font-size: 13px; opacity: 0.8">{{c.sub}}</span></span><span style="min-width: 48px; height: 48px; border-radius: 50%; border: 3px solid {{c.ring}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; padding: 0 4px">{{c.badge}}</span></button>
+</sc-for>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{acctList}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left; color: #000000">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{c.label}}</span><sc-if value="{{c.sub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5C5C5C">{{c.sub}}</span></sc-if></span>
+<sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}"><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 800">NUEVO</span></sc-if>
+</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #5C5C5C">ANAVRIN DRIVE · prototipo v0.3</span>
+</sc-if>
+
+<!-- ================= DETALLE DE CUENTA ================= -->
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goAccount}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-weight: 800; font-size: 22px; letter-spacing: -0.02em">{{detail.title}}</span>
+</div>
+<span style="font-size: 14px; color: #5C5C5C">{{detail.sub}}</span>
+<sc-for list="{{detail.rows}}" as="d" hint-placeholder-count="3">
+<button onClick="{{d.toggle}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border: none; border-radius: 12px; background: #F3F3F3; text-align: left; color: #000000; flex: none">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{d.label}}</span><span style="font-size: 12px; color: #5C5C5C">{{d.sub}}</span></span>
+<sc-if value="{{d.isSwitch}}" hint-placeholder-val="{{ true }}"><span style="width: 48px; height: 28px; border-radius: 999px; background: {{d.track}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{d.knob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></sc-if>
+<sc-if value="{{d.value}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 800; font-size: 14px">{{d.value}}</span></sc-if>
+</button>
+</sc-for>
 </sc-if>
 
 </div>
+
+<sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Secciones" style="flex: none; display: flex; justify-content: space-around; align-items: center; padding: 8px 10px 14px; background: #FFFFFF; border-top: 1px solid #EEEEEE">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.go}}" aria-current="{{t.current}}" style="flex: 1; min-height: 52px; border: none; border-radius: 999px; background: {{t.bg}}; color: #000000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: {{t.weight}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{t.icon}}"></path></svg>{{t.label}}</button>
+</sc-for>
+</nav>
+</sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, dest: 'Larcomar', ride: 'go', moods: { silencio: true, musica: false, frio: true }, pay: 'yape', pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240 };
+    this.state = {
+      screen: 'welcome', back: 'home', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
+      moods: { silencio: true, musica: false, frio: true }, pay: 'efectivo', profile: 'personal',
+      pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
+      when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
+      balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
+      actAcct: 'mine', actType: 'all', detail: 'help', toggles: { autoshare: true, pin: false }, completed: []
+    };
   }
   renderVals() {
     const s = this.state;
-    const go = (step) => () => this.setState({ step, sos: false });
-    const rideList = [
-      { id: 'go', name: 'Go', desc: '4 asientos · 3 min', price: 'S/ 14.50', car: '#3A3A3A', carName: 'Toyota Yaris gris' },
-      { id: 'ella', name: 'Ella', desc: 'Conductoras mujeres · 5 min', price: 'S/ 15.90', car: '#7A5C8E', carName: 'Kia Rio blanco' },
-      { id: 'confort', name: 'Confort', desc: 'Autos nuevos y amplios · 4 min', price: 'S/ 19.80', car: '#5E6B78', carName: 'Hyundai Tucson gris' },
-      { id: 'black', name: 'Black', desc: 'Premium, conductor top · 6 min', price: 'S/ 32.00', car: '#000000', carName: 'Mercedes Clase C negro' }
+    const set = (p) => () => this.setState(p);
+    const fmtPhone = (d) => [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(' ');
+    const I = {
+      car: 'M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16v3h-2v-2H7v2H5zM8 14h.01M16 14h.01',
+      moto: 'M5 14a3 3 0 1 0 0 6 3 3 0 1 0 0-6M19 14a3 3 0 1 0 0 6 3 3 0 1 0 0-6M5 17h3l4-6h4l3 6M14 7h3',
+      mototaxi: 'M3 8h12v8H3zM5 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4M13 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4M15 12h3l2 4h-2M19 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+      box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+      cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+      shield: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
+      cross: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+      elder: 'M12 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4M12 9v5l-3 7M12 14l3 7M17 11v10',
+      teen: 'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6 21c1-5 3-8 6-8s5 3 6 8',
+      paw: 'M7 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M17 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M10 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M14 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z',
+      seats: 'M4 18v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6M4 18h16M7 9V6M17 9V6',
+      wheel: 'M11 2a2 2 0 1 0 0 4 2 2 0 1 0 0-4M11 7v6h6l2 6M8 10a6 6 0 1 0 7 8',
+      key: 'M15 5a3 3 0 1 0 0 6 3 3 0 1 0 0-6M13 10l-8 8v3h3l1-1v-2h2v-2h2l1-1',
+      road: 'M8 3l-4 18M16 3l4 18M12 5v3M12 11v3M12 17v3',
+      star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+      home: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
+      grid: 'M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z',
+      receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+      user: 'M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8M4 21c1-4 4-6 8-6s7 2 8 6',
+      help: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.01',
+      wallet: 'M3 7h16v12H3zM3 7l12-3v3M15 13h4',
+      mail: 'M3 5h18v14H3zM3 5l9 7 9-7',
+      family: 'M8 5a2 2 0 1 0 0 4 2 2 0 1 0 0-4M16 5a2 2 0 1 0 0 4 2 2 0 1 0 0-4M4 20c0-4 2-7 4-7s4 3 4 7M12 20c0-4 2-7 4-7s4 3 4 7',
+      gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
+      contacts: 'M5 3h14v18H5zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4M9 17c.5-2 1.5-3 3-3s2.5 1 3 3',
+      brief: 'M3 8h18v12H3zM9 8V5h6v3',
+      building: 'M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2',
+      trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 4M16 6h4a4 4 0 0 1-4 4M12 13v4M8 21h8',
+      tag: 'M3 12V4h8l10 10-8 8zM7 8h.01',
+      info: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v6M12 7v.01',
+      clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 8v4l3 2',
+      pin: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+      bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+      venus: 'M12 3a5 5 0 1 0 0 10 5 5 0 1 0 0-10M12 13v8M9 18h6'
+    };
+    const SEDAN = 'M4 19 L8 11 Q10 8 15 8 H33 Q38 8 41 12 L47 16 Q49 17 49 20 V22 H4 Z';
+    const VAN = 'M4 22 V10 Q4 6 8 6 H38 Q42 6 44 10 L49 16 V22 Z';
+    const BIKE = 'M10 22 L20 12 H30 L36 18 H44 V22 Z';
+    const all = [
+      { id: 'acceso', g: 'Accesibilidad', name: 'Acceso', seats: '4 + silla', min: 7, base: 16.2, car: '#1F5FAD', shape: VAN, desc: 'Van con rampa para silla de ruedas', carName: 'Van accesible con rampa' },
+      { id: 'go', g: 'Recomendados', name: 'Go', seats: '4', min: 3, base: 14.5, car: '#3A3A3A', shape: SEDAN, desc: 'Viajes económicos de todos los días', carName: 'Toyota Yaris gris' },
+      { id: 'prioridad', g: 'Recomendados', name: 'Prioridad', seats: '4', min: 2, base: 16.9, car: '#3A3A3A', shape: SEDAN, desc: 'Te recogen primero', carName: 'Toyota Corolla blanco' },
+      { id: 'confort', g: 'Recomendados', name: 'Confort', seats: '4', min: 5, base: 15.9, car: '#5E6B78', shape: SEDAN, desc: 'Autos nuevos y con más espacio', tag: 'Buena oferta', carName: 'Hyundai Tucson gris' },
+      { id: 'espera', g: 'Recomendados', name: 'Espera y Ahorra', seats: '4', min: 12, range: '7-16 min', base: 11.0, car: '#8A8A8A', shape: SEDAN, desc: 'Espera un poco y paga menos', carName: 'Kia Picanto plata' },
+      { id: 'pet', g: 'Popular', name: 'Pet', seats: '4', min: 8, base: 16.4, car: '#6B5B3E', shape: SEDAN, desc: 'Viaja con tu mascota', carName: 'Nissan Kicks beige' },
+      { id: 'ella', g: 'Popular', name: 'Ella', seats: '4', min: 5, base: 15.9, car: '#7A5C8E', shape: SEDAN, desc: 'Conductoras mujeres', carName: 'Kia Rio blanco' },
+      { id: 'black', g: 'Premium', name: 'Black', seats: '4', min: 6, base: 32.0, car: '#000000', shape: SEDAN, desc: 'Autos de prestigio, conductor top', carName: 'Mercedes Clase C negro' },
+      { id: 'xl', g: 'Más asientos', name: 'XL', seats: '6', min: 9, base: 22.9, car: '#2F3E4E', shape: VAN, desc: 'Grupos de hasta 6 con maletas', carName: 'Toyota Innova azul' },
+      { id: 'moto', g: 'Dos y tres ruedas', name: 'Moto', seats: '1', min: 2, base: 7.5, car: '#B71C1C', shape: BIKE, desc: 'Esquiva el tráfico', carName: 'Honda CB190 roja' },
+      { id: 'mototaxi', g: 'Dos y tres ruedas', name: 'Mototaxi', seats: '3', min: 4, base: 6.0, car: '#D9A400', shape: VAN, desc: 'Para trayectos cortos en tu distrito', carName: 'Bajaj RE amarillo' },
+      { id: 'envio_moto', g: 'Envíos', name: 'Envíos Moto', seats: 'paquete', min: 10, base: 6.9, car: '#B71C1C', shape: BIKE, desc: 'Artículos pequeños, económico', carName: 'Honda Wave roja' },
+      { id: 'envio_auto', g: 'Envíos', name: 'Envíos Auto', seats: 'paquete', min: 9, base: 11.9, car: '#3A3A3A', shape: SEDAN, desc: 'Envía o recibe artículos', carName: 'Toyota Yaris gris' }
     ];
-    if (s.acc) rideList.unshift({ id: 'acceso', name: 'Acceso', desc: 'Rampa para silla de ruedas · 7 min', price: 'S/ 16.20', car: '#1F5FAD', carName: 'Van accesible con rampa' });
-    const ride = rideList.find((r) => r.id === s.ride) || rideList[0];
+    const list = all.filter((r) => r.id !== 'acceso' || s.acc);
+    const ride = list.find((r) => r.id === s.ride) || list[1] || list[0];
+    const money = (n) => 'S/ ' + n.toFixed(2);
+    const priceOf = (r) => (r.base + 3 * s.stops.length) * (s.coupon ? 0.9 : 1);
+    const clock = (m) => { const t = 15 * 60 + m; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const groupsOrder = ['Accesibilidad', 'Recomendados', 'Popular', 'Premium', 'Más asientos', 'Dos y tres ruedas', 'Envíos'];
+    let groups = groupsOrder.map((g) => ({ title: g, items: list.filter((r) => r.g === g) })).filter((g) => g.items.length);
+    const showMoreBtn = !s.showAll && groups.length > 2 && groups.slice(0, 2).some((g) => g.items.some((r) => r.id === s.ride));
+    if (showMoreBtn) groups = groups.slice(0, 2);
+    const rideGroups = groups.map((g) => ({ title: g.title, items: g.items.map((r) => ({
+      ...r, price: money(priceOf(r)),
+      eta: (r.range || r.min + ' min') + ' · llegas ' + clock(r.min + 14 + 4 * s.stops.length),
+      tag: r.tag || '', border: r.id === ride.id ? '#000000' : 'transparent', bg: r.id === ride.id ? '#F6F6F6' : '#FFFFFF',
+      pick: () => this.setState({ ride: r.id })
+    })) }));
+
     const moodList = [{ id: 'silencio', label: 'Silencio' }, { id: 'musica', label: 'Música' }, { id: 'frio', label: 'Aire frío' }];
-    const payList = [{ id: 'yape', label: 'Yape' }, { id: 'efectivo', label: 'Efectivo' }, { id: 'tarjeta', label: 'Tarjeta' }];
-    const isElla = s.ride === 'ella';
     const on = moodList.filter((m) => s.moods[m.id]).map((m) => m.label);
-    const views = ['0 60 390 430', '0 232 390 220', '0 110 390 380', '0 230 390 300', '0 120 390 300'];
+    const payDefs = [
+      { id: 'saldo', label: 'Saldo ANAVRIN', short: 'A', chip: '#000000', chipFg: '#D9B97E', sub: money(s.balance) + ' disponible' },
+      { id: 'efectivo', label: 'Efectivo', short: 'S/', chip: '#E3F2E8', chipFg: '#1B5E20', sub: 'Paga al conductor' },
+      { id: 'yape', label: 'Yape', short: 'YAPE', chip: '#6A1B9A', chipFg: '#FFFFFF', sub: '+51 9•• ••• 321' },
+      { id: 'plin', label: 'Plin', short: 'PLIN', chip: '#00ACC1', chipFg: '#FFFFFF', sub: '+51 9•• ••• 321' },
+      { id: 'visa', label: 'Visa •• 4821', short: 'VISA', chip: '#1A237E', chipFg: '#FFFFFF', sub: s.cardOk ? 'Vence 08/29' : 'Vencida. Actualízala para usarla', bad: !s.cardOk },
+      { id: 'master', label: 'Mastercard •• 1190', short: 'MC', chip: '#E65100', chipFg: '#FFFFFF', sub: 'Tarjeta de la empresa' }
+    ];
+    const payName = (payDefs.find((p) => p.id === s.pay) || payDefs[1]).label;
+
+    const places = [
+      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', icon: I.clock },
+      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', icon: I.home },
+      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', icon: I.brief },
+      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', icon: I.clock }
+    ].map((p) => ({ ...p, go: () => this.setState({ screen: 'plan', dest: p.name }), pickDest: () => this.setState({ dest: p.name }) }));
+
+    const preset = (id, extra) => () => this.setState({ screen: 'plan', ride: id, acc: id === 'acceso' ? true : s.acc, showAll: true, ...(extra || {}) });
+    const openDetail = (id) => () => this.setState({ screen: 'detail', detail: id });
+    const homeShortcuts = [
+      { label: 'Viaje', icon: I.car, go: preset('go') },
+      { label: 'Moto', icon: I.moto, go: preset('moto') },
+      { label: 'Envíos', icon: I.box, go: preset('envio_moto') },
+      { label: 'Salud', icon: I.cross, go: set({ screen: 'emerg' }), bg: '#FDECEC', fg: '#B71C1C' }
+    ].map((c) => ({ bg: '#F3F3F3', fg: '#000000', ...c }));
+    const services = [
+      { label: 'Viaje', icon: I.car, go: preset('go') },
+      { label: 'Moto', icon: I.moto, go: preset('moto') },
+      { label: 'Mototaxi', icon: I.mototaxi, go: preset('mototaxi') },
+      { label: 'Envíos', icon: I.box, go: preset('envio_moto') },
+      { label: 'Reservar', icon: I.cal, go: preset('go', { when: 'later' }) },
+      { label: 'Ella', icon: I.venus, go: preset('ella') },
+      { label: 'Pet', icon: I.paw, go: preset('pet') },
+      { label: 'XL', icon: I.seats, go: preset('xl') },
+      { label: 'Black', icon: I.star, go: preset('black'), bg: '#000000', fg: '#D9B97E' },
+      { label: 'Acceso', icon: I.wheel, go: preset('acceso') },
+      { label: 'Salud', icon: I.cross, go: set({ screen: 'emerg' }), bg: '#FDECEC', fg: '#B71C1C', badge: '24 h' },
+      { label: 'Renta', icon: I.key, go: openDetail('renta'), badge: 'PRONTO' }
+    ].map((c) => ({ bg: '#F3F3F3', fg: '#000000', badge: '', ...c }));
+    const servicesWide = [
+      { label: 'Adultos mayores', sub: 'Viajes con ayuda y letra grande, pide por ellos', icon: I.elder, go: openDetail('elder') },
+      { label: 'Teens', sub: 'Cuenta para adolescentes con seguimiento de los padres', icon: I.teen, go: openDetail('teens') },
+      { label: 'Viajes largos', sub: 'Lima a Ica, Paracas, Huacho y más, precio cerrado', icon: I.road, go: openDetail('largos') }
+    ];
+
+    // Actividad
+    const acctF = [['mine', 'Mis pedidos'], ['business', 'Negocios'], ['family', 'Familiar'], ['delegate', 'Delegado']];
+    const typeF = [['all', 'Todo'], ['ride', 'Viajes'], ['ship', 'Envíos'], ['two', 'Dos ruedas'], ['rent', 'Renta de autos'], ['long', 'Viajes largos']];
+    const kindName = { ride: 'Viaje', ship: 'Envío', two: 'Dos ruedas', rent: 'Renta', long: 'Viaje largo' };
+    const hist = s.completed.concat([
+      { title: 'Larcomar', when: '18 dic, 19:40', type: 'ride', acct: 'mine', price: 'S/ 14.50', icon: I.car },
+      { title: 'Envío a Surco', when: '17 dic, 12:10', type: 'ship', acct: 'mine', price: 'S/ 11.90', icon: I.box },
+      { title: 'Moto a San Isidro', when: '15 dic, 08:05', type: 'two', acct: 'mine', price: 'S/ 7.50', icon: I.moto },
+      { title: 'Aeropuerto Jorge Chávez', when: '12 dic, 05:20', type: 'ride', acct: 'business', price: 'S/ 48.00', icon: I.car },
+      { title: 'Mamá a Clínica Delgado', when: '10 dic, 10:30', type: 'ride', acct: 'family', price: 'S/ 16.20', icon: I.car },
+      { title: 'Lima a Paracas', when: '2 dic, 07:00', type: 'long', acct: 'mine', price: 'S/ 290.00', icon: I.road }
+    ]);
+    const history = hist.filter((h) => h.acct === s.actAcct && (s.actType === 'all' || h.type === s.actType)).map((h) => ({ ...h, kind: kindName[h.type] }));
+    const chip = (active) => ({ bg: active ? '#000000' : '#F3F3F3', fg: active ? '#FFFFFF' : '#000000' });
+
+    // Cuenta
+    const T = s.toggles;
+    const sw = (key, label, sub) => ({ label, sub: sub || '', isSwitch: true, value: '', track: T[key] ? '#000000' : '#BDBDBD', knob: T[key] ? 23 : 3, toggle: () => this.setState({ toggles: { ...T, [key]: !T[key] } }) });
+    const val = (label, value, sub) => ({ label, value, sub: sub || '', isSwitch: false, toggle: () => {} });
+    const details = {
+      help: { title: 'Ayuda', sub: 'Te respondemos en español las 24 horas.', rows: [val('Problema con un viaje', '›'), val('Cobros y reembolsos', '›'), val('Objetos perdidos', '›'), val('Accesibilidad', '›'), val('Hablar con un agente', '24 h')] },
+      safety: { title: 'Seguridad', sub: 'Herramientas que te cuidan en cada viaje.', rows: [sw('autoshare', 'Compartir viaje automáticamente', 'Con tus contactos de confianza, de noche'), sw('pin', 'PIN al subir al auto', 'Confirma que es tu conductor'), sw('audio', 'Grabar audio del viaje', 'Cifrado, solo lo escucha soporte'), val('Contactos de confianza', '2')] },
+      inbox: { title: 'Buzón', sub: 'Mensajes y recibos de ANAVRIN.', rows: [val('Recibo de tu viaje a Larcomar', 'Hoy'), val('Nuevo: ANAVRIN Ella en Surco', 'Ayer'), val('Tu cupón LIMA10 vence pronto', '15 dic')] },
+      club: { title: 'ANAVRIN Club', sub: 'Membresía con beneficios en cada viaje. S/ 14.90 al mes.', rows: [val('Puntos extra', '10%'), val('Sin recargo por demanda alta', '3 al mes'), val('Prioridad en el aeropuerto', 'Incluido'), sw('club', 'Activar prueba gratis de 1 mes', 'Cancela cuando quieras')] },
+      pass: { title: 'Pase Viajero', sub: 'Ahorra en viajes al aeropuerto y entre ciudades.', rows: [val('Viajes al aeropuerto', 'S/ 5 menos'), val('Viajes largos', '8% menos'), sw('pass', 'Activar pase', 'S/ 9.90 al mes')] },
+      privacy: { title: 'Revisión de privacidad', sub: 'Decide qué datos usamos.', rows: [sw('locTrip', 'Ubicación solo durante el viaje'), sw('ads', 'Promociones personalizadas'), sw('partners', 'Compartir datos con aliados')] },
+      co2: { title: 'Ahorro de CO₂', sub: 'Elige Moto, Espera y Ahorra o viajes compartidos para reducir emisiones.', rows: [val('Este mes', '1.2 kg'), val('Total', '4.8 kg')] },
+      refer: { title: 'Refiere a tus amistades', sub: 'Tú y tu amigo ganan S/ 10 en su primer viaje.', rows: [val('Tu código', 'JESUS10'), val('Amigos invitados', '0'), val('Ganado', 'S/ 0.00')] },
+      family: { title: 'Familia', sub: 'Administra cuentas de adolescentes, adultos y personas mayores.', rows: [val('Rosa Milla (mamá)', 'Adulto mayor'), val('Agregar adolescente', '+'), sw('famPay', 'Pagar sus viajes con mi método de pago')] },
+      settings: { title: 'Configuración', sub: '', rows: [val('Idioma', 'Español'), val('Lugares guardados', '3'), sw('dark', 'Modo oscuro'), sw('promoNotif', 'Avisos de promociones')] },
+      elder: { title: 'Adultos mayores', sub: 'Una experiencia más sencilla para personas mayores.', rows: [sw('bigText', 'Letra grande'), sw('luggage', 'Conductor ayuda con el equipaje'), sw('callConfirm', 'Llamada para confirmar el viaje'), val('Pedir un viaje para Rosa', '›')] },
+      teens: { title: 'Teens', sub: 'Invita a tu adolescente (13 a 17 años) a tener su propia cuenta.', rows: [sw('teenTrack', 'Ver sus viajes en vivo'), sw('teenPin', 'PIN obligatorio al subir'), val('Enviar invitación', '›')] },
+      contacts: { title: 'Contactos', sub: 'Personas para compartir viajes o pedir por ellas.', rows: [val('Rosa Milla', 'Mamá'), val('Carlos Rosas', 'Hermano'), val('Agregar contacto', '+')] },
+      groups: { title: 'Grupos guardados', sub: 'Pide un XL para tu grupo en un toque.', rows: [val('Oficina', '4 personas'), val('Familia', '3 personas'), val('Crear grupo', '+')] },
+      business: { title: 'Perfil de negocios', sub: 'Separa y automatiza los gastos de trabajo.', rows: [val('Centro de costos', 'Ingeniería'), val('Método de pago', 'Mastercard •• 1190'), sw('bizAuto', 'Usar en días laborables de 8 a 19 h')] },
+      empresas: { title: 'ANAVRIN Empresas', sub: 'Movilidad para el equipo de tu empresa con facturación mensual.', rows: [val('Factura electrónica', 'SUNAT'), val('Solicitar demo', '›')] },
+      rewards: { title: 'Recompensas', sub: 'Gana puntos en cada viaje.', rows: [val('Tus puntos', s.points.toLocaleString('es-PE')), val('Nivel', 'Oro'), val('Canjea 1,000 pts', 'S/ 10')] },
+      promos: { title: 'Promociones', sub: '', rows: [val('LIMA10', '10% en 3 viajes'), val('Primer envío', 'S/ 3 menos')] },
+      manage: { title: 'Administra tu cuenta', sub: '', rows: [val('Nombre', 'Jesús Rosas Milla'), val('Celular', s.phone ? '+51 ' + fmtPhone(s.phone) : '+51 9•• ••• 321'), val('Contraseña', '›'), val('Eliminar cuenta', '›')] },
+      logout: { title: 'Cerrar sesión', sub: '', rows: [] },
+      legal: { title: 'Legal', sub: '', rows: [val('Términos y condiciones', '›'), val('Política de privacidad', '›'), val('Libro de reclamaciones', '›')] },
+      renta: { title: 'Renta de autos', sub: 'Muy pronto: alquila un auto por horas o días en Lima.', rows: [sw('rentNotify', 'Avísame cuando esté disponible')] },
+      largos: { title: 'Viajes largos', sub: 'Precio cerrado, conductor descansado, peajes incluidos.', rows: [val('Lima a Ica', 'S/ 320'), val('Lima a Paracas', 'S/ 290'), val('Lima a Huacho', 'S/ 210')] }
+    };
+    const detail = details[s.detail] || details.help;
+
+
+    // Registro con número de celular
+    const authScreens = ['welcome', 'otp', 'profile'];
+    const phoneOk = /^9\d{8}$/.test(s.phone);
+    const press = (ch) => () => {
+      if (s.screen === 'welcome') {
+        const ph = ch === 'del' ? s.phone.slice(0, -1) : (s.phone.length < 9 ? s.phone + ch : s.phone);
+        this.setState({ phone: ph });
+      } else if (s.screen === 'otp') {
+        const o = ch === 'del' ? s.otp.slice(0, -1) : (s.otp.length < 4 ? s.otp + ch : s.otp);
+        if (o.length === 4) { if (o === '2468') this.setState({ otp: '', otpBad: false, screen: 'profile' }); else this.setState({ otp: '', otpBad: true }); }
+        else this.setState({ otp: o, otpBad: false });
+      }
+    };
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
+      label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Borrar' : (k || 'vacío'), bg: k ? '#F3F3F3' : 'transparent', press: k ? press(k) : () => {}
+    }));
+    const authCfg = {
+      welcome: { t: 'Ingresa tu número de celular', sub: 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: 'Continuar', ok: phoneOk, next: () => phoneOk && this.setState({ screen: 'otp', otp: '', otpBad: false }) },
+      otp: { t: 'Ingresa el código de 4 dígitos', sub: 'Te lo enviamos por SMS al +51 ' + fmtPhone(s.phone) + '.', cta: 'Cambiar número', ok: true, next: () => this.setState({ screen: 'welcome' }) },
+      profile: { t: '¿Cómo te llamas?', sub: 'Tu conductor verá tu nombre al recogerte.', cta: 'Empezar a viajar', ok: s.terms, next: () => s.terms && this.setState({ screen: 'home' }) }
+    };
+    const ac = authCfg[s.screen] || authCfg.welcome;
+    const sc = s.screen;
+    const mapScreens = { home: [330, '0 60 390 430'], choose: [200, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
+    const mp = mapScreens[sc];
+    const tabScreens = ['home', 'services', 'activity', 'account', 'detail'];
+    const tabOf = { home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
+    const isElla = ride.id === 'ella';
+    const later = s.when === 'later';
     return {
-      mapH: [430, 220, 380, 300, 300][s.step], vb: views[s.step],
-      showCars: s.step === 0 || s.step === 4, showRoute: s.step > 0 && s.step < 4, showHosp: s.step === 4, showCar: s.step === 2,
-      isHome: s.step === 0, isChoose: s.step === 1, isRide: s.step === 2, isDone: s.step === 3, isEmerg: s.step === 4,
+      isAuth: authScreens.includes(sc), isWelcome: sc === 'welcome', isOtp: sc === 'otp', isProfile: sc === 'profile',
+      authBack: sc !== 'welcome', authBackGo: () => this.setState({ screen: sc === 'profile' ? 'otp' : 'welcome' }),
+      authTitle: ac.t, authSub: ac.sub, authCta: ac.cta, authNext: ac.next,
+      authCtaBg: sc === 'otp' ? '#5C5C5C' : (ac.ok ? '#000000' : '#BDBDBD'), authCtaTop: sc === 'profile' ? 'auto' : '0',
+      showKeypad: sc === 'welcome' || sc === 'otp', keys,
+      phoneShown: s.phone ? fmtPhone(s.phone) : '9•• ••• •••', phoneColor: s.phone ? '#000000' : '#9E9E9E',
+      otpBoxes: [0, 1, 2, 3].map((i) => ({ d: s.otp[i] || '', border: i === s.otp.length ? '#000000' : 'transparent' })), otpBad: s.otpBad,
+      toggleTerms: set({ terms: !s.terms }), termsBg: s.terms ? '#000000' : '#FFFFFF', termsMark: s.terms ? '✓' : '',
+      showMap: !!mp, mapH: mp ? mp[0] : 0, vb: mp ? mp[1] : '0 0 390 300',
+      sheetRadius: mp ? '20px 20px 0 0' : '0', sheetMargin: mp ? '-20px' : '0', sheetShadow: mp ? '0 -6px 24px rgba(0,0,0,0.10)' : 'none', sheetPad: mp ? '10px 20px 14px' : '20px 20px 14px',
+      showCars: sc === 'home' || sc === 'emerg', showRoute: ['choose', 'ride', 'done'].includes(sc), showHosp: sc === 'emerg', showCar: sc === 'ride',
+      isHome: sc === 'home', isPlan: sc === 'plan', isChoose: sc === 'choose', isPay: sc === 'pay', isRide: sc === 'ride', isDone: sc === 'done', isEmerg: sc === 'emerg',
+      isServices: sc === 'services', isActivity: sc === 'activity', isAccount: sc === 'account', isDetail: sc === 'detail',
+      showTabs: tabScreens.includes(sc),
+      tabs: [['home', 'Inicio', I.home], ['services', 'Servicios', I.grid], ['activity', 'Actividad', I.receipt], ['account', 'Cuenta', I.user]].map(([id, label, icon]) => {
+        const cur = tabOf[sc] === id;
+        return { label, icon, bg: cur ? '#F3F3F3' : 'transparent', weight: cur ? 800 : 600, current: cur ? 'page' : 'false', go: () => this.setState({ screen: id }) };
+      }),
       points: s.points.toLocaleString('es-PE'),
       dest: s.dest, destShort: s.dest.split(' ')[0],
-      places: [
-        { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores' },
-        { name: 'Real Plaza Salaverry', sub: 'Av. Salaverry, Jesús María' },
-        { name: 'Aeropuerto Jorge Chávez', sub: 'Callao' }
-      ].map((p) => ({ ...p, go: () => this.setState({ step: 1, dest: p.name }) })),
-      goChoose: () => this.setState({ step: 1 }), goChooseElla: () => this.setState({ step: 1, ride: 'ella' }),
-      goEmerg: () => this.setState({ step: 4 }),
-      goHospital: () => this.setState({ step: 2, dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'go' }),
-      toggleNotify: () => this.setState({ notify: !s.notify }),
-      notifyBg: s.notify ? '#E3F2E8' : '#F3F3F3', notifyLabel: s.notify ? 'Hospital avisado: te esperan' : 'Avisar al hospital que voy',
+      places, homeShortcuts, services, servicesWide,
+      goHome: () => this.setState({ screen: 'home', sos: false }), goAccount: set({ screen: 'account' }),
+      goPlan: set({ screen: 'plan' }), goPlanLater: set({ screen: 'plan', when: 'later' }), goAcctClub: openDetail('club'),
+      goChoose: set({ screen: 'choose' }), goEmerg: set({ screen: 'emerg' }),
+      whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
+      toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
+      slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
+      forOther: s.forOther, forWhoLabel: s.forOther ? 'Para Rosa Milla' : 'Para mí',
+      toggleForWho: () => this.setState({ forOther: !s.forOther }),
+      stops: s.stops.map((name, i) => ({ n: i + 1, name, remove: () => this.setState({ stops: s.stops.filter((_, j) => j !== i) }) })),
+      addStop: () => { if (s.stops.length < 3) this.setState({ stops: s.stops.concat([['Óvalo Gutiérrez', 'Parque Kennedy', 'Wong Benavides'][s.stops.length]]) }); },
+      chooseSub: (later ? 'Programado hoy ' + s.slot : 'Precio cerrado, no sube con el tráfico') + (s.stops.length ? ' · ' + s.stops.length + ' parada(s)' : ''),
+      rideGroups, showMoreBtn, showMore: set({ showAll: true }),
       paxLabel: s.pax === 1 ? '1 pasajero' : s.pax + ' pasajeros',
-      paxMinus: () => this.setState({ pax: Math.max(1, s.pax - 1) }), paxPlus: () => this.setState({ pax: Math.min(6, s.pax + 1) }),
+      paxMinus: () => this.setState({ pax: Math.max(1, s.pax - 1) }), paxPlus: () => this.setState({ pax: Math.min(6, s.pax + 1), ride: s.pax + 1 > 4 ? 'xl' : s.ride }),
       acc: s.acc, accBg: s.acc ? '#1F5FAD' : '#F3F3F3', accFg: s.acc ? '#FFFFFF' : '#000000',
       toggleAcc: () => this.setState({ acc: !s.acc, ride: !s.acc ? 'acceso' : 'go' }),
-      goHome: go(0), goRide: go(2),
-      goDone: () => this.setState({ step: 3, points: s.points + 145 }),
-      rides: rideList.map((r) => ({ ...r, border: r.id === s.ride ? '#000000' : 'transparent', bg: r.id === s.ride ? '#F6F6F6' : '#FFFFFF', pick: () => this.setState({ ride: r.id }) })),
-      moods: moodList.map((m) => ({ ...m, on: !!s.moods[m.id], bg: s.moods[m.id] ? '#000000' : '#F3F3F3', fg: s.moods[m.id] ? '#FFFFFF' : '#000000', toggle: () => this.setState({ moods: { ...s.moods, [m.id]: !s.moods[m.id] } }) })),
-      pays: payList.map((m) => ({ ...m, bg: m.id === s.pay ? '#000000' : '#F3F3F3', fg: m.id === s.pay ? '#FFFFFF' : '#000000', pick: () => this.setState({ pay: m.id }) })),
-      rideName: 'ANAVRIN ' + ride.name, ridePrice: ride.price, carName: ride.carName,
-      payName: payList.find((p) => p.id === s.pay).label,
-      driverName: isElla ? 'Carla M.' : 'Luis R.', driverInitial: isElla ? 'C' : 'L', driverWho: isElla ? 'Tu conductora' : 'Tu conductor',
+      moods: moodList.map((m) => ({ ...m, on: !!s.moods[m.id], ...chip(s.moods[m.id]), toggle: () => this.setState({ moods: { ...s.moods, [m.id]: !s.moods[m.id] } }) })),
+      payName, profileLabel: s.profile === 'personal' ? 'Personal' : 'Negocios',
+      goPay: () => this.setState({ screen: 'pay', back: 'choose' }),
+      payBack: () => this.setState({ screen: s.back }),
+      ctaLabel: (later ? 'Programar ' : 'Elegir ') + 'ANAVRIN ' + ride.name + ' · ' + money(priceOf(ride)),
+      goRide: () => later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride', sos: false }),
+      // Pago
+      personalBg: s.profile === 'personal' ? '#FFFFFF' : 'transparent', businessBg: s.profile === 'business' ? '#FFFFFF' : 'transparent',
+      setPersonal: set({ profile: 'personal', pay: s.pay === 'master' ? 'efectivo' : s.pay }), setBusiness: set({ profile: 'business', pay: 'master' }),
+      balance: money(s.balance), topUp: () => this.setState({ balance: s.balance + 20 }),
+      payMethods: payDefs.map((m) => ({ ...m, subColor: m.bad ? '#B71C1C' : '#5C5C5C', border: m.id === s.pay ? '#000000' : '#EEEEEE', check: m.id === s.pay ? '✓' : '', pick: () => { if (!m.bad) this.setState({ pay: m.id }); } })),
+      cardExpired: !s.cardOk, renewCard: set({ cardOk: true, pay: 'visa' }),
+      couponText: s.coupon ? 'LIMA10 aplicado: 10% menos' : 'Código: LIMA10', couponCta: s.coupon ? 'Quitar' : 'Aplicar',
+      applyCoupon: () => this.setState({ coupon: !s.coupon }),
+      // Viaje
+      rideHeadline: (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
+      ridePrice: money(priceOf(ride)), carName: ride.carName,
+      driverName: isElla ? 'Carla M.' : 'Luis R.', driverInitial: isElla ? 'C' : 'L',
       moodSummary: on.length ? on.join(' · ') : 'Sin preferencias',
       shareBg: s.share ? '#000000' : '#F3F3F3', shareFg: s.share ? '#FFFFFF' : '#000000', shareLabel: s.share ? 'Compartido' : 'Compartir',
-      favFill: s.fav ? '#000000' : 'none', favStroke: '#000000', favLabel: s.fav ? 'Favorito' : 'Favorito +',
-      toggleShare: () => this.setState({ share: !s.share }), toggleFav: () => this.setState({ fav: !s.fav }), toggleSos: () => this.setState({ sos: !s.sos }),
-      sos: s.sos,
-      stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n }) }))
+      favFill: s.fav ? '#000000' : 'none', favLabel: s.fav ? 'Favorito' : 'Favorito +',
+      toggleShare: set({ share: !s.share }), toggleFav: set({ fav: !s.fav }), toggleSos: set({ sos: !s.sos }), sos: s.sos,
+      goDone: () => this.setState({ screen: 'done', points: s.points + 145, completed: [{ title: s.dest, when: 'Hoy, 15:' + String(14 + ride.min).padStart(2, '0'), type: ride.g === 'Envíos' ? 'ship' : (ride.g === 'Dos y tres ruedas' ? 'two' : 'ride'), acct: s.profile === 'business' ? 'business' : (s.forOther ? 'family' : 'mine'), price: money(priceOf(ride)), icon: I.car }].concat(s.completed) }),
+      stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n }) })),
+      // Salud
+      goHospital: () => this.setState({ screen: 'ride', dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
+      toggleNotify: set({ notify: !s.notify }),
+      notifyBg: s.notify ? '#E3F2E8' : '#F3F3F3', notifyLabel: s.notify ? 'Hospital avisado: te esperan' : 'Avisar al hospital que voy',
+      // Actividad
+      actAccounts: acctF.map(([id, label]) => ({ label, ...chip(id === s.actAcct), pick: () => this.setState({ actAcct: id }) })),
+      actTypes: typeF.map(([id, label]) => ({ label, ...chip(id === s.actType), pick: () => this.setState({ actType: id }) })),
+      history, historyEmpty: history.length === 0,
+      hasNext: s.scheduled && s.actAcct === 'mine', nextTime: s.slot.replace('Mañana ', ''),
+      // Cuenta
+      verLabel: s.verified ? '✓ Verificado' : 'Verificar identidad', verBg: s.verified ? '#E3F2E8' : '#FFF6E5', verFg: s.verified ? '#1B5E20' : '#6B4A00',
+      toggleVerified: set({ verified: !s.verified }),
+      acctTiles: [
+        { label: 'Ayuda', icon: I.help, go: openDetail('help') },
+        { label: 'Billetera', icon: I.wallet, go: () => this.setState({ screen: 'pay', back: 'account' }) },
+        { label: 'Seguridad', icon: I.shield, go: openDetail('safety') },
+        { label: 'Buzón', icon: I.mail, go: openDetail('inbox') }
+      ],
+      acctCards: [
+        { title: 'ANAVRIN Club', sub: 'Prueba 1 mes gratis: 10% de vuelta en puntos', badge: 'A', bg: '#000000', fg: '#FFFFFF', ring: '#D9B97E', go: openDetail('club') },
+        { title: 'Pase Viajero', sub: 'Ahorra en viajes al aeropuerto y fuera de Lima', badge: '%', go: openDetail('pass') },
+        { title: 'Control de seguridad', sub: 'Aprende a viajar más seguro. Toca para avanzar', badge: s.safety + '/5', ring: '#1F5FAD', go: () => this.setState({ safety: s.safety < 5 ? s.safety + 1 : 5 }) },
+        { title: 'Revisión de privacidad', sub: 'Recorre tu configuración de privacidad', badge: 'OK', go: openDetail('privacy') },
+        { title: 'Ahorro de CO₂ estimado', sub: 'Tus viajes de menor impacto', badge: '1.2 kg', ring: '#2E7D32', go: openDetail('co2') },
+        { title: 'Refiere a tus amistades', sub: 'S/ 10 para ti y para tu amigo', badge: 'S/10', ring: '#D9B97E', go: openDetail('refer') }
+      ].map((c) => ({ bg: '#F3F3F3', fg: '#000000', ring: '#000000', ...c })),
+      acctList: [
+        { label: 'Familia', sub: 'Cuentas de adolescentes, adultos y personas mayores', icon: I.family, d: 'family' },
+        { label: 'Configuración', icon: I.gear, d: 'settings' },
+        { label: 'Adultos mayores', sub: 'Experiencia más sencilla para personas mayores', icon: I.elder, d: 'elder', isNew: true },
+        { label: 'Teens', sub: 'Invita a tu adolescente a tener su cuenta', icon: I.teen, d: 'teens' },
+        { label: 'Contactos', sub: 'Tus contactos en ANAVRIN', icon: I.contacts, d: 'contacts' },
+        { label: 'Grupos guardados', icon: I.family, d: 'groups', isNew: true },
+        { label: 'Perfil de negocios', sub: 'Automatiza los gastos de viajes de trabajo', icon: I.brief, d: 'business' },
+        { label: 'ANAVRIN Empresas', icon: I.building, d: 'empresas' },
+        { label: 'Recompensas', icon: I.trophy, d: 'rewards' },
+        { label: 'Promociones', icon: I.tag, d: 'promos' },
+        { label: 'Administra tu cuenta', icon: I.user, d: 'manage' },
+        { label: 'Legal', icon: I.info, d: 'legal' },
+        { label: 'Cerrar sesión', icon: I.user, d: 'logout' }
+      ].map((c) => ({ sub: '', isNew: false, ...c, go: c.d === 'logout' ? () => this.setState({ screen: 'welcome', phone: '' }) : openDetail(c.d) })),
+      detail
     };
   }
 }
+
 </script>
 </body>
 </html>

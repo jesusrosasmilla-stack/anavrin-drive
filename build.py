@@ -27,8 +27,9 @@ def extract(path):
 def main():
     templates, scripts = [], []
     for key, label, path in APPS:
-        body, _styles, script = extract(path)
-        templates.append(f'<template id="tpl-{key}">{body}</template>')
+        body, styles, script = extract(path)
+        extra = "\n".join(re.sub(r"body\{[^}]*\}|a\{[^}]*\}a:hover\{[^}]*\}", "", st) for st in styles)
+        templates.append(f'<style>{extra}</style><template id="tpl-{key}">{body}</template>')
         scripts.append(
             f"APPS[{key!r}] = (function(){{ {script}\n return Component; }})();"
         )
