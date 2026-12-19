@@ -174,7 +174,7 @@ a{color:#000}a:hover{color:#444}
 <button onClick="{{authBackGo}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 </sc-if>
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
-<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en Lima, al precio que ves</span></div>
+<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en todo el Perú, al precio que ves</span></div>
 </sc-if>
 <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{authTitle}}</h1>
 <span style="font-size: 14px; color: #5C5C5C">{{authSub}}</span>
@@ -183,6 +183,20 @@ a{color:#000}a:hover{color:#444}
 <div style="display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-weight: 700; font-size: 16px">PE +51</div>
 <div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #000000; font-weight: 600; font-size: 18px; letter-spacing: 0.04em; color: {{phoneColor}}">{{phoneShown}}</div>
 </div>
+</sc-if>
+<sc-if value="{{showGoogleBtn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; color: #9E9E9E; font-size: 12px"><span style="flex: 1; height: 1px; background: #E0E0E0"></span>o<span style="flex: 1; height: 1px; background: #E0E0E0"></span></div>
+<button onClick="{{goGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 1px solid #D6D6D6; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000000; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>Continuar con Google</button>
+</sc-if>
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{googleLinked}}" hint-placeholder-val="{{ false }}">
+<div style="background: #E3F2E8; color: #1B5E20; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Cuenta de Google conectada: Jesús Rosas Milla</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{isGoogle}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{pickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #D6D6D6; border-radius: 12px; background: #FFFFFF; text-align: left; color: #000000; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 800">JR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Jesús Rosas Milla</span><span style="font-size: 12px; color: #5C5C5C">Cuenta de Google</span></span></button>
+<button style="min-height: 52px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 14px; flex: none">Usar otra cuenta</button>
+<span style="font-size: 12px; color: #5C5C5C">Después te pediremos tu celular para unir las dos formas de ingreso.</span>
 </sc-if>
 <sc-if value="{{isOtp}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 10px">
@@ -198,6 +212,7 @@ a{color:#000}a:hover{color:#444}
 <div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Jesús</div>
 <div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Rosas Milla</div>
 </div>
+<button onClick="{{linkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 12px; background: {{linkBg}}; color: {{linkFg}}; padding: 0 14px; font-weight: 700; font-size: 14px; text-align: left; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>{{linkLabel}}</button>
 <button onClick="{{toggleTerms}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; padding: 0; text-align: left; color: #000000; font-size: 14px"><span style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid #000000; background: {{termsBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">{{termsMark}}</span>Acepto los Términos y la Política de privacidad de ANAVRIN</button>
 </sc-if>
 <sc-if value="{{showKeypad}}" hint-placeholder-val="{{ true }}">
@@ -215,7 +230,7 @@ a{color:#000}a:hover{color:#444}
 
 <!-- ================= INICIO ================= -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
-<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">Hola, Jesús. ¿A dónde vamos?</h1>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em">Hola, Jesús</h1><button onClick="{{goCity}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path></svg>{{cityName}} ▾</button></div>
 <div style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 6px 0 16px; border-radius: 999px; background: #F3F3F3">
 <button onClick="{{goPlan}}" style="flex: 1; display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; background: none; color: #000000; font-size: 17px; font-weight: 600; text-align: left; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>¿A dónde vas?</button>
 <button onClick="{{goPlanLater}}" style="display: flex; align-items: center; gap: 6px; min-height: 42px; border: none; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Más tarde</button>
@@ -259,7 +274,7 @@ a{color:#000}a:hover{color:#444}
 <div style="display: flex; gap: 12px; align-items: stretch; border: 2px solid #000000; border-radius: 14px; padding: 10px 12px">
 <div style="display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 4px; flex: none"><span style="width: 10px; height: 10px; border-radius: 50%; background: #000000"></span><span style="width: 2px; flex: 1; background: #BDBDBD"></span><span style="width: 10px; height: 10px; background: #000000"></span></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600; border-bottom: 1px solid #EEEEEE">Ubicación actual · Av. José Pardo 450</div>
+<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600; border-bottom: 1px solid #EEEEEE">{{pickupLabel}}</div>
 <sc-for list="{{stops}}" as="st" hint-placeholder-count="0">
 <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #EEEEEE"><span>Parada {{st.n}} · {{st.name}}</span><button onClick="{{st.remove}}" aria-label="Quitar parada" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F3F3F3; font-weight: 700; color: #000000">×</button></div>
 </sc-for>
@@ -386,7 +401,7 @@ a{color:#000}a:hover{color:#444}
 </div>
 <div style="border: 2px solid #D32F2F; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; font-weight: 700; color: #B71C1C">HOSPITAL MÁS CERCANO</span>
-<span style="font-weight: 800; font-size: 16px">Hospital de Emergencias Casimiro Ulloa</span>
+<span style="font-weight: 800; font-size: 16px">{{hospitalName}}</span>
 <span style="font-size: 13px; color: #5C5C5C">1.8 km · 6 min con prioridad · Emergencia 24 h</span>
 </div>
 <button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 17px; flex: none">Llevarme ahora con prioridad</button>
@@ -421,6 +436,22 @@ a{color:#000}a:hover{color:#444}
 <div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 12px; padding: 12px; font-size: 13px"><b>Gracias por calificar.</b> {{driverName}} también te calificó: tu promedio como pasajero es 4.48.</div>
 </sc-if>
 <button onClick="{{finishRating}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto; flex: none">{{finishLabel}}</button>
+</sc-if>
+
+<!-- ================= CIUDAD ================= -->
+<sc-if value="{{isCity}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-weight: 800; font-size: 22px; letter-spacing: -0.02em">¿En qué ciudad estás?</span>
+</div>
+<span style="font-size: 13px; color: #5C5C5C">ANAVRIN funciona en todo el Perú.</span>
+<button onClick="{{useMyLocation}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; padding: 0 14px; font-weight: 700; font-size: 15px; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"></path></svg>Usar mi ubicación actual</button>
+<sc-if value="{{locMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #5C5C5C">{{locMsg}}</span></sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.pick}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left; color: #000000"><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{c.name}}</span><span style="font-size: 12px; color: #5C5C5C">{{c.region}}</span></span><span style="font-weight: 800">{{c.check}}</span></button>
+</sc-for>
+</div>
 </sc-if>
 
 <!-- ================= SERVICIOS ================= -->
@@ -485,6 +516,11 @@ a{color:#000}a:hover{color:#444}
 <sc-for list="{{acctCards}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: {{c.bg}}; color: {{c.fg}}; padding: 16px; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 800; font-size: 16px">{{c.title}}</span><span style="font-size: 13px; opacity: 0.8">{{c.sub}}</span></span><span style="min-width: 48px; height: 48px; border-radius: 50%; border: 3px solid {{c.ring}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; padding: 0 4px">{{c.badge}}</span></button>
 </sc-for>
+<span style="font-weight: 800; font-size: 16px">Inicio de sesión</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #F3F3F3"><span style="font-weight: 700; font-size: 14px">Celular</span><span style="font-size: 14px; font-weight: 700">{{loginPhone}} ✓</span></div>
+<button onClick="{{toggleGoogleAcct}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #F3F3F3; color: #000000"><span style="font-weight: 700; font-size: 14px">Google</span><span style="font-size: 14px; font-weight: 700">{{loginGoogle}}</span></button>
+</div>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{acctList}}" as="c" hint-placeholder-count="8">
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left; color: #000000">
@@ -529,7 +565,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      screen: 'welcome', back: 'home', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
+      screen: 'welcome', back: 'home', city: 'Lima', destLL: [-12.1318, -77.0302], google: false, regId: null, locMsg: '', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
       moods: { silencio: true, musica: false, frio: true }, pay: 'efectivo', profile: 'personal',
       pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
@@ -623,12 +659,17 @@ class Component extends DCLogic {
     ];
     const payName = (payDefs.find((p) => p.id === s.pay) || payDefs[1]).label;
 
-    const places = [
-      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', icon: I.clock },
-      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', icon: I.home },
-      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', icon: I.brief },
-      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', icon: I.clock }
-    ].map((p) => ({ ...p, go: () => this.setState({ screen: 'plan', dest: p.name }), pickDest: () => this.setState({ dest: p.name }) }));
+    const city = CITIES.find((c) => c.name === s.city) || CITIES[0];
+    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'plan', dest: p.name, destLL: p.ll }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll }) }));
+    const pickCity = (ct) => this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' });
+    const useMyLocation = () => {
+      if (!navigator.geolocation) { this.setState({ locMsg: 'Tu navegador no permite ubicar.' }); return; }
+      this.setState({ locMsg: 'Buscando tu ubicación…' });
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const ct = nearestCity(pos.coords.latitude, pos.coords.longitude);
+        this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' });
+      }, () => this.setState({ locMsg: 'No pudimos obtener tu ubicación. Elige tu ciudad.' }), { timeout: 10000 });
+    };
 
     const preset = (id, extra) => () => this.setState({ screen: 'plan', ride: id, acc: id === 'acceso' ? true : s.acc, showAll: true, ...(extra || {}) });
     const openDetail = (id) => () => this.setState({ screen: 'detail', detail: id });
@@ -707,7 +748,7 @@ class Component extends DCLogic {
 
 
     // Registro con número de celular
-    const authScreens = ['welcome', 'otp', 'profile'];
+    const authScreens = ['welcome', 'otp', 'profile', 'google'];
     const phoneOk = /^9\d{8}$/.test(s.phone);
     const press = (ch) => () => {
       if (s.screen === 'welcome') {
@@ -723,21 +764,31 @@ class Component extends DCLogic {
       label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Borrar' : (k || 'vacío'), bg: k ? '#F3F3F3' : 'transparent', press: k ? press(k) : () => {}
     }));
     const authCfg = {
-      welcome: { t: 'Ingresa tu número de celular', sub: 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: 'Continuar', ok: phoneOk, next: () => phoneOk && this.setState({ screen: 'otp', otp: '', otpBad: false }) },
+      welcome: { t: s.google ? 'Vincula tu número de celular' : 'Ingresa tu número de celular', sub: s.google ? 'Tu cuenta de Google y tu número quedan unidos: podrás entrar con cualquiera de los dos.' : 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: 'Continuar', ok: phoneOk, next: () => phoneOk && this.setState({ screen: 'otp', otp: '', otpBad: false }) },
       otp: { t: 'Ingresa el código de 4 dígitos', sub: 'Te lo enviamos por SMS al +51 ' + fmtPhone(s.phone) + '.', cta: 'Cambiar número', ok: true, next: () => this.setState({ screen: 'welcome' }) },
-      profile: { t: '¿Cómo te llamas?', sub: 'Tu conductor verá tu nombre al recogerte.', cta: 'Empezar a viajar', ok: s.terms, next: () => s.terms && this.setState({ screen: 'home' }) }
+      google: { t: 'Elige una cuenta de Google', sub: 'para continuar en ANAVRIN', cta: 'Cancelar', ok: true, next: () => this.setState({ screen: 'welcome' }) },
+      profile: { t: '¿Cómo te llamas?', sub: 'Tu conductor verá tu nombre al recogerte.', cta: 'Empezar a viajar', ok: s.terms, next: () => {
+        if (!s.terms) return;
+        const id = s.regId || ('P' + Date.now());
+        REG.upsert({ id, tipo: 'Pasajero', nombre: 'Jesús Rosas Milla', celular: '+51 ' + fmtPhone(s.phone), google: s.google, ciudad: s.city, fecha: new Date().toISOString(), estado: 'Activo' });
+        this.setState({ screen: 'home', regId: id });
+      } }
     };
     const ac = authCfg[s.screen] || authCfg.welcome;
     const sc = s.screen;
     const mapScreens = { home: [330, '0 60 390 430'], choose: [250, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
     const mp = mapScreens[sc];
-    const tabScreens = ['home', 'services', 'activity', 'account', 'detail'];
-    const tabOf = { home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
+    const tabScreens = ['home', 'services', 'activity', 'account', 'detail', 'city'];
+    const tabOf = { city: 'home', home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
     const isElla = ride.id === 'ella';
     const later = s.when === 'later';
     return {
       isAuth: authScreens.includes(sc), isWelcome: sc === 'welcome', isOtp: sc === 'otp', isProfile: sc === 'profile',
       authBack: sc !== 'welcome', authBackGo: () => this.setState({ screen: sc === 'profile' ? 'otp' : 'welcome' }),
+      isGoogle: sc === 'google', showGoogleBtn: sc === 'welcome' && !s.google, googleLinked: s.google,
+      goGoogle: set({ screen: 'google' }), pickGoogle: () => this.setState({ google: true, screen: 'welcome' }),
+      linkGoogle: () => this.setState({ google: !s.google }), linkLabel: s.google ? 'Google vinculado ✓' : 'Vincular también con Google',
+      linkBg: s.google ? '#E3F2E8' : '#F3F3F3', linkFg: s.google ? '#1B5E20' : '#000000',
       authTitle: ac.t, authSub: ac.sub, authCta: ac.cta, authNext: ac.next,
       authCtaBg: sc === 'otp' ? '#5C5C5C' : (ac.ok ? '#000000' : '#BDBDBD'), authCtaTop: sc === 'profile' ? 'auto' : '0',
       showKeypad: sc === 'welcome' || sc === 'otp', keys,
@@ -757,6 +808,10 @@ class Component extends DCLogic {
       points: s.points.toLocaleString('es-PE'),
       dest: s.dest, destShort: s.dest.split(' ')[0],
       places, homeShortcuts, services, servicesWide,
+      cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
+      cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
+      pickupLabel: 'Ubicación actual · ' + city.pickupLabel, hospitalName: city.hospital.name,
+      loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) : 'Sin número', loginGoogle: s.google ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
       goHome: () => this.setState({ screen: 'home', sos: false }), goAccount: set({ screen: 'account' }),
       goPlan: set({ screen: 'plan' }), goPlanLater: set({ screen: 'plan', when: 'later' }), goAcctClub: openDetail('club'),
       goChoose: set({ screen: 'choose' }), goEmerg: set({ screen: 'emerg' }),
@@ -803,7 +858,7 @@ class Component extends DCLogic {
       finishLabel: s.rated || !s.stars ? 'Listo' : 'Enviar calificación' + (s.tip ? ' y S/ ' + s.tip : ''),
       finishRating: () => (s.rated || !s.stars) ? this.setState({ screen: 'home', stars: 0, rateTags: {}, tip: 0, rated: false }) : this.setState({ rated: true }),
       // Salud
-      goHospital: () => this.setState({ screen: 'ride', dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
+      goHospital: () => this.setState({ screen: 'ride', dest: city.hospital.name.replace('Hospital de Emergencias ', 'Hospital '), destLL: city.hospital.ll, ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
       toggleNotify: set({ notify: !s.notify }),
       notifyBg: s.notify ? '#E3F2E8' : '#F3F3F3', notifyLabel: s.notify ? 'Hospital avisado: te esperan' : 'Avisar al hospital que voy',
       // Actividad

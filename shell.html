@@ -16,9 +16,10 @@ button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
 .brand{font-weight:800;letter-spacing:.14em;font-size:18px}
 .brand small{display:block;font-weight:500;letter-spacing:0;font-size:13px;color:#A8A8A8;margin-top:4px}
-.tabs{display:flex;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
 .tabs button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;color:#FFFFFF;font-weight:700;font-size:14px}
 .tabs button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+main[hidden]{display:none}
 main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12px 40px}
 .phone{display:flex;flex-direction:column;align-items:center;gap:12px}
 .phone h2{margin:0;font-size:14px;font-weight:600;color:#A8A8A8}
@@ -30,26 +31,63 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 #update[hidden]{display:none}
 #update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
 .zoomctl{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:row;gap:6px;z-index:1000}
+.nearby{position:absolute;left:12px;top:66px;z-index:1000;display:none;flex-direction:column;gap:1px;background:rgba(255,255,255,.95);color:#000;border-radius:12px;padding:8px 10px;font:600 11px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:230px}
+.nearby b{font-size:13px;font-weight:800}
+.nearby.dark{background:rgba(20,20,20,.92);color:#fff}
 .zoomctl button.txt{font-size:11px;font-weight:800}
 .frame .leaflet-control-attribution{font-size:8px;margin-bottom:80px!important}
 .zoomctl button{width:44px;height:44px;border:none;border-radius:12px;background:#fff;color:#000;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
+#admin{max-width:1000px;margin:0 auto;padding:8px 20px 48px}
+#admin[hidden]{display:none}
+.adm-head h2{margin:0;font-size:26px;font-weight:800}
+.adm-head p{margin:6px 0 0;color:#A8A8A8;font-size:14px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
+.adm-stat{background:#1F1F21;border-radius:16px;padding:16px}
+.adm-stat b{display:block;font-size:30px;font-weight:800}
+.adm-stat span{color:#A8A8A8;font-size:13px;font-weight:600}
+.adm-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.adm-city{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#A8A8A8}
+.adm-city select{min-height:44px;border-radius:12px;border:1px solid #333;background:#1F1F21;color:#fff;padding:0 12px;font:inherit}
+.adm-table-wrap{overflow-x:auto;border-radius:16px;background:#151516}
+.adm-table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+.adm-table th{text-align:left;color:#A8A8A8;font-weight:600;font-size:12px;padding:12px 14px;border-bottom:1px solid #2A2A2A}
+.adm-table td{padding:12px 14px;border-bottom:1px solid #222}
+.adm-table td:nth-child(3){white-space:nowrap}
+.adm-table td small{display:block;color:#8A8A8A;font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill.ok{background:#1B3A24;color:#B9E5C4}.pill.wait{background:#3A2E12;color:#F0D7A6}.pill.no{background:#3A1515;color:#F4B4B4}.pill.g{background:#22324A;color:#BFD6F7}
+.adm-table button{min-height:36px;border-radius:10px;border:none;padding:0 12px;font-weight:700;margin-right:6px}
+.adm-table .ap{background:#D9B97E;color:#000}.adm-table .rj{background:#2A2A2A;color:#fff}
+.adm-note{color:#8A8A8A;font-size:12px;margin-top:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
 </head>
 <body>
 <header>
-<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · Lima · precios de ejemplo</small></div>
+<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · todo el Perú · precios de ejemplo</small></div>
 <div class="tabs" role="group" aria-label="Ver app">
 <button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
 <button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
 <button type="button" data-show="conductor" aria-pressed="false">Conductor</button>
+<button type="button" data-show="admin" aria-pressed="false">Administrador</button>
 </div>
 </header>
 <main>
 <section class="phone" id="phone-pasajero"><h2>App del pasajero</h2><div class="frame"><div id="app-pasajero"></div></div></section>
 <section class="phone" id="phone-conductor"><h2>App del conductor</h2><div class="frame"><div id="app-conductor"></div></div></section>
 </main>
+<section id="admin" hidden>
+<div class="adm-head"><h2>Panel de administrador</h2><p>Personas registradas en ANAVRIN DRIVE, con su celular y su cuenta de Google vinculados.</p></div>
+<div class="adm-stats" id="adm-stats"></div>
+<div class="adm-filters">
+<div class="tabs" role="group" aria-label="Tipo de cuenta" id="adm-type"><button type="button" data-t="todos" aria-pressed="true">Todos</button><button type="button" data-t="Pasajero" aria-pressed="false">Pasajeros</button><button type="button" data-t="Conductor" aria-pressed="false">Conductores</button></div>
+<label class="adm-city">Ciudad <select id="adm-city"></select></label>
+</div>
+<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
+<p class="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
+</section>
 <div id="update" role="status" hidden><span>Hay una nueva versión de ANAVRIN DRIVE</span><button type="button" id="update-btn">Actualizar</button></div>
 <footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
 
@@ -62,6 +100,58 @@ class DCLogic {
   setState(patch) { this.state = Object.assign({}, this.state, patch); if (this._render) this._render(); }
 }
 const APPS = {};
+// Ciudades del Perú (centro aproximado en la Plaza de Armas y lugares de ejemplo).
+const CITIES = [
+  { name: 'Lima', region: 'Lima', c: [-12.1196, -77.0352] },
+  { name: 'Arequipa', region: 'Arequipa', c: [-16.3989, -71.5370], air: [-16.3411, -71.5830] },
+  { name: 'Trujillo', region: 'La Libertad', c: [-8.1116, -79.0287], air: [-8.0814, -79.1088] },
+  { name: 'Chiclayo', region: 'Lambayeque', c: [-6.7714, -79.8409], air: [-6.7875, -79.8281] },
+  { name: 'Piura', region: 'Piura', c: [-5.1945, -80.6328], air: [-5.2058, -80.6164] },
+  { name: 'Cusco', region: 'Cusco', c: [-13.5167, -71.9787], air: [-13.5357, -71.9388] },
+  { name: 'Iquitos', region: 'Loreto', c: [-3.7491, -73.2538], air: [-3.7847, -73.3088] },
+  { name: 'Huancayo', region: 'Junín', c: [-12.0681, -75.2100] },
+  { name: 'Tacna', region: 'Tacna', c: [-18.0146, -70.2536], air: [-18.0533, -70.2758] },
+  { name: 'Ica', region: 'Ica', c: [-14.0678, -75.7286] },
+  { name: 'Puno', region: 'Puno', c: [-15.8402, -70.0219] },
+  { name: 'Cajamarca', region: 'Cajamarca', c: [-7.1569, -78.5170], air: [-7.1392, -78.4894] },
+  { name: 'Chimbote', region: 'Áncash', c: [-9.0745, -78.5936] },
+  { name: 'Huaraz', region: 'Áncash', c: [-9.5278, -77.5278] },
+  { name: 'Pucallpa', region: 'Ucayali', c: [-8.3791, -74.5539], air: [-8.3779, -74.5743] },
+  { name: 'Ayacucho', region: 'Ayacucho', c: [-13.1631, -74.2236], air: [-13.1548, -74.2043] }
+];
+CITIES.forEach((ct) => {
+  const [la, lo] = ct.c;
+  if (ct.name === 'Lima') {
+    ct.pickup = [-12.1196, -77.0352]; ct.pickupLabel = 'Av. José Pardo 450, Miraflores';
+    ct.places = [
+      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', ll: [-12.1318, -77.0302], icon: 'clock' },
+      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', ll: [-12.1380, -76.9930], icon: 'home' },
+      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', ll: [-12.0907, -77.0190], icon: 'brief' },
+      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', ll: [-12.0219, -77.1143], icon: 'clock' }
+    ];
+    ct.hospital = { name: 'Hospital de Emergencias Casimiro Ulloa', ll: [-12.1283, -77.0193] };
+  } else {
+    ct.pickup = [la + 0.004, lo - 0.005]; ct.pickupLabel = 'Cerca de la Plaza de Armas, ' + ct.name;
+    ct.places = [
+      { name: 'Plaza de Armas de ' + ct.name, sub: 'Centro histórico', ll: [la, lo], icon: 'clock' },
+      { name: 'Centro comercial', sub: ct.name + ', ' + ct.region, ll: [la - 0.012, lo + 0.010], icon: 'clock' },
+      { name: 'Terminal terrestre', sub: ct.name, ll: [la + 0.010, lo + 0.012], icon: 'clock' }
+    ];
+    if (ct.air) ct.places.push({ name: 'Aeropuerto de ' + ct.name, sub: ct.region, ll: ct.air, icon: 'clock' });
+    ct.hospital = { name: 'Hospital Regional de ' + ct.name, ll: [la - 0.006, lo - 0.004] };
+  }
+});
+function nearestCity(lat, lng) {
+  return CITIES.reduce((b, ct) => { const d = Math.hypot(ct.c[0] - lat, ct.c[1] - lng); return d < b.d ? { ct, d } : b; }, { ct: CITIES[0], d: 1e9 }).ct;
+}
+// Registro de cuentas: en el prototipo se guarda en este navegador. En producción va a una base de datos.
+const REG = {
+  key: 'anavrin_registros',
+  all() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
+  save(list) { try { localStorage.setItem(this.key, JSON.stringify(list)); } catch (e) {} window.dispatchEvent(new Event('anv-reg')); },
+  upsert(rec) { const l = this.all(); const i = l.findIndex((r) => r.id === rec.id); if (i >= 0) l[i] = { ...l[i], ...rec }; else l.unshift(rec); this.save(l); }
+};
+
 /*COMPONENTS*/
 
 (function () {
@@ -140,20 +230,51 @@ const APPS = {};
       return (routeCache[k] = { pts, min: Math.round(j.routes[0].duration / 60), km: (j.routes[0].distance / 1000).toFixed(1) });
     } catch (e) { return (routeCache[k] = { pts: [a, b] }); }
   }
+  function cityOf(s) { return CITIES.find((c) => c.name === (s.city || 'Lima')) || CITIES[0]; }
   function sceneOf(key, s) {
     if (key === 'pasajero') {
-      const d = P[s.dest] || P.larcomar;
-      const dn = s.dest.split(' ')[0];
+      const ct = cityOf(s);
+      const d = s.destLL || ct.places[0].ll;
+      const dn = (s.dest || '').replace('Plaza de Armas de ', 'Plaza de Armas').split(' · ')[0].slice(0, 22);
+      const near = [ct.pickup[0] + 0.004, ct.pickup[1] + 0.003];
       switch (s.screen) {
-        case 'choose': return { id: 'choose' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, cars: true };
-        case 'done': return { id: 'done' + s.dest, route: [P.pardo, d], to: dn, done: true };
-        case 'ride': return { id: 'ride' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, approach: [-12.1150, -77.0310] };
-        case 'emerg': return { id: 'emerg', route: [P.pardo, P.hospital], from: 'Estás aquí', to: 'Casimiro Ulloa', hospital: true };
-        default: return { id: 'home', center: P.pardo, zoom: 16, cars: true };
+        case 'choose': return { id: 'choose' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
+        case 'done': return { id: 'done' + s.dest + ct.name, route: [ct.pickup, d], to: dn };
+        case 'ride': return { id: 'ride' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
+        case 'emerg': return { id: 'emerg' + ct.name, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
+        default: return { id: 'home' + ct.name, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
       }
     }
-    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [P.pardo, P.larcomar], from: 'Andrea', to: 'Larcomar', approach: P.kennedy, gold: true };
-    return { id: 'driver', center: P.kennedy, zoom: 15, heat: true, self: P.kennedy };
+    const ct = CITIES[0];
+    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [ct.pickup, ct.places[0].ll], from: 'Andrea', to: 'Larcomar', approach: [-12.1219, -77.0297], gold: true };
+    return { id: 'driver', center: [-12.1150, -77.0330], zoom: 14.5, heat: true, self: [-12.1219, -77.0297], nearbyPax: true };
+  }
+  // Autos cercanos simulados: posiciones estables por ciudad que se mueven poco a poco.
+  function seeded(n) { let x = Math.sin(n) * 10000; return x - Math.floor(x); }
+  function startNearby(M, ct, dark) {
+    clearInterval(M.drift);
+    const n = 9 + Math.floor(seeded(ct.c[0]) * 8);
+    const cars = [];
+    for (let i = 0; i < n; i++) {
+      const ang = seeded(i * 7.1 + ct.c[1]) * Math.PI * 2, r = 0.002 + seeded(i * 3.3 + ct.c[0]) * 0.009;
+      const p = [ct.pickup[0] + Math.sin(ang) * r, ct.pickup[1] + Math.cos(ang) * r];
+      const dir = seeded(i * 1.7) * 360;
+      const m = L.marker(p, { icon: car(i % 5 === 0 ? '#7A5C8E' : (i % 7 === 0 ? '#D9B97E' : '#111'), dir), interactive: false }).addTo(M.layer);
+      cars.push({ m, p, dir });
+    }
+    M.drift = setInterval(() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cars.forEach((c) => {
+        c.dir += (Math.random() - 0.5) * 40;
+        const rad = (90 - c.dir) * Math.PI / 180;
+        c.p = [c.p[0] + Math.sin(rad) * 0.00012, c.p[1] + Math.cos(rad) * 0.00012];
+        if (Math.hypot(c.p[0] - ct.pickup[0], c.p[1] - ct.pickup[1]) > 0.012) c.dir += 180;
+        c.m.setLatLng(c.p);
+        const el = c.m.getElement() && c.m.getElement().querySelector('.anv-car');
+        if (el) el.style.transform = 'translate(-50%,-50%) rotate(' + c.dir + 'deg)';
+      });
+    }, 1500);
+    return n;
   }
   function animateAlong(M, marker, pts, ms) {
     cancelAnimationFrame(M.anim);
@@ -185,7 +306,7 @@ const APPS = {};
       const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
       const attr = 'Mapas © Esri, HERE, Garmin, OpenStreetMap';
       const streets = dark
-        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
+        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
         : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
       const sat = L.layerGroup([
         L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
@@ -194,6 +315,7 @@ const APPS = {};
       streets.addTo(map);
       map.attributionControl.setPrefix('');
       M = maps[key] = { el, map, sat, streets, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
+      M.badge = { style: {} };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
       const mk = (t, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); ctr.appendChild(b); return b; };
@@ -207,6 +329,10 @@ const APPS = {};
       tog.classList.add('txt');
       mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
       el.appendChild(ctr);
+      const badge = document.createElement('div');
+      badge.className = 'nearby' + (dark ? ' dark' : '');
+      el.appendChild(badge);
+      M.badge = badge;
       L.DomEvent.disableClickPropagation(ctr); L.DomEvent.disableScrollPropagation(ctr);
     }
     box.insertBefore(M.el, box.firstChild);
@@ -222,8 +348,19 @@ const APPS = {};
         L.marker([p[0], p[1]], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);background:#D9B97E;color:#000;font:800 11px Inter,sans-serif;padding:3px 6px;border-radius:6px">' + p[2] + '</div>' }) }).addTo(M.layer);
       });
       if (sc.self) L.marker(sc.self, { icon: car('#D9B97E', 20) }).addTo(M.layer);
-      if (sc.cars) [[-12.1178, -77.0318, 15], [-12.1232, -77.0331, 100], [-12.1205, -77.0279, 190], [-12.1160, -77.0372, 280], [-12.1240, -77.0285, 60]].forEach((p) => L.marker([p[0], p[1]], { icon: car('#111', p[2]) }).addTo(M.layer));
-      if (key === 'pasajero' && !sc.route) L.marker(P.pardo, { icon: me() }).addTo(M.layer);
+      clearInterval(M.drift);
+      M.badge.style.display = 'none';
+      if (sc.nearby) {
+        const n = startNearby(M, sc.nearby, dark);
+        const users = Math.round(800 + seeded(sc.nearby.c[1]) * 4000) * (sc.nearby.name === 'Lima' ? 9 : 1);
+        M.badge.innerHTML = '<b>' + n + ' autos ANAVRIN cerca</b><span>' + users.toLocaleString('es-PE') + ' personas usan ANAVRIN en ' + sc.nearby.name + '</span>';
+        M.badge.style.display = 'flex';
+      }
+      if (sc.nearbyPax) {
+        M.badge.innerHTML = '<b>7 pasajeros buscando viaje cerca</b><span>34 conductores ANAVRIN en línea en tu zona</span>';
+        M.badge.style.display = 'flex';
+      }
+      if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
       const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90], maxZoom: 17 });
       if (sc.route) {
         const [a, b] = sc.route;
@@ -326,11 +463,51 @@ const APPS = {};
   }
   window.addEventListener('resize', fit); fit();
 
+
+  // Panel de administrador.
+  const SEED = [
+    ['Ana Torres', 'Pasajero', '+51 987 210 334', true, 'Lima', '2026-12-18T14:10:00', 'Activo'],
+    ['Carlos Quispe', 'Conductor', '+51 956 443 120', true, 'Cusco', '2026-12-18T10:02:00', 'Aprobado', 'Kia Rio 2020 · CUS-218'],
+    ['María Fernández', 'Pasajero', '+51 945 778 901', false, 'Arequipa', '2026-12-17T19:45:00', 'Activo'],
+    ['Jorge Salazar', 'Conductor', '+51 912 009 876', false, 'Trujillo', '2026-12-17T08:30:00', 'En revisión', 'Toyota Corolla 2019 · TRU-552'],
+    ['Lucía Paredes', 'Pasajero', '+51 934 551 207', true, 'Piura', '2026-12-16T21:12:00', 'Activo'],
+    ['Pedro Huamán', 'Conductor', '+51 978 332 650', true, 'Lima', '2026-12-16T07:55:00', 'Aprobado', 'Hyundai Accent 2022 · ANV-901'],
+    ['Rosa Milla', 'Pasajero', '+51 999 120 450', false, 'Lima', '2026-12-15T16:20:00', 'Activo'],
+    ['Diego Ramos', 'Conductor', '+51 965 870 112', true, 'Chiclayo', '2026-12-15T11:40:00', 'Rechazado', 'Nissan Versa 2014 · CHI-330'],
+    ['Valeria Cruz', 'Pasajero', '+51 923 640 888', true, 'Iquitos', '2026-12-14T09:05:00', 'Activo'],
+    ['Miguel Rojas', 'Conductor', '+51 941 225 779', false, 'Arequipa', '2026-12-13T18:25:00', 'En revisión', 'Suzuki Swift 2021 · ARE-114']
+  ].map((r, i) => ({ id: 'S' + i, nombre: r[0], tipo: r[1], celular: r[2], google: r[3], ciudad: r[4], fecha: r[5], estado: r[6], vehiculo: r[7] || '', ejemplo: true }));
+  const seedState = {};
+  let admType = 'todos';
+  const citySel = document.getElementById('adm-city');
+  citySel.innerHTML = '<option value="">Todo el Perú</option>' + CITIES.map((c) => '<option>' + c.name + '</option>').join('');
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function admRows() { return REG.all().concat(SEED.map((r) => ({ ...r, ...(seedState[r.id] || {}) }))); }
+  function setEstado(id, estado) { if (id[0] === 'S') { seedState[id] = { estado }; renderAdmin(); } else REG.upsert({ id, estado }); }
+  function renderAdmin() {
+    const all = admRows();
+    const pax = all.filter((r) => r.tipo === 'Pasajero').length, drv = all.filter((r) => r.tipo === 'Conductor').length;
+    const wait = all.filter((r) => r.estado === 'En revisión').length, g = all.filter((r) => r.google).length;
+    document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
+    const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
+    const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.celular) + ' ✓</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+  }
+  document.getElementById('adm-rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e); });
+  document.querySelectorAll('#adm-type button').forEach((b) => b.addEventListener('click', () => { admType = b.dataset.t; document.querySelectorAll('#adm-type button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAdmin(); }));
+  citySel.addEventListener('change', renderAdmin);
+  window.addEventListener('anv-reg', renderAdmin);
+  window.addEventListener('storage', renderAdmin);
+  renderAdmin();
+
   // Selector Ambas / Pasajero / Conductor.
   const tabs = document.querySelectorAll('.tabs button');
   function show(which) {
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === which)));
     ['pasajero', 'conductor'].forEach((k) => { document.getElementById('phone-' + k).hidden = !(which === 'ambas' || which === k); });
+    document.querySelector('main').hidden = which === 'admin';
+    document.getElementById('admin').hidden = which !== 'admin';
+    if (which === 'admin') renderAdmin(); else Object.values(maps).forEach((M) => requestAnimationFrame(() => M.map.invalidateSize()));
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
   if (window.innerWidth < 900) show('pasajero');

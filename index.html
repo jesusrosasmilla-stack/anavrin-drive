@@ -16,9 +16,10 @@ button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
 .brand{font-weight:800;letter-spacing:.14em;font-size:18px}
 .brand small{display:block;font-weight:500;letter-spacing:0;font-size:13px;color:#A8A8A8;margin-top:4px}
-.tabs{display:flex;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
 .tabs button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;color:#FFFFFF;font-weight:700;font-size:14px}
 .tabs button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+main[hidden]{display:none}
 main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12px 40px}
 .phone{display:flex;flex-direction:column;align-items:center;gap:12px}
 .phone h2{margin:0;font-size:14px;font-weight:600;color:#A8A8A8}
@@ -30,26 +31,63 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 #update[hidden]{display:none}
 #update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
 .zoomctl{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:row;gap:6px;z-index:1000}
+.nearby{position:absolute;left:12px;top:66px;z-index:1000;display:none;flex-direction:column;gap:1px;background:rgba(255,255,255,.95);color:#000;border-radius:12px;padding:8px 10px;font:600 11px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:230px}
+.nearby b{font-size:13px;font-weight:800}
+.nearby.dark{background:rgba(20,20,20,.92);color:#fff}
 .zoomctl button.txt{font-size:11px;font-weight:800}
 .frame .leaflet-control-attribution{font-size:8px;margin-bottom:80px!important}
 .zoomctl button{width:44px;height:44px;border:none;border-radius:12px;background:#fff;color:#000;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
+#admin{max-width:1000px;margin:0 auto;padding:8px 20px 48px}
+#admin[hidden]{display:none}
+.adm-head h2{margin:0;font-size:26px;font-weight:800}
+.adm-head p{margin:6px 0 0;color:#A8A8A8;font-size:14px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
+.adm-stat{background:#1F1F21;border-radius:16px;padding:16px}
+.adm-stat b{display:block;font-size:30px;font-weight:800}
+.adm-stat span{color:#A8A8A8;font-size:13px;font-weight:600}
+.adm-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.adm-city{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#A8A8A8}
+.adm-city select{min-height:44px;border-radius:12px;border:1px solid #333;background:#1F1F21;color:#fff;padding:0 12px;font:inherit}
+.adm-table-wrap{overflow-x:auto;border-radius:16px;background:#151516}
+.adm-table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+.adm-table th{text-align:left;color:#A8A8A8;font-weight:600;font-size:12px;padding:12px 14px;border-bottom:1px solid #2A2A2A}
+.adm-table td{padding:12px 14px;border-bottom:1px solid #222}
+.adm-table td:nth-child(3){white-space:nowrap}
+.adm-table td small{display:block;color:#8A8A8A;font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill.ok{background:#1B3A24;color:#B9E5C4}.pill.wait{background:#3A2E12;color:#F0D7A6}.pill.no{background:#3A1515;color:#F4B4B4}.pill.g{background:#22324A;color:#BFD6F7}
+.adm-table button{min-height:36px;border-radius:10px;border:none;padding:0 12px;font-weight:700;margin-right:6px}
+.adm-table .ap{background:#D9B97E;color:#000}.adm-table .rj{background:#2A2A2A;color:#fff}
+.adm-note{color:#8A8A8A;font-size:12px;margin-top:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
 </head>
 <body>
 <header>
-<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · Lima · precios de ejemplo</small></div>
+<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · todo el Perú · precios de ejemplo</small></div>
 <div class="tabs" role="group" aria-label="Ver app">
 <button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
 <button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
 <button type="button" data-show="conductor" aria-pressed="false">Conductor</button>
+<button type="button" data-show="admin" aria-pressed="false">Administrador</button>
 </div>
 </header>
 <main>
 <section class="phone" id="phone-pasajero"><h2>App del pasajero</h2><div class="frame"><div id="app-pasajero"></div></div></section>
 <section class="phone" id="phone-conductor"><h2>App del conductor</h2><div class="frame"><div id="app-conductor"></div></div></section>
 </main>
+<section id="admin" hidden>
+<div class="adm-head"><h2>Panel de administrador</h2><p>Personas registradas en ANAVRIN DRIVE, con su celular y su cuenta de Google vinculados.</p></div>
+<div class="adm-stats" id="adm-stats"></div>
+<div class="adm-filters">
+<div class="tabs" role="group" aria-label="Tipo de cuenta" id="adm-type"><button type="button" data-t="todos" aria-pressed="true">Todos</button><button type="button" data-t="Pasajero" aria-pressed="false">Pasajeros</button><button type="button" data-t="Conductor" aria-pressed="false">Conductores</button></div>
+<label class="adm-city">Ciudad <select id="adm-city"></select></label>
+</div>
+<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
+<p class="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
+</section>
 <div id="update" role="status" hidden><span>Hay una nueva versión de ANAVRIN DRIVE</span><button type="button" id="update-btn">Actualizar</button></div>
 <footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
 
@@ -216,7 +254,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{authBackGo}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 </sc-if>
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
-<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en Lima, al precio que ves</span></div>
+<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en todo el Perú, al precio que ves</span></div>
 </sc-if>
 <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{authTitle}}</h1>
 <span style="font-size: 14px; color: #5C5C5C">{{authSub}}</span>
@@ -225,6 +263,20 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-weight: 700; font-size: 16px">PE +51</div>
 <div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #000000; font-weight: 600; font-size: 18px; letter-spacing: 0.04em; color: {{phoneColor}}">{{phoneShown}}</div>
 </div>
+</sc-if>
+<sc-if value="{{showGoogleBtn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; color: #9E9E9E; font-size: 12px"><span style="flex: 1; height: 1px; background: #E0E0E0"></span>o<span style="flex: 1; height: 1px; background: #E0E0E0"></span></div>
+<button onClick="{{goGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 1px solid #D6D6D6; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000000; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>Continuar con Google</button>
+</sc-if>
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{googleLinked}}" hint-placeholder-val="{{ false }}">
+<div style="background: #E3F2E8; color: #1B5E20; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Cuenta de Google conectada: Jesús Rosas Milla</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{isGoogle}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{pickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #D6D6D6; border-radius: 12px; background: #FFFFFF; text-align: left; color: #000000; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 800">JR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Jesús Rosas Milla</span><span style="font-size: 12px; color: #5C5C5C">Cuenta de Google</span></span></button>
+<button style="min-height: 52px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 14px; flex: none">Usar otra cuenta</button>
+<span style="font-size: 12px; color: #5C5C5C">Después te pediremos tu celular para unir las dos formas de ingreso.</span>
 </sc-if>
 <sc-if value="{{isOtp}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 10px">
@@ -240,6 +292,7 @@ button{font:inherit;cursor:pointer}
 <div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Jesús</div>
 <div style="min-height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-size: 16px; font-weight: 600">Rosas Milla</div>
 </div>
+<button onClick="{{linkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 12px; background: {{linkBg}}; color: {{linkFg}}; padding: 0 14px; font-weight: 700; font-size: 14px; text-align: left; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>{{linkLabel}}</button>
 <button onClick="{{toggleTerms}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; padding: 0; text-align: left; color: #000000; font-size: 14px"><span style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid #000000; background: {{termsBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">{{termsMark}}</span>Acepto los Términos y la Política de privacidad de ANAVRIN</button>
 </sc-if>
 <sc-if value="{{showKeypad}}" hint-placeholder-val="{{ true }}">
@@ -257,7 +310,7 @@ button{font:inherit;cursor:pointer}
 
 <!-- ================= INICIO ================= -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
-<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">Hola, Jesús. ¿A dónde vamos?</h1>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em">Hola, Jesús</h1><button onClick="{{goCity}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path></svg>{{cityName}} ▾</button></div>
 <div style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 6px 0 16px; border-radius: 999px; background: #F3F3F3">
 <button onClick="{{goPlan}}" style="flex: 1; display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; background: none; color: #000000; font-size: 17px; font-weight: 600; text-align: left; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>¿A dónde vas?</button>
 <button onClick="{{goPlanLater}}" style="display: flex; align-items: center; gap: 6px; min-height: 42px; border: none; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Más tarde</button>
@@ -301,7 +354,7 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; gap: 12px; align-items: stretch; border: 2px solid #000000; border-radius: 14px; padding: 10px 12px">
 <div style="display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 4px; flex: none"><span style="width: 10px; height: 10px; border-radius: 50%; background: #000000"></span><span style="width: 2px; flex: 1; background: #BDBDBD"></span><span style="width: 10px; height: 10px; background: #000000"></span></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600; border-bottom: 1px solid #EEEEEE">Ubicación actual · Av. José Pardo 450</div>
+<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 600; border-bottom: 1px solid #EEEEEE">{{pickupLabel}}</div>
 <sc-for list="{{stops}}" as="st" hint-placeholder-count="0">
 <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #EEEEEE"><span>Parada {{st.n}} · {{st.name}}</span><button onClick="{{st.remove}}" aria-label="Quitar parada" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F3F3F3; font-weight: 700; color: #000000">×</button></div>
 </sc-for>
@@ -428,7 +481,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <div style="border: 2px solid #D32F2F; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; font-weight: 700; color: #B71C1C">HOSPITAL MÁS CERCANO</span>
-<span style="font-weight: 800; font-size: 16px">Hospital de Emergencias Casimiro Ulloa</span>
+<span style="font-weight: 800; font-size: 16px">{{hospitalName}}</span>
 <span style="font-size: 13px; color: #5C5C5C">1.8 km · 6 min con prioridad · Emergencia 24 h</span>
 </div>
 <button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 17px; flex: none">Llevarme ahora con prioridad</button>
@@ -463,6 +516,22 @@ button{font:inherit;cursor:pointer}
 <div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 12px; padding: 12px; font-size: 13px"><b>Gracias por calificar.</b> {{driverName}} también te calificó: tu promedio como pasajero es 4.48.</div>
 </sc-if>
 <button onClick="{{finishRating}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto; flex: none">{{finishLabel}}</button>
+</sc-if>
+
+<!-- ================= CIUDAD ================= -->
+<sc-if value="{{isCity}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-weight: 800; font-size: 22px; letter-spacing: -0.02em">¿En qué ciudad estás?</span>
+</div>
+<span style="font-size: 13px; color: #5C5C5C">ANAVRIN funciona en todo el Perú.</span>
+<button onClick="{{useMyLocation}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; padding: 0 14px; font-weight: 700; font-size: 15px; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"></path></svg>Usar mi ubicación actual</button>
+<sc-if value="{{locMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #5C5C5C">{{locMsg}}</span></sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.pick}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left; color: #000000"><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{c.name}}</span><span style="font-size: 12px; color: #5C5C5C">{{c.region}}</span></span><span style="font-weight: 800">{{c.check}}</span></button>
+</sc-for>
+</div>
 </sc-if>
 
 <!-- ================= SERVICIOS ================= -->
@@ -527,6 +596,11 @@ button{font:inherit;cursor:pointer}
 <sc-for list="{{acctCards}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: {{c.bg}}; color: {{c.fg}}; padding: 16px; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 800; font-size: 16px">{{c.title}}</span><span style="font-size: 13px; opacity: 0.8">{{c.sub}}</span></span><span style="min-width: 48px; height: 48px; border-radius: 50%; border: 3px solid {{c.ring}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; padding: 0 4px">{{c.badge}}</span></button>
 </sc-for>
+<span style="font-weight: 800; font-size: 16px">Inicio de sesión</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #F3F3F3"><span style="font-weight: 700; font-size: 14px">Celular</span><span style="font-size: 14px; font-weight: 700">{{loginPhone}} ✓</span></div>
+<button onClick="{{toggleGoogleAcct}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #F3F3F3; color: #000000"><span style="font-weight: 700; font-size: 14px">Google</span><span style="font-size: 14px; font-weight: 700">{{loginGoogle}}</span></button>
+</div>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{acctList}}" as="c" hint-placeholder-count="8">
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left; color: #000000">
@@ -570,6 +644,46 @@ button{font:inherit;cursor:pointer}
 button{font:inherit;cursor:pointer}
 
 </style><template id="tpl-conductor"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; letter-spacing: -0.01em">
+<sc-if value="{{inReg}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 50; background: #000000; color: #FFFFFF; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+<sc-if value="{{regBack}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{regBackGo}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #1F1F1F; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+</sc-if>
+<sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
+<div style="border: 1px solid #D9B97E; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 800; font-size: 20px; letter-spacing: 0.16em">ANAVRIN · DRIVER</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Gana manejando en tu ciudad, con 0% de comisión</span></div>
+</sc-if>
+<h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{regTitle}}</h1>
+<span style="font-size: 14px; color: #A8A8A8">{{regSub}}</span>
+<sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Continuar con número de celular</button>
+<button onClick="{{regGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>Continuar con Google</button>
+<button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button>
+</sc-if>
+<sc-if value="{{regIsGoogle}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{regPickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #444444; border-radius: 12px; background: #141414; text-align: left; color: #FFFFFF; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 800">LR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Luis Ramírez</span><span style="font-size: 12px; color: #A8A8A8">Cuenta de Google</span></span></button>
+</sc-if>
+<sc-if value="{{regIsPhone}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{regGoogleOn}}" hint-placeholder-val="{{ false }}"><div style="background: #1B3A24; color: #B9E5C4; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Google conectado: Luis Ramírez. Ahora vincula tu celular.</div></sc-if>
+<div style="display: flex; gap: 8px"><div style="display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #1F1F1F; font-weight: 700">PE +51</div><div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #D9B97E; font-weight: 700; font-size: 18px">912 345 678</div></div>
+<div style="display: flex; gap: 10px"><sc-for list="{{regOtp}}" as="o" hint-placeholder-count="4"><div style="width: 52px; height: 56px; border-radius: 12px; background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">{{o}}</div></sc-for></div>
+<span style="font-size: 12px; color: #A8A8A8">Código de prueba enviado por SMS: 2468</span>
+<button onClick="{{regVerify}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">Verificar y continuar</button>
+</sc-if>
+<sc-if value="{{regIsDocs}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{regDocs}}" as="d" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #141414"><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 14px">{{d.label}}</span><span style="font-size: 12px; color: #A8A8A8">{{d.value}}</span></span><span style="color: #7BD88F; font-weight: 800; font-size: 13px">Subido ✓</span></div>
+</sc-for>
+<button onClick="{{regCycleCity}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF"><span style="font-weight: 700; font-size: 14px">Ciudad donde manejarás</span><span style="font-weight: 800; color: #D9B97E">{{regCity}} ▾</span></button>
+<button onClick="{{regLinkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; padding: 0 14px; font-weight: 700; font-size: 14px; text-align: left"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>{{regGoogleLabel}}</button>
+<button onClick="{{regSend}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Enviar solicitud</button>
+</sc-if>
+<sc-if value="{{regIsPending}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800; color: #D9B97E">En revisión</span><span style="font-size: 13px; color: #A8A8A8">Celular +51 912 345 678 · Google {{regGoogleShort}} · {{regCity}}</span></div>
+<button onClick="{{regCheck}}" style="min-height: 52px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px; flex: none">Revisar estado</button>
+<button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button>
+</sc-if>
+</div>
+</sc-if>
 
 <div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
 <svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
@@ -800,12 +914,64 @@ class DCLogic {
   setState(patch) { this.state = Object.assign({}, this.state, patch); if (this._render) this._render(); }
 }
 const APPS = {};
+// Ciudades del Perú (centro aproximado en la Plaza de Armas y lugares de ejemplo).
+const CITIES = [
+  { name: 'Lima', region: 'Lima', c: [-12.1196, -77.0352] },
+  { name: 'Arequipa', region: 'Arequipa', c: [-16.3989, -71.5370], air: [-16.3411, -71.5830] },
+  { name: 'Trujillo', region: 'La Libertad', c: [-8.1116, -79.0287], air: [-8.0814, -79.1088] },
+  { name: 'Chiclayo', region: 'Lambayeque', c: [-6.7714, -79.8409], air: [-6.7875, -79.8281] },
+  { name: 'Piura', region: 'Piura', c: [-5.1945, -80.6328], air: [-5.2058, -80.6164] },
+  { name: 'Cusco', region: 'Cusco', c: [-13.5167, -71.9787], air: [-13.5357, -71.9388] },
+  { name: 'Iquitos', region: 'Loreto', c: [-3.7491, -73.2538], air: [-3.7847, -73.3088] },
+  { name: 'Huancayo', region: 'Junín', c: [-12.0681, -75.2100] },
+  { name: 'Tacna', region: 'Tacna', c: [-18.0146, -70.2536], air: [-18.0533, -70.2758] },
+  { name: 'Ica', region: 'Ica', c: [-14.0678, -75.7286] },
+  { name: 'Puno', region: 'Puno', c: [-15.8402, -70.0219] },
+  { name: 'Cajamarca', region: 'Cajamarca', c: [-7.1569, -78.5170], air: [-7.1392, -78.4894] },
+  { name: 'Chimbote', region: 'Áncash', c: [-9.0745, -78.5936] },
+  { name: 'Huaraz', region: 'Áncash', c: [-9.5278, -77.5278] },
+  { name: 'Pucallpa', region: 'Ucayali', c: [-8.3791, -74.5539], air: [-8.3779, -74.5743] },
+  { name: 'Ayacucho', region: 'Ayacucho', c: [-13.1631, -74.2236], air: [-13.1548, -74.2043] }
+];
+CITIES.forEach((ct) => {
+  const [la, lo] = ct.c;
+  if (ct.name === 'Lima') {
+    ct.pickup = [-12.1196, -77.0352]; ct.pickupLabel = 'Av. José Pardo 450, Miraflores';
+    ct.places = [
+      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', ll: [-12.1318, -77.0302], icon: 'clock' },
+      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', ll: [-12.1380, -76.9930], icon: 'home' },
+      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', ll: [-12.0907, -77.0190], icon: 'brief' },
+      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', ll: [-12.0219, -77.1143], icon: 'clock' }
+    ];
+    ct.hospital = { name: 'Hospital de Emergencias Casimiro Ulloa', ll: [-12.1283, -77.0193] };
+  } else {
+    ct.pickup = [la + 0.004, lo - 0.005]; ct.pickupLabel = 'Cerca de la Plaza de Armas, ' + ct.name;
+    ct.places = [
+      { name: 'Plaza de Armas de ' + ct.name, sub: 'Centro histórico', ll: [la, lo], icon: 'clock' },
+      { name: 'Centro comercial', sub: ct.name + ', ' + ct.region, ll: [la - 0.012, lo + 0.010], icon: 'clock' },
+      { name: 'Terminal terrestre', sub: ct.name, ll: [la + 0.010, lo + 0.012], icon: 'clock' }
+    ];
+    if (ct.air) ct.places.push({ name: 'Aeropuerto de ' + ct.name, sub: ct.region, ll: ct.air, icon: 'clock' });
+    ct.hospital = { name: 'Hospital Regional de ' + ct.name, ll: [la - 0.006, lo - 0.004] };
+  }
+});
+function nearestCity(lat, lng) {
+  return CITIES.reduce((b, ct) => { const d = Math.hypot(ct.c[0] - lat, ct.c[1] - lng); return d < b.d ? { ct, d } : b; }, { ct: CITIES[0], d: 1e9 }).ct;
+}
+// Registro de cuentas: en el prototipo se guarda en este navegador. En producción va a una base de datos.
+const REG = {
+  key: 'anavrin_registros',
+  all() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
+  save(list) { try { localStorage.setItem(this.key, JSON.stringify(list)); } catch (e) {} window.dispatchEvent(new Event('anv-reg')); },
+  upsert(rec) { const l = this.all(); const i = l.findIndex((r) => r.id === rec.id); if (i >= 0) l[i] = { ...l[i], ...rec }; else l.unshift(rec); this.save(l); }
+};
+
 APPS['pasajero'] = (function(){ 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      screen: 'welcome', back: 'home', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
+      screen: 'welcome', back: 'home', city: 'Lima', destLL: [-12.1318, -77.0302], google: false, regId: null, locMsg: '', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
       moods: { silencio: true, musica: false, frio: true }, pay: 'efectivo', profile: 'personal',
       pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
@@ -899,12 +1065,17 @@ class Component extends DCLogic {
     ];
     const payName = (payDefs.find((p) => p.id === s.pay) || payDefs[1]).label;
 
-    const places = [
-      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', icon: I.clock },
-      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', icon: I.home },
-      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', icon: I.brief },
-      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', icon: I.clock }
-    ].map((p) => ({ ...p, go: () => this.setState({ screen: 'plan', dest: p.name }), pickDest: () => this.setState({ dest: p.name }) }));
+    const city = CITIES.find((c) => c.name === s.city) || CITIES[0];
+    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'plan', dest: p.name, destLL: p.ll }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll }) }));
+    const pickCity = (ct) => this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' });
+    const useMyLocation = () => {
+      if (!navigator.geolocation) { this.setState({ locMsg: 'Tu navegador no permite ubicar.' }); return; }
+      this.setState({ locMsg: 'Buscando tu ubicación…' });
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const ct = nearestCity(pos.coords.latitude, pos.coords.longitude);
+        this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' });
+      }, () => this.setState({ locMsg: 'No pudimos obtener tu ubicación. Elige tu ciudad.' }), { timeout: 10000 });
+    };
 
     const preset = (id, extra) => () => this.setState({ screen: 'plan', ride: id, acc: id === 'acceso' ? true : s.acc, showAll: true, ...(extra || {}) });
     const openDetail = (id) => () => this.setState({ screen: 'detail', detail: id });
@@ -983,7 +1154,7 @@ class Component extends DCLogic {
 
 
     // Registro con número de celular
-    const authScreens = ['welcome', 'otp', 'profile'];
+    const authScreens = ['welcome', 'otp', 'profile', 'google'];
     const phoneOk = /^9\d{8}$/.test(s.phone);
     const press = (ch) => () => {
       if (s.screen === 'welcome') {
@@ -999,21 +1170,31 @@ class Component extends DCLogic {
       label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Borrar' : (k || 'vacío'), bg: k ? '#F3F3F3' : 'transparent', press: k ? press(k) : () => {}
     }));
     const authCfg = {
-      welcome: { t: 'Ingresa tu número de celular', sub: 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: 'Continuar', ok: phoneOk, next: () => phoneOk && this.setState({ screen: 'otp', otp: '', otpBad: false }) },
+      welcome: { t: s.google ? 'Vincula tu número de celular' : 'Ingresa tu número de celular', sub: s.google ? 'Tu cuenta de Google y tu número quedan unidos: podrás entrar con cualquiera de los dos.' : 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: 'Continuar', ok: phoneOk, next: () => phoneOk && this.setState({ screen: 'otp', otp: '', otpBad: false }) },
       otp: { t: 'Ingresa el código de 4 dígitos', sub: 'Te lo enviamos por SMS al +51 ' + fmtPhone(s.phone) + '.', cta: 'Cambiar número', ok: true, next: () => this.setState({ screen: 'welcome' }) },
-      profile: { t: '¿Cómo te llamas?', sub: 'Tu conductor verá tu nombre al recogerte.', cta: 'Empezar a viajar', ok: s.terms, next: () => s.terms && this.setState({ screen: 'home' }) }
+      google: { t: 'Elige una cuenta de Google', sub: 'para continuar en ANAVRIN', cta: 'Cancelar', ok: true, next: () => this.setState({ screen: 'welcome' }) },
+      profile: { t: '¿Cómo te llamas?', sub: 'Tu conductor verá tu nombre al recogerte.', cta: 'Empezar a viajar', ok: s.terms, next: () => {
+        if (!s.terms) return;
+        const id = s.regId || ('P' + Date.now());
+        REG.upsert({ id, tipo: 'Pasajero', nombre: 'Jesús Rosas Milla', celular: '+51 ' + fmtPhone(s.phone), google: s.google, ciudad: s.city, fecha: new Date().toISOString(), estado: 'Activo' });
+        this.setState({ screen: 'home', regId: id });
+      } }
     };
     const ac = authCfg[s.screen] || authCfg.welcome;
     const sc = s.screen;
     const mapScreens = { home: [330, '0 60 390 430'], choose: [250, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
     const mp = mapScreens[sc];
-    const tabScreens = ['home', 'services', 'activity', 'account', 'detail'];
-    const tabOf = { home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
+    const tabScreens = ['home', 'services', 'activity', 'account', 'detail', 'city'];
+    const tabOf = { city: 'home', home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
     const isElla = ride.id === 'ella';
     const later = s.when === 'later';
     return {
       isAuth: authScreens.includes(sc), isWelcome: sc === 'welcome', isOtp: sc === 'otp', isProfile: sc === 'profile',
       authBack: sc !== 'welcome', authBackGo: () => this.setState({ screen: sc === 'profile' ? 'otp' : 'welcome' }),
+      isGoogle: sc === 'google', showGoogleBtn: sc === 'welcome' && !s.google, googleLinked: s.google,
+      goGoogle: set({ screen: 'google' }), pickGoogle: () => this.setState({ google: true, screen: 'welcome' }),
+      linkGoogle: () => this.setState({ google: !s.google }), linkLabel: s.google ? 'Google vinculado ✓' : 'Vincular también con Google',
+      linkBg: s.google ? '#E3F2E8' : '#F3F3F3', linkFg: s.google ? '#1B5E20' : '#000000',
       authTitle: ac.t, authSub: ac.sub, authCta: ac.cta, authNext: ac.next,
       authCtaBg: sc === 'otp' ? '#5C5C5C' : (ac.ok ? '#000000' : '#BDBDBD'), authCtaTop: sc === 'profile' ? 'auto' : '0',
       showKeypad: sc === 'welcome' || sc === 'otp', keys,
@@ -1033,6 +1214,10 @@ class Component extends DCLogic {
       points: s.points.toLocaleString('es-PE'),
       dest: s.dest, destShort: s.dest.split(' ')[0],
       places, homeShortcuts, services, servicesWide,
+      cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
+      cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
+      pickupLabel: 'Ubicación actual · ' + city.pickupLabel, hospitalName: city.hospital.name,
+      loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) : 'Sin número', loginGoogle: s.google ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
       goHome: () => this.setState({ screen: 'home', sos: false }), goAccount: set({ screen: 'account' }),
       goPlan: set({ screen: 'plan' }), goPlanLater: set({ screen: 'plan', when: 'later' }), goAcctClub: openDetail('club'),
       goChoose: set({ screen: 'choose' }), goEmerg: set({ screen: 'emerg' }),
@@ -1079,7 +1264,7 @@ class Component extends DCLogic {
       finishLabel: s.rated || !s.stars ? 'Listo' : 'Enviar calificación' + (s.tip ? ' y S/ ' + s.tip : ''),
       finishRating: () => (s.rated || !s.stars) ? this.setState({ screen: 'home', stars: 0, rateTags: {}, tip: 0, rated: false }) : this.setState({ rated: true }),
       // Salud
-      goHospital: () => this.setState({ screen: 'ride', dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
+      goHospital: () => this.setState({ screen: 'ride', dest: city.hospital.name.replace('Hospital de Emergencias ', 'Hospital '), destLL: city.hospital.ll, ride: s.acc ? 'acceso' : 'prioridad', when: 'now' }),
       toggleNotify: set({ notify: !s.notify }),
       notifyBg: s.notify ? '#E3F2E8' : '#F3F3F3', notifyLabel: s.notify ? 'Hospital avisado: te esperan' : 'Avisar al hospital que voy',
       // Actividad
@@ -1130,7 +1315,7 @@ APPS['conductor'] = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false };
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false, reg: 'start', rgGoogle: false, rgCity: 0, rgId: null };
   }
   renderVals() {
     const s = this.state;
@@ -1145,6 +1330,19 @@ class Component extends DCLogic {
     return {
       mapH: [380, 470, 330, 470, 380][s.step], vb: ['0 0 390 380', '0 0 390 470', '0 150 390 330', '0 100 390 470', '0 0 390 380'][s.step],
       showHeat: s.step < 2 || s.step === 4, showRoute: s.step === 2 || s.step === 3,
+      inReg: s.reg !== 'done', regStart: s.reg === 'start', regIsGoogle: s.reg === 'google', regIsPhone: s.reg === 'phone', regIsDocs: s.reg === 'docs', regIsPending: s.reg === 'pending',
+      regBack: s.reg !== 'start', regBackGo: () => this.setState({ reg: { google: 'start', phone: 'start', docs: 'phone', pending: 'docs' }[s.reg] || 'start' }),
+      regTitle: { start: 'Maneja con ANAVRIN', google: 'Elige una cuenta de Google', phone: s.rgGoogle ? 'Vincula tu celular' : 'Ingresa tu celular', docs: 'Tus documentos', pending: 'Solicitud enviada' }[s.reg] || '',
+      regSub: { start: 'Regístrate en minutos. Tu celular y tu cuenta de Google quedan unidos.', google: 'para continuar en ANAVRIN Driver', phone: 'Te enviamos un código por SMS para confirmar que es tuyo.', docs: 'Revisamos todo en menos de 24 horas.', pending: 'El equipo de ANAVRIN está revisando tus documentos. Te avisaremos por SMS.' }[s.reg] || '',
+      regPhone: () => this.setState({ reg: 'phone' }), regGoogle: () => this.setState({ reg: 'google' }), regPickGoogle: () => this.setState({ rgGoogle: true, reg: 'phone' }),
+      regSkip: () => this.setState({ reg: 'done' }), regOtp: ['2', '4', '6', '8'], regVerify: () => this.setState({ reg: 'docs' }),
+      regDocs: [{ label: 'DNI', value: '•••• 5678' }, { label: 'Licencia de conducir', value: 'A-IIb · vence 2029' }, { label: 'SOAT', value: 'Vigente hasta 08/2027' }, { label: 'Vehículo', value: 'Toyota Yaris 2021 · Placa ANV-482' }, { label: 'Antecedentes', value: 'Sin observaciones' }],
+      regCity: CITIES[s.rgCity].name, regCycleCity: () => this.setState({ rgCity: (s.rgCity + 1) % CITIES.length }),
+      regGoogleLabel: s.rgGoogle ? 'Google vinculado ✓' : 'Vincular también con Google', regGoogleShort: s.rgGoogle ? 'vinculado' : 'no vinculado',
+      regLinkGoogle: () => this.setState({ rgGoogle: !s.rgGoogle }),
+      regSend: () => { const id = s.rgId || ('C' + Date.now()); REG.upsert({ id, tipo: 'Conductor', nombre: 'Luis Ramírez', celular: '+51 912 345 678', google: s.rgGoogle, ciudad: CITIES[s.rgCity].name, vehiculo: 'Toyota Yaris 2021 · ANV-482', fecha: new Date().toISOString(), estado: 'En revisión' }); this.setState({ reg: 'pending', rgId: id }); },
+      regCheck: () => { const r = REG.all().find((x) => x.id === s.rgId); if (r && r.estado === 'Aprobado') this.setState({ reg: 'done' }); },
+      regApproveDemo: () => { if (s.rgId) REG.upsert({ id: s.rgId, estado: 'Aprobado' }); this.setState({ reg: 'done' }); },
       isOff: s.step === 0, isWaiting: s.step === 1, isRequest: s.step === 2, isTrip: s.step === 3, isPaid: s.step === 4,
       statusLabel: online ? 'En línea' : 'Desconectado',
       statusBg: online ? '#FFFFFF' : '#1F1F1F', statusFg: online ? '#000000' : '#FFFFFF', statusDot: online ? '#2E9E5B' : '#777777',
@@ -1242,20 +1440,51 @@ class Component extends DCLogic {
       return (routeCache[k] = { pts, min: Math.round(j.routes[0].duration / 60), km: (j.routes[0].distance / 1000).toFixed(1) });
     } catch (e) { return (routeCache[k] = { pts: [a, b] }); }
   }
+  function cityOf(s) { return CITIES.find((c) => c.name === (s.city || 'Lima')) || CITIES[0]; }
   function sceneOf(key, s) {
     if (key === 'pasajero') {
-      const d = P[s.dest] || P.larcomar;
-      const dn = s.dest.split(' ')[0];
+      const ct = cityOf(s);
+      const d = s.destLL || ct.places[0].ll;
+      const dn = (s.dest || '').replace('Plaza de Armas de ', 'Plaza de Armas').split(' · ')[0].slice(0, 22);
+      const near = [ct.pickup[0] + 0.004, ct.pickup[1] + 0.003];
       switch (s.screen) {
-        case 'choose': return { id: 'choose' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, cars: true };
-        case 'done': return { id: 'done' + s.dest, route: [P.pardo, d], to: dn, done: true };
-        case 'ride': return { id: 'ride' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, approach: [-12.1150, -77.0310] };
-        case 'emerg': return { id: 'emerg', route: [P.pardo, P.hospital], from: 'Estás aquí', to: 'Casimiro Ulloa', hospital: true };
-        default: return { id: 'home', center: P.pardo, zoom: 16, cars: true };
+        case 'choose': return { id: 'choose' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
+        case 'done': return { id: 'done' + s.dest + ct.name, route: [ct.pickup, d], to: dn };
+        case 'ride': return { id: 'ride' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
+        case 'emerg': return { id: 'emerg' + ct.name, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
+        default: return { id: 'home' + ct.name, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
       }
     }
-    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [P.pardo, P.larcomar], from: 'Andrea', to: 'Larcomar', approach: P.kennedy, gold: true };
-    return { id: 'driver', center: P.kennedy, zoom: 15, heat: true, self: P.kennedy };
+    const ct = CITIES[0];
+    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [ct.pickup, ct.places[0].ll], from: 'Andrea', to: 'Larcomar', approach: [-12.1219, -77.0297], gold: true };
+    return { id: 'driver', center: [-12.1150, -77.0330], zoom: 14.5, heat: true, self: [-12.1219, -77.0297], nearbyPax: true };
+  }
+  // Autos cercanos simulados: posiciones estables por ciudad que se mueven poco a poco.
+  function seeded(n) { let x = Math.sin(n) * 10000; return x - Math.floor(x); }
+  function startNearby(M, ct, dark) {
+    clearInterval(M.drift);
+    const n = 9 + Math.floor(seeded(ct.c[0]) * 8);
+    const cars = [];
+    for (let i = 0; i < n; i++) {
+      const ang = seeded(i * 7.1 + ct.c[1]) * Math.PI * 2, r = 0.002 + seeded(i * 3.3 + ct.c[0]) * 0.009;
+      const p = [ct.pickup[0] + Math.sin(ang) * r, ct.pickup[1] + Math.cos(ang) * r];
+      const dir = seeded(i * 1.7) * 360;
+      const m = L.marker(p, { icon: car(i % 5 === 0 ? '#7A5C8E' : (i % 7 === 0 ? '#D9B97E' : '#111'), dir), interactive: false }).addTo(M.layer);
+      cars.push({ m, p, dir });
+    }
+    M.drift = setInterval(() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cars.forEach((c) => {
+        c.dir += (Math.random() - 0.5) * 40;
+        const rad = (90 - c.dir) * Math.PI / 180;
+        c.p = [c.p[0] + Math.sin(rad) * 0.00012, c.p[1] + Math.cos(rad) * 0.00012];
+        if (Math.hypot(c.p[0] - ct.pickup[0], c.p[1] - ct.pickup[1]) > 0.012) c.dir += 180;
+        c.m.setLatLng(c.p);
+        const el = c.m.getElement() && c.m.getElement().querySelector('.anv-car');
+        if (el) el.style.transform = 'translate(-50%,-50%) rotate(' + c.dir + 'deg)';
+      });
+    }, 1500);
+    return n;
   }
   function animateAlong(M, marker, pts, ms) {
     cancelAnimationFrame(M.anim);
@@ -1287,7 +1516,7 @@ class Component extends DCLogic {
       const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
       const attr = 'Mapas © Esri, HERE, Garmin, OpenStreetMap';
       const streets = dark
-        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
+        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
         : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
       const sat = L.layerGroup([
         L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
@@ -1296,6 +1525,7 @@ class Component extends DCLogic {
       streets.addTo(map);
       map.attributionControl.setPrefix('');
       M = maps[key] = { el, map, sat, streets, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
+      M.badge = { style: {} };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
       const mk = (t, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); ctr.appendChild(b); return b; };
@@ -1309,6 +1539,10 @@ class Component extends DCLogic {
       tog.classList.add('txt');
       mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
       el.appendChild(ctr);
+      const badge = document.createElement('div');
+      badge.className = 'nearby' + (dark ? ' dark' : '');
+      el.appendChild(badge);
+      M.badge = badge;
       L.DomEvent.disableClickPropagation(ctr); L.DomEvent.disableScrollPropagation(ctr);
     }
     box.insertBefore(M.el, box.firstChild);
@@ -1324,8 +1558,19 @@ class Component extends DCLogic {
         L.marker([p[0], p[1]], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);background:#D9B97E;color:#000;font:800 11px Inter,sans-serif;padding:3px 6px;border-radius:6px">' + p[2] + '</div>' }) }).addTo(M.layer);
       });
       if (sc.self) L.marker(sc.self, { icon: car('#D9B97E', 20) }).addTo(M.layer);
-      if (sc.cars) [[-12.1178, -77.0318, 15], [-12.1232, -77.0331, 100], [-12.1205, -77.0279, 190], [-12.1160, -77.0372, 280], [-12.1240, -77.0285, 60]].forEach((p) => L.marker([p[0], p[1]], { icon: car('#111', p[2]) }).addTo(M.layer));
-      if (key === 'pasajero' && !sc.route) L.marker(P.pardo, { icon: me() }).addTo(M.layer);
+      clearInterval(M.drift);
+      M.badge.style.display = 'none';
+      if (sc.nearby) {
+        const n = startNearby(M, sc.nearby, dark);
+        const users = Math.round(800 + seeded(sc.nearby.c[1]) * 4000) * (sc.nearby.name === 'Lima' ? 9 : 1);
+        M.badge.innerHTML = '<b>' + n + ' autos ANAVRIN cerca</b><span>' + users.toLocaleString('es-PE') + ' personas usan ANAVRIN en ' + sc.nearby.name + '</span>';
+        M.badge.style.display = 'flex';
+      }
+      if (sc.nearbyPax) {
+        M.badge.innerHTML = '<b>7 pasajeros buscando viaje cerca</b><span>34 conductores ANAVRIN en línea en tu zona</span>';
+        M.badge.style.display = 'flex';
+      }
+      if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
       const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90], maxZoom: 17 });
       if (sc.route) {
         const [a, b] = sc.route;
@@ -1428,17 +1673,57 @@ class Component extends DCLogic {
   }
   window.addEventListener('resize', fit); fit();
 
+
+  // Panel de administrador.
+  const SEED = [
+    ['Ana Torres', 'Pasajero', '+51 987 210 334', true, 'Lima', '2026-12-18T14:10:00', 'Activo'],
+    ['Carlos Quispe', 'Conductor', '+51 956 443 120', true, 'Cusco', '2026-12-18T10:02:00', 'Aprobado', 'Kia Rio 2020 · CUS-218'],
+    ['María Fernández', 'Pasajero', '+51 945 778 901', false, 'Arequipa', '2026-12-17T19:45:00', 'Activo'],
+    ['Jorge Salazar', 'Conductor', '+51 912 009 876', false, 'Trujillo', '2026-12-17T08:30:00', 'En revisión', 'Toyota Corolla 2019 · TRU-552'],
+    ['Lucía Paredes', 'Pasajero', '+51 934 551 207', true, 'Piura', '2026-12-16T21:12:00', 'Activo'],
+    ['Pedro Huamán', 'Conductor', '+51 978 332 650', true, 'Lima', '2026-12-16T07:55:00', 'Aprobado', 'Hyundai Accent 2022 · ANV-901'],
+    ['Rosa Milla', 'Pasajero', '+51 999 120 450', false, 'Lima', '2026-12-15T16:20:00', 'Activo'],
+    ['Diego Ramos', 'Conductor', '+51 965 870 112', true, 'Chiclayo', '2026-12-15T11:40:00', 'Rechazado', 'Nissan Versa 2014 · CHI-330'],
+    ['Valeria Cruz', 'Pasajero', '+51 923 640 888', true, 'Iquitos', '2026-12-14T09:05:00', 'Activo'],
+    ['Miguel Rojas', 'Conductor', '+51 941 225 779', false, 'Arequipa', '2026-12-13T18:25:00', 'En revisión', 'Suzuki Swift 2021 · ARE-114']
+  ].map((r, i) => ({ id: 'S' + i, nombre: r[0], tipo: r[1], celular: r[2], google: r[3], ciudad: r[4], fecha: r[5], estado: r[6], vehiculo: r[7] || '', ejemplo: true }));
+  const seedState = {};
+  let admType = 'todos';
+  const citySel = document.getElementById('adm-city');
+  citySel.innerHTML = '<option value="">Todo el Perú</option>' + CITIES.map((c) => '<option>' + c.name + '</option>').join('');
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function admRows() { return REG.all().concat(SEED.map((r) => ({ ...r, ...(seedState[r.id] || {}) }))); }
+  function setEstado(id, estado) { if (id[0] === 'S') { seedState[id] = { estado }; renderAdmin(); } else REG.upsert({ id, estado }); }
+  function renderAdmin() {
+    const all = admRows();
+    const pax = all.filter((r) => r.tipo === 'Pasajero').length, drv = all.filter((r) => r.tipo === 'Conductor').length;
+    const wait = all.filter((r) => r.estado === 'En revisión').length, g = all.filter((r) => r.google).length;
+    document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
+    const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
+    const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.celular) + ' ✓</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+  }
+  document.getElementById('adm-rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e); });
+  document.querySelectorAll('#adm-type button').forEach((b) => b.addEventListener('click', () => { admType = b.dataset.t; document.querySelectorAll('#adm-type button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAdmin(); }));
+  citySel.addEventListener('change', renderAdmin);
+  window.addEventListener('anv-reg', renderAdmin);
+  window.addEventListener('storage', renderAdmin);
+  renderAdmin();
+
   // Selector Ambas / Pasajero / Conductor.
   const tabs = document.querySelectorAll('.tabs button');
   function show(which) {
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === which)));
     ['pasajero', 'conductor'].forEach((k) => { document.getElementById('phone-' + k).hidden = !(which === 'ambas' || which === k); });
+    document.querySelector('main').hidden = which === 'admin';
+    document.getElementById('admin').hidden = which !== 'admin';
+    if (which === 'admin') renderAdmin(); else Object.values(maps).forEach((M) => requestAnimationFrame(() => M.map.invalidateSize()));
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
   if (window.innerWidth < 900) show('pasajero');
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261219205808';
+  const CURRENT = '20261219210340';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
