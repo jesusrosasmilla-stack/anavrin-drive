@@ -1,0 +1,33 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "online",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ciudad",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "actualizado",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "trips",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ciudad",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "estado",
+          "order": "ASCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

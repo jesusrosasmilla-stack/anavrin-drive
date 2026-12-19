@@ -1,0 +1,175 @@
+rules_version = '2';
+
+// Reglas de seguridad de ANAVRIN DRIVE.
+// Resumen:
+// - Cada persona solo lee y edita su propia cuenta (users/{uid}, drivers/{uid}).
+// - El celular guardado siempre es el verificado por SMS; "google" refleja si Google está vinculado de verdad.
+// - Un conductor nunca puede aprobarse a sí mismo: solo un administrador (admins/{uid}) cambia el estado.
+// - Solo conductores aprobados publican su ubicación y ven pedidos de viaje.
+// - Calificaciones: solo los dos participantes de un viaje terminado, una vez cada uno.
+// - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+    function phone() { return request.auth.token.get('phone_number', null); }
+    function hasGoogle() { return 'google.com' in request.auth.token.firebase.identities; }
+    function driverDoc(uid) { return /databases/$(database)/documents/drivers/$(uid); }
+    function isApproved(uid) { return exists(driverDoc(uid)) && get(driverDoc(uid)).data.estado == 'Aprobado'; }
+    function shortText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Datos de la persona que van en users/ y drivers/.
+    function validIdentity(d) {
+      return shortText(d.nombre, 80)
+        && shortText(d.ciudad, 40)
+        && d.celular == phone()
+        && d.google == hasGoogle()
+        && (!('email' in d) || d.email == request.auth.token.get('email', null));
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow write: if false; // Se crean a mano desde la consola de Firebase.
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid && phone() != null
+        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'creado', 'actualizado'])
+        && validIdentity(request.resource.data)
+        && request.resource.data.creado == request.time
+        && request.resource.data.actualizado == request.time;
+      allow update: if signedIn() && me() == uid && phone() != null
+        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'creado', 'actualizado'])
+        && validIdentity(request.resource.data)
+        && request.resource.data.creado == resource.data.creado
+        && request.resource.data.actualizado == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /drivers/{uid} {
+      function validDriver(d) {
+        return validIdentity(d) && shortText(d.vehiculo, 60) && shortText(d.placa, 10);
+      }
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid && phone() != null
+        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'estado', 'creado', 'actualizado'])
+        && validDriver(request.resource.data)
+        && request.resource.data.estado == 'En revisión'
+        && request.resource.data.creado == request.time
+        && request.resource.data.actualizado == request.time;
+      // El conductor corrige sus datos; si lo rechazaron, puede volver a enviar a revisión.
+      allow update: if signedIn() && me() == uid && phone() != null
+        && changed().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'estado', 'actualizado'])
+        && validDriver(request.resource.data)
+        && (request.resource.data.estado == resource.data.estado
+            || (resource.data.estado == 'Rechazado' && request.resource.data.estado == 'En revisión'))
+        && request.resource.data.actualizado == request.time;
+      // El administrador aprueba o rechaza.
+      allow update: if isAdmin()
+        && changed().hasOnly(['estado', 'revisado', 'revisadoPor'])
+        && request.resource.data.estado in ['Aprobado', 'Rechazado', 'En revisión']
+        && request.resource.data.revisado == request.time
+        && request.resource.data.revisadoPor == me();
+      allow delete: if isAdmin();
+    }
+
+    // Perfil público mínimo (primer nombre, estrellas, auto). Lo mantienen las Cloud Functions.
+    match /public/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Contadores por ciudad y del Perú. Los mantienen las Cloud Functions.
+    match /stats/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Conductores aprobados en línea: solo coordenadas y ciudad, nada personal.
+    match /online/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid && isApproved(uid)
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'ciudad', 'rumbo', 'actualizado'])
+        && request.resource.data.lat is number && request.resource.data.lat >= -19 && request.resource.data.lat <= 0
+        && request.resource.data.lng is number && request.resource.data.lng >= -82 && request.resource.data.lng <= -68
+        && shortText(request.resource.data.ciudad, 40)
+        && request.resource.data.rumbo is number
+        && request.resource.data.actualizado == request.time;
+      allow delete: if signedIn() && (me() == uid || isAdmin());
+    }
+
+    match /trips/{tripId} {
+      function validPlace(p) {
+        return p is map && p.keys().hasOnly(['lat', 'lng', 'nombre']) && p.lat is number && p.lng is number && shortText(p.nombre, 120);
+      }
+      allow read: if signedIn() && (
+        resource.data.pasajero == me()
+        || resource.data.get('conductor', null) == me()
+        || (resource.data.estado == 'buscando' && isApproved(me()))
+        || isAdmin());
+
+      allow create: if signedIn() && phone() != null
+        && exists(/databases/$(database)/documents/users/$(me()))
+        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.pasajero == me()
+        && shortText(request.resource.data.pasajeroNombre, 40)
+        && shortText(request.resource.data.ciudad, 40)
+        && validPlace(request.resource.data.origen)
+        && validPlace(request.resource.data.destino)
+        && shortText(request.resource.data.servicio, 30)
+        && request.resource.data.precio is number && request.resource.data.precio > 0 && request.resource.data.precio < 2000
+        && request.resource.data.estado == 'buscando'
+        && request.resource.data.creado == request.time
+        && request.resource.data.actualizado == request.time;
+
+      // Un conductor aprobado toma un pedido libre.
+      allow update: if signedIn() && isApproved(me())
+        && resource.data.estado == 'buscando'
+        && resource.data.pasajero != me()
+        && changed().hasOnly(['estado', 'conductor', 'conductorNombre', 'vehiculo', 'placa', 'actualizado'])
+        && request.resource.data.estado == 'aceptado'
+        && request.resource.data.conductor == me()
+        && shortText(request.resource.data.conductorNombre, 40)
+        && shortText(request.resource.data.vehiculo, 60)
+        && shortText(request.resource.data.placa, 10)
+        && request.resource.data.actualizado == request.time;
+
+      // El conductor del viaje avanza: aceptado → en_curso → terminado.
+      allow update: if signedIn() && resource.data.get('conductor', null) == me()
+        && changed().hasOnly(['estado', 'actualizado'])
+        && ((resource.data.estado == 'aceptado' && request.resource.data.estado == 'en_curso')
+            || (resource.data.estado == 'en_curso' && request.resource.data.estado == 'terminado'))
+        && request.resource.data.actualizado == request.time;
+
+      // El pasajero cancela antes de subir.
+      allow update: if signedIn() && resource.data.pasajero == me()
+        && changed().hasOnly(['estado', 'actualizado'])
+        && resource.data.estado in ['buscando', 'aceptado']
+        && request.resource.data.estado == 'cancelado'
+        && request.resource.data.actualizado == request.time;
+
+      allow delete: if isAdmin();
+
+      // Calificaciones en ambos sentidos: el documento se llama como quien califica.
+      match /ratings/{raterId} {
+        function trip() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+        allow read: if signedIn() && (trip().pasajero == me() || trip().get('conductor', null) == me() || isAdmin());
+        allow create: if signedIn() && raterId == me()
+          && trip().estado == 'terminado'
+          && request.resource.data.keys().hasOnly(['de', 'para', 'rol', 'estrellas', 'etiquetas', 'propina', 'creado'])
+          && request.resource.data.de == me()
+          && ((me() == trip().pasajero && request.resource.data.para == trip().conductor && request.resource.data.rol == 'pasajero')
+              || (me() == trip().get('conductor', null) && request.resource.data.para == trip().pasajero && request.resource.data.rol == 'conductor' && request.resource.data.propina == 0))
+          && request.resource.data.estrellas is int && request.resource.data.estrellas >= 1 && request.resource.data.estrellas <= 5
+          && request.resource.data.etiquetas is list && request.resource.data.etiquetas.size() <= 6
+          && request.resource.data.propina is number && request.resource.data.propina >= 0 && request.resource.data.propina <= 100
+          && request.resource.data.creado == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

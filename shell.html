@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="config.js?v=__VERSION__"></script>
+<script src="vendor/anv-backend.js?v=__VERSION__"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 *{box-sizing:border-box}
@@ -59,6 +61,12 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .adm-table button{min-height:36px;border-radius:10px;border:none;padding:0 12px;font-weight:700;margin-right:6px}
 .adm-table .ap{background:#D9B97E;color:#000}.adm-table .rj{background:#2A2A2A;color:#fff}
 .adm-note{color:#8A8A8A;font-size:12px;margin-top:14px}
+.adm-gate{background:#1F1F21;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:20px}
+.adm-gate[hidden],#adm-body[hidden]{display:none}
+.adm-gate p{margin:0;color:#D0D0D0;font-size:14px}
+.adm-gate code{background:#000;border-radius:6px;padding:2px 6px;font-size:13px;user-select:all}
+.adm-gate button{min-height:44px;border:none;border-radius:999px;padding:0 18px;background:#fff;color:#000;font-weight:800}
+.adm-err{color:#F4B4B4;font-size:13px;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
@@ -66,7 +74,7 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 </head>
 <body>
 <header>
-<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · todo el Perú · precios de ejemplo</small></div>
+<div class="brand">ANAVRIN DRIVE<small id="brand-sub">Prototipo interactivo · todo el Perú · precios de ejemplo</small></div>
 <div class="tabs" role="group" aria-label="Ver app">
 <button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
 <button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
@@ -80,15 +88,20 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 </main>
 <section id="admin" hidden>
 <div class="adm-head"><h2>Panel de administrador</h2><p>Personas registradas en ANAVRIN DRIVE, con su celular y su cuenta de Google vinculados.</p></div>
+<div class="adm-gate" id="adm-gate" hidden><p id="adm-gate-msg">Entra con tu cuenta de Google de administrador para ver a las personas registradas.</p><button type="button" id="adm-login">Entrar con Google</button><button type="button" id="adm-logout" hidden>Cerrar sesión</button></div>
+<div id="adm-body">
 <div class="adm-stats" id="adm-stats"></div>
 <div class="adm-filters">
 <div class="tabs" role="group" aria-label="Tipo de cuenta" id="adm-type"><button type="button" data-t="todos" aria-pressed="true">Todos</button><button type="button" data-t="Pasajero" aria-pressed="false">Pasajeros</button><button type="button" data-t="Conductor" aria-pressed="false">Conductores</button></div>
 <label class="adm-city">Ciudad <select id="adm-city"></select></label>
 </div>
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
-<p class="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
+<p class="adm-err" id="adm-err" role="alert"></p>
+<p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
+</div>
 </section>
 <div id="update" role="status" hidden><span>Hay una nueva versión de ANAVRIN DRIVE</span><button type="button" id="update-btn">Actualizar</button></div>
+<div id="anv-recaptcha"></div>
 <footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
 
 <!--TEMPLATES-->
@@ -246,6 +259,13 @@ const REG = {
       }
     }
     const ct = CITIES[0];
+    if (window.ANV && ANV.real) {
+      const dc = CITIES.find((c) => c.name === (ANV.driver && ANV.driver.ciudad)) || ct;
+      const me = s.pos ? [s.pos.lat, s.pos.lng] : dc.pickup;
+      const t = s.trip;
+      if ((s.step === 2 || s.step === 3) && t) return { id: 'trip' + t.id, route: [[t.origen.lat, t.origen.lng], [t.destino.lat, t.destino.lng]], from: t.pasajeroNombre, to: t.destino.nombre.slice(0, 22), approach: me, gold: true };
+      return { id: 'driver' + dc.name + (s.pos ? 'gps' : ''), center: me, zoom: 14.5, self: me, nearbyPax: dc };
+    }
     if (s.step === 2 || s.step === 3) return { id: 'trip', route: [ct.pickup, ct.places[0].ll], from: 'Andrea', to: 'Larcomar', approach: [-12.1219, -77.0297], gold: true };
     return { id: 'driver', center: [-12.1150, -77.0330], zoom: 14.5, heat: true, self: [-12.1219, -77.0297], nearbyPax: true };
   }
@@ -275,6 +295,38 @@ const REG = {
       });
     }, 1500);
     return n;
+  }
+  // Versión real: autos de conductores aprobados en línea y contadores desde la base de datos.
+  function stopReal(M) { (M.unsubs || []).forEach((u) => u()); M.unsubs = []; }
+  function startRealNearby(M, ct, center) {
+    const carLayer = L.layerGroup().addTo(M.layer);
+    let cars = [], stats = {};
+    const paint = () => {
+      const n = cars.length, users = stats.pasajeros || 0;
+      M.badge.innerHTML = '<b>' + (n ? n + (n === 1 ? ' auto ANAVRIN cerca' : ' autos ANAVRIN cerca') : 'Aún no hay autos ANAVRIN en línea cerca') + '</b><span>' + users.toLocaleString('es-PE') + (users === 1 ? ' persona usa' : ' personas usan') + ' ANAVRIN en ' + ct.name + '</span>';
+      M.badge.style.display = 'flex';
+    };
+    M.unsubs = [
+      ANV.watchNearby(ct.name, center, (list) => {
+        cars = list; carLayer.clearLayers();
+        list.forEach((c) => L.marker(c.ll, { icon: car('#111', c.rumbo), interactive: false }).addTo(carLayer));
+        paint();
+      }),
+      ANV.watchStats(ct.name, (st) => { stats = st; paint(); })
+    ];
+    paint();
+  }
+  function startRealDriverBadge(M, ct, center) {
+    let open = 0, online = 0;
+    const paint = () => {
+      M.badge.innerHTML = '<b>' + open + (open === 1 ? ' pasajero buscando viaje' : ' pasajeros buscando viaje') + ' en ' + ct.name + '</b><span>' + online + ' conductores ANAVRIN más en línea cerca</span>';
+      M.badge.style.display = 'flex';
+    };
+    M.unsubs = [
+      ANV.watchOpenTrips(ct.name, (l) => { open = l.length; paint(); }),
+      ANV.watchNearby(ct.name, center, (l) => { online = l.length; paint(); })
+    ];
+    paint();
   }
   function animateAlong(M, marker, pts, ms) {
     cancelAnimationFrame(M.anim);
@@ -349,14 +401,17 @@ const REG = {
       });
       if (sc.self) L.marker(sc.self, { icon: car('#D9B97E', 20) }).addTo(M.layer);
       clearInterval(M.drift);
+      stopReal(M);
       M.badge.style.display = 'none';
-      if (sc.nearby) {
+      if (sc.nearby && window.ANV && ANV.real) startRealNearby(M, sc.nearby, sc.me || sc.nearby.pickup);
+      else if (sc.nearby) {
         const n = startNearby(M, sc.nearby, dark);
         const users = Math.round(800 + seeded(sc.nearby.c[1]) * 4000) * (sc.nearby.name === 'Lima' ? 9 : 1);
         M.badge.innerHTML = '<b>' + n + ' autos ANAVRIN cerca</b><span>' + users.toLocaleString('es-PE') + ' personas usan ANAVRIN en ' + sc.nearby.name + '</span>';
         M.badge.style.display = 'flex';
       }
-      if (sc.nearbyPax) {
+      if (sc.nearbyPax && window.ANV && ANV.real) startRealDriverBadge(M, sc.nearbyPax, sc.self);
+      else if (sc.nearbyPax) {
         M.badge.innerHTML = '<b>7 pasajeros buscando viaje cerca</b><span>34 conductores ANAVRIN en línea en tu zona</span>';
         M.badge.style.display = 'flex';
       }
@@ -482,22 +537,53 @@ const REG = {
   const citySel = document.getElementById('adm-city');
   citySel.innerHTML = '<option value="">Todo el Perú</option>' + CITIES.map((c) => '<option>' + c.name + '</option>').join('');
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function admRows() { return REG.all().concat(SEED.map((r) => ({ ...r, ...(seedState[r.id] || {}) }))); }
-  function setEstado(id, estado) { if (id[0] === 'S') { seedState[id] = { estado }; renderAdmin(); } else REG.upsert({ id, estado }); }
+  const REAL = !!(window.ANV && ANV.real);
+  let realRows = [];
+  const admErr = (t) => { document.getElementById('adm-err').textContent = t || ''; };
+  async function loadReal() {
+    if (!(ANV.user && ANV.isAdmin)) return;
+    try { realRows = await ANV.adminRows(); admErr(''); } catch (e) { admErr(ANV.errorText(e)); }
+    renderAdmin();
+  }
+  // Versión real: el panel pide entrar con una cuenta marcada como administradora (admins/{uid} en Firestore).
+  function admGate() {
+    if (!REAL) return true;
+    const gateEl = document.getElementById('adm-gate'), body = document.getElementById('adm-body'), msg = document.getElementById('adm-gate-msg');
+    const ok = !!(ANV.user && ANV.isAdmin);
+    gateEl.hidden = ok; body.hidden = !ok;
+    document.getElementById('adm-login').hidden = !!ANV.user;
+    document.getElementById('adm-logout').hidden = !ANV.user;
+    if (!ANV.user) msg.textContent = 'Entra con tu cuenta de Google de administrador para ver a las personas registradas.';
+    else if (!ok) msg.innerHTML = 'Esta cuenta todavía no es administradora. Para darle acceso, en Firebase crea el documento <code>admins/' + esc(ANV.user.uid) + '</code> en Firestore y vuelve a cargar esta página.';
+    return ok;
+  }
+  function admRows() { return REAL ? realRows : REG.all().concat(SEED.map((r) => ({ ...r, ...(seedState[r.id] || {}) }))); }
+  function setEstado(id, estado) {
+    if (REAL) { ANV.setDriverEstado(id, estado).then((r) => { if (!r.ok) admErr(r.error); loadReal(); }); return; }
+    if (id[0] === 'S') { seedState[id] = { estado }; renderAdmin(); } else REG.upsert({ id, estado });
+  }
   function renderAdmin() {
+    if (!admGate()) return;
     const all = admRows();
     const pax = all.filter((r) => r.tipo === 'Pasajero').length, drv = all.filter((r) => r.tipo === 'Conductor').length;
     const wait = all.filter((r) => r.estado === 'En revisión').length, g = all.filter((r) => r.google).length;
     document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
     const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
     const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
-    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.celular) + ' ✓</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.celular) + ' ✓</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
   }
   document.getElementById('adm-rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e); });
   document.querySelectorAll('#adm-type button').forEach((b) => b.addEventListener('click', () => { admType = b.dataset.t; document.querySelectorAll('#adm-type button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAdmin(); }));
   citySel.addEventListener('change', renderAdmin);
   window.addEventListener('anv-reg', renderAdmin);
   window.addEventListener('storage', renderAdmin);
+  if (REAL) {
+    document.getElementById('brand-sub').textContent = ANV.emulator ? 'Modo de prueba con emuladores · todo el Perú' : 'Todo el Perú';
+    document.getElementById('adm-note').textContent = 'Datos en vivo desde la base de datos de ANAVRIN. Solo las cuentas administradoras pueden ver esta lista.';
+    document.getElementById('adm-login').addEventListener('click', async () => { const r = await ANV.google(); if (!r.ok) document.getElementById('adm-gate-msg').textContent = r.error; });
+    document.getElementById('adm-logout').addEventListener('click', () => ANV.signOut());
+    ANV.onChange(() => { admGate(); loadReal(); });
+  }
   renderAdmin();
 
   // Selector Ambas / Pasajero / Conductor.
@@ -507,7 +593,7 @@ const REG = {
     ['pasajero', 'conductor'].forEach((k) => { document.getElementById('phone-' + k).hidden = !(which === 'ambas' || which === k); });
     document.querySelector('main').hidden = which === 'admin';
     document.getElementById('admin').hidden = which !== 'admin';
-    if (which === 'admin') renderAdmin(); else Object.values(maps).forEach((M) => requestAnimationFrame(() => M.map.invalidateSize()));
+    if (which === 'admin') { renderAdmin(); if (REAL) loadReal(); } else Object.values(maps).forEach((M) => requestAnimationFrame(() => M.map.invalidateSize()));
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
   if (window.innerWidth < 900) show('pasajero');
