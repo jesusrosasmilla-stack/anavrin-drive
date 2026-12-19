@@ -33,7 +33,10 @@ def main():
         scripts.append(
             f"APPS[{key!r}] = (function(){{ {script}\n return Component; }})();"
         )
-    shell = (ROOT / "shell.html").read_text(encoding="utf-8")
+    import time, json
+    version = time.strftime("%Y%m%d%H%M%S")
+    (ROOT / "version.json").write_text(json.dumps({"version": version}), encoding="utf-8")
+    shell = (ROOT / "shell.html").read_text(encoding="utf-8").replace("__VERSION__", version)
     out = shell.replace("<!--TEMPLATES-->", "\n".join(templates)).replace(
         "/*COMPONENTS*/", "\n".join(scripts)
     )

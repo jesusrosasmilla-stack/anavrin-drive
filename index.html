@@ -24,6 +24,9 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .frame a{color:inherit}
 .phone[hidden]{display:none}
 .frame *{scrollbar-width:none}.frame *::-webkit-scrollbar{display:none}
+#update{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;background:#D9B97E;color:#000;border-radius:16px;padding:12px 12px 12px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-weight:700;font-size:14px;max-width:calc(100% - 24px)}
+#update[hidden]{display:none}
+#update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
@@ -41,6 +44,7 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 <section class="phone" id="phone-pasajero"><h2>App del pasajero</h2><div class="frame"><div id="app-pasajero"></div></div></section>
 <section class="phone" id="phone-conductor"><h2>App del conductor</h2><div class="frame"><div id="app-conductor"></div></div></section>
 </main>
+<div id="update" role="status" hidden><span>Hay una nueva versión de ANAVRIN DRIVE</span><button type="button" id="update-btn">Actualizar</button></div>
 <footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
 
 <style>
@@ -1190,6 +1194,33 @@ class Component extends DCLogic {
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
   if (window.innerWidth < 900) show('pasajero');
+
+  // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
+  const CURRENT = '20261219204233';
+  const box = document.getElementById('update');
+  let notified = false;
+  document.getElementById('update-btn').addEventListener('click', () => location.reload());
+  async function check() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = (await r.json()).version;
+      if (v && v !== CURRENT) {
+        box.hidden = false;
+        if (!notified && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
+          new Notification('ANAVRIN DRIVE', { body: 'Hay una nueva versión. Toca para actualizar.' }).onclick = () => { window.focus(); location.reload(); };
+        }
+        notified = true;
+      }
+    } catch (e) {}
+  }
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  // Pide permiso de notificaciones al primer toque, para avisar aunque la pestaña esté en segundo plano.
+  document.addEventListener('click', function ask() {
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    document.removeEventListener('click', ask);
+  });
 })();
 </script>
 </body>
