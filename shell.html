@@ -6,6 +6,8 @@
 <title>ANAVRIN DRIVE · prototipo</title>
 <meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 *{box-sizing:border-box}
@@ -27,6 +29,10 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 #update{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;background:#D9B97E;color:#000;border-radius:16px;padding:12px 12px 12px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-weight:700;font-size:14px;max-width:calc(100% - 24px)}
 #update[hidden]{display:none}
 #update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
+.zoomctl{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:row;gap:6px;z-index:1000}
+.zoomctl button.txt{font-size:11px;font-weight:800}
+.frame .leaflet-control-attribution{font-size:8px;margin-bottom:80px!important}
+.zoomctl button{width:44px;height:44px;border:none;border-radius:12px;background:#fff;color:#000;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
@@ -103,6 +109,143 @@ const APPS = {};
     kids.forEach((k) => el.appendChild(k));
     out.push(el);
   }
+
+  // Mapa real (satélite) con Leaflet. Si no carga, se usa el mapa dibujado con zoom.
+  const P = {
+    pardo: [-12.1196, -77.0352], kennedy: [-12.1219, -77.0297], larcomar: [-12.1318, -77.0302],
+    hospital: [-12.1283, -77.0193], sanisidro: [-12.0962, -77.0365],
+    'Larcomar': [-12.1318, -77.0302], 'Casa': [-12.1380, -76.9930], 'Trabajo': [-12.0907, -77.0190],
+    'Aeropuerto Jorge Chávez': [-12.0219, -77.1143], 'Hospital Casimiro Ulloa': [-12.1283, -77.0193],
+    'Real Plaza Salaverry': [-12.0890, -77.0526]
+  };
+  const maps = {};
+  function dot(color, size, square) {
+    return L.divIcon({ className: '', iconSize: [size, size], html: '<div style="width:' + size + 'px;height:' + size + 'px;background:' + color + ';border:3px solid #fff;border-radius:' + (square ? '3px' : '50%') + ';box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>' });
+  }
+  function carIcon(color) {
+    return L.divIcon({ className: '', iconSize: [14, 24], html: '<div style="width:14px;height:24px;background:' + color + ';border:2px solid #fff;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.5)"></div>' });
+  }
+  function sceneOf(key, s) {
+    if (key === 'pasajero') {
+      const d = P[s.dest] || P.larcomar;
+      switch (s.screen) {
+        case 'choose': case 'done': return { id: s.screen + s.dest, route: [P.pardo, d] };
+        case 'ride': return { id: 'ride' + s.dest, route: [P.pardo, d], car: [-12.1170, -77.0335] };
+        case 'emerg': return { id: 'emerg', route: null, hospital: true, fit: [P.pardo, P.hospital] };
+        default: return { id: 'home', center: P.pardo, zoom: 16, cars: true };
+      }
+    }
+    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [P.pardo, P.larcomar], car: P.kennedy };
+    return { id: 'driver', center: P.kennedy, zoom: 15, heat: true, car: P.kennedy };
+  }
+  function attachMap(key, comp, svg) {
+    const box = svg.parentNode;
+    svg.style.display = 'none';
+    let M = maps[key];
+    if (!M) {
+      const el = document.createElement('div');
+      el.style.cssText = 'position:absolute;inset:0;z-index:0;background:#2B2B30';
+      const map = L.map(el, { zoomControl: false, attributionControl: true });
+      const sat = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+      ]);
+      const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+      sat.addTo(map);
+      map.attributionControl.setPrefix('');
+      M = maps[key] = { el, map, sat, street, isSat: true, layer: L.layerGroup().addTo(map), scene: null };
+      const ctr = document.createElement('div');
+      ctr.className = 'zoomctl';
+      const mk = (t, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); ctr.appendChild(b); return b; };
+      mk('+', 'Acercar mapa', () => map.zoomIn());
+      mk('−', 'Alejar mapa', () => map.zoomOut());
+      mk('◎', 'Volver a centrar', () => { M.scene = null; render(); });
+      const tog = mk('Mapa', 'Cambiar entre satélite y mapa', (b) => {
+        M.isSat = !M.isSat;
+        if (M.isSat) { map.removeLayer(street); sat.addTo(map); b.textContent = 'Mapa'; } else { map.removeLayer(sat); street.addTo(map); b.textContent = 'Satélite'; }
+      });
+      tog.classList.add('txt');
+      mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + map.getZoom() + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
+      el.appendChild(ctr);
+      ['pointerdown', 'click', 'wheel', 'touchstart'].forEach((ev) => ctr.addEventListener(ev, (e) => e.stopPropagation()));
+      M.ctr = ctr;
+    }
+    box.insertBefore(M.el, box.firstChild);
+    const render = () => {
+      const sc = sceneOf(key, comp.state);
+      if (M.scene === sc.id) return;
+      M.scene = sc.id;
+      M.layer.clearLayers();
+      if (sc.cars) [[-12.1178, -77.0318], [-12.1232, -77.0331], [-12.1205, -77.0279], [-12.1160, -77.0372]].forEach((p) => L.marker(p, { icon: carIcon('#000') }).addTo(M.layer));
+      if (sc.heat) [[-12.0962, -77.0365], [-12.0985, -77.0300]].forEach((p) => L.circle(p, { radius: 450, color: '#D9B97E', fillColor: '#D9B97E', fillOpacity: 0.3, weight: 2 }).addTo(M.layer));
+      if (sc.route) {
+        L.polyline(sc.route, { color: '#fff', weight: 9, opacity: 0.9 }).addTo(M.layer);
+        L.polyline(sc.route, { color: key === 'conductor' ? '#D9B97E' : '#000', weight: 5 }).addTo(M.layer);
+        L.marker(sc.route[1], { icon: dot('#000', 18, true) }).addTo(M.layer);
+      }
+      if (sc.hospital) L.marker(P.hospital, { icon: dot('#D32F2F', 22, true) }).bindTooltip('Hospital Casimiro Ulloa', { permanent: true, direction: 'top', offset: [0, -10] }).addTo(M.layer);
+      if (sc.car) L.marker(sc.car, { icon: carIcon(key === 'conductor' ? '#D9B97E' : '#000') }).addTo(M.layer);
+      if (key === 'pasajero') L.marker(P.pardo, { icon: dot('#1F5FAD', 18) }).addTo(M.layer);
+      M.pending = sc;
+    };
+    render();
+    requestAnimationFrame(() => {
+      M.map.invalidateSize();
+      const sc = M.pending;
+      if (!sc) return;
+      M.pending = null;
+      const pad = { paddingTopLeft: [30, 70], paddingBottomRight: [70, 40] };
+      if (sc.route) M.map.fitBounds(L.latLngBounds(sc.route), pad);
+      else if (sc.fit) M.map.fitBounds(L.latLngBounds(sc.fit), pad);
+      else M.map.setView(sc.center, sc.zoom);
+    });
+  }
+  // Zoom y desplazamiento del mapa: pellizco, rueda del mouse, arrastre y botones.
+  const zoomState = {};
+  function enableZoom(key, svg) {
+    const box = svg.parentNode;
+    const baseStr = svg.getAttribute('viewBox');
+    const [bx, by, bw, bh] = baseStr.split(/\s+/).map(Number);
+    let st = zoomState[key];
+    if (!st || st.base !== baseStr) st = zoomState[key] = { base: baseStr, z: 1, cx: bx + bw / 2, cy: by + bh / 2 };
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function apply() {
+      st.z = clamp(st.z, 1, 4);
+      const vw = bw / st.z, vh = bh / st.z;
+      st.cx = clamp(st.cx, vw / 2 - 40, 390 - vw / 2 + 40);
+      st.cy = clamp(st.cy, vh / 2 - 40, 600 - vh / 2 + 40);
+      svg.setAttribute('viewBox', (st.cx - vw / 2) + ' ' + (st.cy - vh / 2) + ' ' + vw + ' ' + vh);
+    }
+    function scale() { const r = svg.getBoundingClientRect(); return Math.max(r.width / (bw / st.z), r.height / (bh / st.z)) || 1; }
+    apply();
+    box.style.touchAction = 'none';
+    box.addEventListener('wheel', (e) => { e.preventDefault(); st.z *= e.deltaY < 0 ? 1.15 : 1 / 1.15; apply(); }, { passive: false });
+    const pts = new Map(); let last = null, lastDist = 0;
+    box.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); box.setPointerCapture(e.pointerId);
+      last = { x: e.clientX, y: e.clientY }; lastDist = 0;
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size >= 2) {
+        const [a, b] = Array.from(pts.values()); const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastDist) { st.z *= d / lastDist; apply(); } lastDist = d; return;
+      }
+      const k = scale();
+      st.cx -= (e.clientX - last.x) / k; st.cy -= (e.clientY - last.y) / k; last = { x: e.clientX, y: e.clientY }; apply();
+    });
+    const end = (e) => { pts.delete(e.pointerId); lastDist = 0; const p = Array.from(pts.values())[0]; if (p) last = p; };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    const ctr = document.createElement('div');
+    ctr.className = 'zoomctl';
+    [['+', 'Acercar mapa', () => { st.z *= 1.4; apply(); }], ['−', 'Alejar mapa', () => { st.z /= 1.4; apply(); }], ['◎', 'Centrar mapa', () => { st.z = 1; st.cx = bx + bw / 2; st.cy = by + bh / 2; apply(); }]].forEach(([t, l, f]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', l); b.addEventListener('click', f); ctr.appendChild(b);
+    });
+    box.appendChild(ctr);
+  }
   function mount(key) {
     const tpl = document.getElementById('tpl-' + key);
     const host = document.getElementById('app-' + key);
@@ -115,6 +258,7 @@ const APPS = {};
       renderNodes(src, comp.renderVals(), out);
       host.replaceChildren(...out);
       Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
+      host.querySelectorAll('svg[preserveAspectRatio="xMidYMid slice"]').forEach((svg) => (window.L ? attachMap(key, comp, svg) : enableZoom(key, svg)));
     };
     comp._render();
   }
