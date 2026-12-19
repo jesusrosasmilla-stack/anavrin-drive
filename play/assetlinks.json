@@ -1,12 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "pe.anavrin.drive",
       "sha256_cert_fingerprints": [
-        "93:CF:78:12:83:FB:79:59:09:15:5E:F2:4C:78:BC:4D:25:BB:99:D7:EC:70:4D:89:FD:A0:EA:0B:5C:17:23:AA",
-        "AGREGAR_AQUI_LA_HUELLA_SHA256_DE_LA_FIRMA_DE_GOOGLE_PLAY"
+        "93:CF:78:12:83:FB:79:59:09:15:5E:F2:4C:78:BC:4D:25:BB:99:D7:EC:70:4D:89:FD:A0:EA:0B:5C:17:23:AA"
       ]
     }
   }

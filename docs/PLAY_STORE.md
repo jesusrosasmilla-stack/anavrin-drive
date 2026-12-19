@@ -31,8 +31,8 @@ Como esta web vive en `/anavrin-drive/`, ese archivo va en un repositorio llamad
 
 1. Copia `play/assetlinks.json`.
 2. En Play Console > *Integridad de la app* > *Firma de apps*, copia la huella **SHA-256** de la firma de Google
-   y reemplaza `AGREGAR_AQUI...`.
-3. Publica el archivo en `.well-known/assetlinks.json` del dominio (con un archivo `.nojekyll` en la raíz).
+   y agrégala a la lista `sha256_cert_fingerprints`.
+3. Ya está publicado en el repositorio `jesusrosasmilla-stack.github.io` (`.well-known/assetlinks.json`); actualiza ahí la lista.
 
 ## Cambiar el ícono del teléfono
 
