@@ -182,11 +182,14 @@ const APPS = {};
       const el = document.createElement('div');
       el.style.cssText = 'position:absolute;inset:0;z-index:0;background:' + (dark ? '#1b1b1d' : '#EDEDE9');
       const map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
-      const cartoAttr = '© OpenStreetMap · © CARTO';
-      const streets = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'rastertiles/voyager') + '/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: cartoAttr });
+      const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+      const attr = 'Mapas © Esri, HERE, Garmin, OpenStreetMap';
+      const streets = dark
+        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
+        : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
       const sat = L.layerGroup([
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: cartoAttr })
+        L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
+        L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19 })
       ]);
       streets.addTo(map);
       map.attributionControl.setPrefix('');
@@ -197,9 +200,9 @@ const APPS = {};
       mk('+', 'Acercar mapa', () => map.zoomIn());
       mk('−', 'Alejar mapa', () => map.zoomOut());
       mk('◎', 'Volver a centrar', () => { M.scene = null; draw(); });
-      const tog = mk('Satélite', 'Cambiar entre satélite y calles', (b) => {
+      const tog = mk('Sat', 'Cambiar entre satélite y calles', (b) => {
         M.isSat = !M.isSat;
-        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); b.textContent = 'Calles'; } else { map.removeLayer(sat); streets.addTo(map); b.textContent = 'Satélite'; }
+        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); b.textContent = 'Calles'; } else { map.removeLayer(sat); streets.addTo(map); b.textContent = 'Sat'; }
       });
       tog.classList.add('txt');
       mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
