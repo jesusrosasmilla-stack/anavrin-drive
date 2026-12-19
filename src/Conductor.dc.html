@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ANAVRIN DRIVE, app del conductor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:#D9B97E}a:hover{color:#F0D7A6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; letter-spacing: -0.01em">
+
+<div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
+<svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
+<rect width="390" height="600" fill="#2B2B30"></rect>
+<rect x="98" y="-7" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="43" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="93" width="35" height="40" rx="3" fill="#161618"></rect>
+<rect x="98" y="147" width="35" height="40" rx="3" fill="#161618"></rect>
+<rect x="98" y="193" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="243" width="35" height="39" rx="3" fill="#161618"></rect>
+<rect x="98" y="288" width="35" height="36" rx="3" fill="#161618"></rect>
+<rect x="98" y="336" width="35" height="41" rx="3" fill="#161618"></rect>
+<rect x="98" y="383" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="433" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="483" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="533" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="583" width="35" height="34" rx="3" fill="#161618"></rect>
+<rect x="147" y="-7" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="43" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="93" width="40" height="40" rx="3" fill="#161618"></rect>
+<rect x="147" y="147" width="40" height="40" rx="3" fill="#161618"></rect>
+<rect x="147" y="193" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="243" width="40" height="39" rx="3" fill="#161618"></rect>
+<rect x="147" y="288" width="40" height="36" rx="3" fill="#161618"></rect>
+<rect x="147" y="336" width="40" height="41" rx="3" fill="#161618"></rect>
+<rect x="147" y="383" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="433" width="40" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="147" y="483" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="533" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="583" width="40" height="34" rx="3" fill="#161618"></rect>
+<rect x="193" y="-7" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="43" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="93" width="39" height="40" rx="3" fill="#161618"></rect>
+<rect x="193" y="147" width="39" height="40" rx="3" fill="#161618"></rect>
+<rect x="193" y="193" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="243" width="39" height="39" rx="3" fill="#1B2A1E"></rect>
+<rect x="193" y="288" width="39" height="36" rx="3" fill="#161618"></rect>
+<rect x="193" y="336" width="39" height="41" rx="3" fill="#161618"></rect>
+<rect x="193" y="383" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="433" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="483" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="533" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="583" width="39" height="34" rx="3" fill="#161618"></rect>
+<rect x="238" y="-7" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="43" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="93" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="238" y="147" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="238" y="193" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="243" width="36" height="39" rx="3" fill="#161618"></rect>
+<rect x="238" y="288" width="36" height="36" rx="3" fill="#161618"></rect>
+<rect x="238" y="336" width="36" height="41" rx="3" fill="#161618"></rect>
+<rect x="238" y="383" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="433" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="483" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="533" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="583" width="36" height="34" rx="3" fill="#161618"></rect>
+<rect x="286" y="-7" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="43" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="93" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="286" y="147" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="286" y="193" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="243" width="36" height="39" rx="3" fill="#161618"></rect>
+<rect x="286" y="288" width="36" height="36" rx="3" fill="#161618"></rect>
+<rect x="286" y="336" width="36" height="41" rx="3" fill="#161618"></rect>
+<rect x="286" y="383" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="433" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="483" width="36" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="286" y="533" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="583" width="36" height="34" rx="3" fill="#161618"></rect>
+<rect x="328" y="-7" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="43" width="41" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="328" y="93" width="41" height="40" rx="3" fill="#161618"></rect>
+<rect x="328" y="147" width="41" height="40" rx="3" fill="#161618"></rect>
+<rect x="328" y="193" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="243" width="41" height="39" rx="3" fill="#161618"></rect>
+<rect x="328" y="288" width="41" height="36" rx="3" fill="#161618"></rect>
+<rect x="328" y="336" width="41" height="41" rx="3" fill="#161618"></rect>
+<rect x="328" y="383" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="433" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="483" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="533" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="583" width="41" height="34" rx="3" fill="#161618"></rect>
+<rect x="375" y="-7" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="43" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="93" width="22" height="40" rx="3" fill="#161618"></rect>
+<rect x="375" y="147" width="22" height="40" rx="3" fill="#161618"></rect>
+<rect x="375" y="193" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="243" width="22" height="39" rx="3" fill="#161618"></rect>
+<rect x="375" y="288" width="22" height="36" rx="3" fill="#161618"></rect>
+<rect x="375" y="336" width="22" height="41" rx="3" fill="#161618"></rect>
+<rect x="375" y="383" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="433" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="483" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="533" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="583" width="22" height="34" rx="3" fill="#161618"></rect>
+<path d="M0 0 H82 C76 150 92 300 78 450 C72 520 84 570 80 600 H0 Z" fill="#1B2A1E"></path>
+<path d="M0 0 H62 C56 150 72 300 58 450 C52 520 64 570 60 600 H0 Z" fill="#0E1822"></path>
+<path d="M72 0 C66 150 82 300 68 450 C62 520 74 570 70 600" stroke="#2B2B30" stroke-width="7" fill="none"></path>
+<text x="143" y="260" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 143 260)">AV. AREQUIPA</text>
+<text x="283" y="470" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 283 470)">AV. LARCO</text>
+<text x="292" y="143" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JAVIER PRADO</text>
+<text x="150" y="333" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JOSÉ PARDO</text>
+<text x="75" y="240" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 75 240)">MALECÓN</text>
+<text x="34" y="420" font-size="10" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 34 420)">OCÉANO PACÍFICO</text>
+<text x="212" y="268" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Parque</text>
+<text x="212" y="278" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Kennedy</text>
+<sc-if value="{{showHeat}}" hint-placeholder-val="{{ true }}">
+<g fill="#D9B97E">
+<rect x="287" y="97" width="31" height="40" rx="3" fill-opacity="0.55"></rect>
+<rect x="332" y="97" width="37" height="40" rx="3" fill-opacity="0.35"></rect>
+<rect x="287" y="43" width="31" height="44" rx="3" fill-opacity="0.3"></rect>
+<rect x="242" y="97" width="31" height="40" rx="3" fill-opacity="0.25"></rect>
+<rect x="147" y="383" width="40" height="44" rx="3" fill-opacity="0.3"></rect>
+</g>
+<rect x="282" y="60" width="96" height="24" rx="4" fill="#D9B97E"></rect>
+<text x="330" y="76" font-size="11" font-weight="800" fill="#000000" text-anchor="middle" font-family="Inter, sans-serif">x1.4 demanda</text>
+</sc-if>
+<sc-if value="{{showRoute}}" hint-placeholder-val="{{ false }}">
+<path d="M235 175 V240" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"></path>
+<path d="M235 240 V330 H140 V430 H100" stroke="#D9B97E" stroke-width="5" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>
+<circle cx="235" cy="240" r="8" fill="#000000" stroke="#FFFFFF" stroke-width="4"></circle>
+<rect x="91" y="421" width="18" height="18" fill="#FFFFFF"></rect>
+<rect x="97" y="427" width="6" height="6" fill="#000000"></rect>
+</sc-if>
+<path d="M235 160 L246 186 L235 180 L224 186 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round"></path>
+</svg>
+<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+<div style="background: #000000; color: #FFFFFF; border: 1px solid #333333; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; padding: 11px 16px; border-radius: 999px">ANAVRIN · DRIVER</div>
+<div style="background: {{statusBg}}; color: {{statusFg}}; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{statusDot}}"></span>{{statusLabel}}</div>
+</div>
+</div>
+
+<div style="flex: 1; margin-top: -20px; position: relative; background: #000000; border-radius: 20px 20px 0 0; border-top: 1px solid #222222; padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A3A; align-self: center; flex: none"></div>
+
+<sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #A8A8A8">{{trips}} viajes · 6 h 20 min en línea · 0% comisión</span></div>
+<div style="background: #141414; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">S/</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #A8A8A8">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
+</div>
+<button onClick="{{toggleHome}}" aria-pressed="{{homeMode}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 14px; border-radius: 14px; border: none; background: #141414; color: #FFFFFF; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Modo regreso a casa</span><span style="font-size: 12px; color: #A8A8A8">Solo viajes que van hacia tu destino</span></span>
+<span style="width: 48px; height: 28px; border-radius: 999px; background: {{homeTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{homeKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
+</button>
+<button onClick="{{goOnline}}" style="align-self: center; width: 88px; height: 88px; border: 4px solid #000000; outline: 2px solid #D9B97E; border-radius: 50%; background: #D9B97E; color: #000000; font-weight: 800; font-size: 20px; margin-top: auto; flex: none">GO</button>
+</sc-if>
+
+<sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">Estás en línea</span><span style="font-size: 14px; color: #A8A8A8">Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.</span></div>
+<div style="height: 4px; border-radius: 2px; background: #222222; overflow: hidden"><div style="width: 40%; height: 100%; background: #D9B97E"></div></div>
+<button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 16px; margin-top: auto">Simular un pedido</button>
+<button onClick="{{goOff}}" style="min-height: 52px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Desconectarme</button>
+</sc-if>
+
+<sc-if value="{{isRequest}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">ANAVRIN GO</span><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">15 s para responder</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A8A8A8">Ganas exactamente</span><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em">S/ 14.50</span></div>
+<div style="text-align: right; font-size: 13px; color: #A8A8A8; line-height: 1.5">5.2 km · 18 min<br>Andrea · 4.8</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; background: #141414; border-radius: 14px; padding: 14px">
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>3 min · 0.8 km</b><span style="color: #A8A8A8">Av. José Pardo 450, Miraflores</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>Larcomar</b><span style="color: #A8A8A8">Malecón de la Reserva, Miraflores</span></span></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Prefiere silencio</span>
+<span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Paga con Yape</span>
+</div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<button onClick="{{goWaiting}}" aria-label="Rechazar" style="width: 56px; min-height: 56px; border: none; border-radius: 12px; background: #1F1F1F; color: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button onClick="{{goTrip}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 17px">Aceptar</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrip}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">{{tripTitle}}</span><span style="font-size: 14px; color: #A8A8A8">{{tripSub}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF; font-weight: 700; font-size: 13px">Llamar</button>
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF; font-weight: 700; font-size: 13px">Mensaje</button>
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 13px">SOS</button>
+</div>
+<button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 12px; background: {{tripBg}}; color: #000000; font-weight: 800; font-size: 17px; margin-top: auto">{{tripCta}}</button>
+</sc-if>
+
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 800; color: #D9B97E; letter-spacing: -0.03em">+S/ 14.50</span></div>
+<div style="background: #141414; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Tarifa del viaje</span><span>S/ 14.50</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
+<div style="height: 1px; background: #2A2A2A"></div>
+<div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>S/ 14.50</span></div>
+</div>
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #A8A8A8"><b style="color: #FFFFFF">Andrea te marcó como favorito.</b> Podrá pedirte directamente cuando estés cerca.</div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<button style="flex: 1; min-height: 56px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px">Retirar hoy</button>
+<button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 800; font-size: 15px">Siguiente viaje</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11 };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (step) => () => this.setState({ step });
+    const online = s.step > 0;
+    const legs = [
+      { t: 'Recoge a Andrea', sub: 'Av. José Pardo 450 · 3 min', cta: 'Llegué', bg: '#FFFFFF' },
+      { t: 'Esperando a Andrea', sub: 'Ya le avisamos que estás afuera', cta: 'Iniciar viaje', bg: '#D9B97E' },
+      { t: 'Rumbo a Larcomar', sub: 'Andrea prefiere silencio · 18 min', cta: 'Finalizar viaje', bg: '#FFFFFF' }
+    ];
+    const leg = legs[s.leg];
+    return {
+      mapH: [380, 470, 330, 470, 380][s.step], vb: ['0 0 390 380', '0 0 390 470', '0 150 390 330', '0 100 390 470', '0 0 390 380'][s.step],
+      showHeat: s.step < 2 || s.step === 4, showRoute: s.step === 2 || s.step === 3,
+      isOff: s.step === 0, isWaiting: s.step === 1, isRequest: s.step === 2, isTrip: s.step === 3, isPaid: s.step === 4,
+      statusLabel: online ? 'En línea' : 'Desconectado',
+      statusBg: online ? '#FFFFFF' : '#1F1F1F', statusFg: online ? '#000000' : '#FFFFFF', statusDot: online ? '#2E9E5B' : '#777777',
+      earned: s.earned.toFixed(2), trips: s.trips,
+      homeMode: s.homeMode, homeTrack: s.homeMode ? '#D9B97E' : '#3A3A3A', homeKnob: s.homeMode ? 23 : 3,
+      toggleHome: () => this.setState({ homeMode: !s.homeMode }),
+      goOnline: go(1), goOff: go(0), goRequest: go(2), goWaiting: go(1),
+      goTrip: () => this.setState({ step: 3, leg: 0 }),
+      tripTitle: leg.t, tripSub: leg.sub, tripCta: leg.cta, tripBg: leg.bg,
+      advanceTrip: () => s.leg < 2 ? this.setState({ leg: s.leg + 1 }) : this.setState({ step: 4, earned: s.earned + 14.5, trips: s.trips + 1 }),
+      goWaitingAfter: go(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

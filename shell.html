@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANAVRIN DRIVE · prototipo</title>
+<meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0E0E0F;color:#FFFFFF;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
+.brand{font-weight:800;letter-spacing:.14em;font-size:18px}
+.brand small{display:block;font-weight:500;letter-spacing:0;font-size:13px;color:#A8A8A8;margin-top:4px}
+.tabs{display:flex;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
+.tabs button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;color:#FFFFFF;font-weight:700;font-size:14px}
+.tabs button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12px 40px}
+.phone{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone h2{margin:0;font-size:14px;font-weight:600;color:#A8A8A8}
+.frame{border-radius:36px;overflow:hidden;box-shadow:0 0 0 10px #1F1F21,0 30px 80px rgba(0,0,0,.6);transform-origin:top center}
+.frame a{color:inherit}
+.phone[hidden]{display:none}
+footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
+@media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · Lima · precios de ejemplo</small></div>
+<div class="tabs" role="group" aria-label="Ver app">
+<button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
+<button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
+<button type="button" data-show="conductor" aria-pressed="false">Conductor</button>
+</div>
+</header>
+<main>
+<section class="phone" id="phone-pasajero"><h2>App del pasajero</h2><div class="frame"><div id="app-pasajero"></div></div></section>
+<section class="phone" id="phone-conductor"><h2>App del conductor</h2><div class="frame"><div id="app-conductor"></div></div></section>
+</main>
+<footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
+
+<!--TEMPLATES-->
+
+<script>
+// Mini motor que interpreta el formato de los diseños ({{huecos}}, sc-if, sc-for, onClick).
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { this.state = Object.assign({}, this.state, patch); if (this._render) this._render(); }
+}
+const APPS = {};
+/*COMPONENTS*/
+
+(function () {
+  const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(ctx, expr) {
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    return expr.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ctx);
+  }
+  function single(str) { const m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(str); return m ? m[1] : null; }
+  function fill(str, ctx) {
+    return str.replace(HOLE, (_, e) => { const v = lookup(ctx, e); return v == null ? '' : String(v); });
+  }
+  function renderNodes(nodes, ctx, out) { nodes.forEach((n) => renderNode(n, ctx, out)); }
+  function renderNode(node, ctx, out) {
+    if (node.nodeType === 3) { out.push(document.createTextNode(fill(node.nodeValue, ctx))); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-if') {
+      if (lookup(ctx, single(node.getAttribute('value')) || 'false')) renderNodes(Array.from(node.childNodes), ctx, out);
+      return;
+    }
+    if (tag === 'sc-for') {
+      const list = lookup(ctx, single(node.getAttribute('list'))) || [];
+      const as = node.getAttribute('as') || 'item';
+      list.forEach((item, i) => {
+        const c = Object.create(ctx); c[as] = item; c.index = i;
+        renderNodes(Array.from(node.childNodes), c, out);
+      });
+      return;
+    }
+    const el = document.createElementNS(node.namespaceURI, node.localName);
+    for (const a of Array.from(node.attributes)) {
+      const name = a.name;
+      if (/^hint-/.test(name)) continue;
+      if (/^on[a-z]+$/i.test(name)) {
+        const fn = lookup(ctx, single(a.value));
+        if (typeof fn === 'function') el.addEventListener(name.slice(2).toLowerCase(), fn);
+        continue;
+      }
+      el.setAttribute(name, fill(a.value, ctx));
+    }
+    const kids = [];
+    renderNodes(Array.from((node.content || node).childNodes), ctx, kids);
+    kids.forEach((k) => el.appendChild(k));
+    out.push(el);
+  }
+  function mount(key) {
+    const tpl = document.getElementById('tpl-' + key);
+    const host = document.getElementById('app-' + key);
+    const comp = new APPS[key]({});
+    const src = Array.from(tpl.content.childNodes);
+    comp._render = function () {
+      const sel = '[style*="overflow-y: auto"]';
+      const scrolls = Array.from(host.querySelectorAll(sel)).map((e) => e.scrollTop);
+      const out = [];
+      renderNodes(src, comp.renderVals(), out);
+      host.replaceChildren(...out);
+      Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
+    };
+    comp._render();
+  }
+  Object.keys(APPS).forEach(mount);
+
+  // Ajusta el teléfono al ancho de pantalla en móviles.
+  function fit() {
+    const w = window.innerWidth;
+    document.querySelectorAll('.frame').forEach((f) => {
+      const s = Math.min(1, w / 390);
+      f.style.zoom = s < 1 ? s : '';
+    });
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // Selector Ambas / Pasajero / Conductor.
+  const tabs = document.querySelectorAll('.tabs button');
+  function show(which) {
+    tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === which)));
+    ['pasajero', 'conductor'].forEach((k) => { document.getElementById('phone-' + k).hidden = !(which === 'ambas' || which === k); });
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
+  if (window.innerWidth < 900) show('pasajero');
+})();
+</script>
+</body>
+</html>

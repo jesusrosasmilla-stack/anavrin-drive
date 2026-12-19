@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANAVRIN DRIVE · prototipo</title>
+<meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0E0E0F;color:#FFFFFF;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
+.brand{font-weight:800;letter-spacing:.14em;font-size:18px}
+.brand small{display:block;font-weight:500;letter-spacing:0;font-size:13px;color:#A8A8A8;margin-top:4px}
+.tabs{display:flex;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
+.tabs button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;color:#FFFFFF;font-weight:700;font-size:14px}
+.tabs button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12px 40px}
+.phone{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone h2{margin:0;font-size:14px;font-weight:600;color:#A8A8A8}
+.frame{border-radius:36px;overflow:hidden;box-shadow:0 0 0 10px #1F1F21,0 30px 80px rgba(0,0,0,.6);transform-origin:top center}
+.frame a{color:inherit}
+.phone[hidden]{display:none}
+footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
+@media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ANAVRIN DRIVE<small>Prototipo interactivo · Lima · precios de ejemplo</small></div>
+<div class="tabs" role="group" aria-label="Ver app">
+<button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
+<button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
+<button type="button" data-show="conductor" aria-pressed="false">Conductor</button>
+</div>
+</header>
+<main>
+<section class="phone" id="phone-pasajero"><h2>App del pasajero</h2><div class="frame"><div id="app-pasajero"></div></div></section>
+<section class="phone" id="phone-conductor"><h2>App del conductor</h2><div class="frame"><div id="app-conductor"></div></div></section>
+</main>
+<footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
+
+<template id="tpl-pasajero"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #000000; display: flex; flex-direction: column; letter-spacing: -0.01em">
+
+<div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
+<svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
+<rect width="390" height="600" fill="#FFFFFF"></rect>
+<rect x="98" y="-7" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="43" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="93" width="35" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="147" width="35" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="193" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="243" width="35" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="288" width="35" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="336" width="35" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="383" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="433" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="483" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="533" width="35" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="98" y="583" width="35" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="-7" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="43" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="93" width="40" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="147" width="40" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="193" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="243" width="40" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="288" width="40" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="336" width="40" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="383" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="433" width="40" height="44" rx="3" fill="#D6E7CC"></rect>
+<rect x="147" y="483" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="533" width="40" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="147" y="583" width="40" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="-7" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="43" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="93" width="39" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="147" width="39" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="193" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="243" width="39" height="39" rx="3" fill="#D6E7CC"></rect>
+<rect x="193" y="288" width="39" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="336" width="39" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="383" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="433" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="483" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="533" width="39" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="193" y="583" width="39" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="-7" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="43" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="93" width="36" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="147" width="36" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="193" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="243" width="36" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="288" width="36" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="336" width="36" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="383" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="433" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="483" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="533" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="238" y="583" width="36" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="-7" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="43" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="93" width="36" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="147" width="36" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="193" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="243" width="36" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="288" width="36" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="336" width="36" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="383" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="433" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="483" width="36" height="44" rx="3" fill="#D6E7CC"></rect>
+<rect x="286" y="533" width="36" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="286" y="583" width="36" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="-7" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="43" width="41" height="44" rx="3" fill="#D6E7CC"></rect>
+<rect x="328" y="93" width="41" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="147" width="41" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="193" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="243" width="41" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="288" width="41" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="336" width="41" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="383" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="433" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="483" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="533" width="41" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="328" y="583" width="41" height="34" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="-7" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="43" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="93" width="22" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="147" width="22" height="40" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="193" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="243" width="22" height="39" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="288" width="22" height="36" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="336" width="22" height="41" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="383" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="433" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="483" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="533" width="22" height="44" rx="3" fill="#EDEDE9"></rect>
+<rect x="375" y="583" width="22" height="34" rx="3" fill="#EDEDE9"></rect>
+<path d="M0 0 H82 C76 150 92 300 78 450 C72 520 84 570 80 600 H0 Z" fill="#D6E7CC"></path>
+<path d="M0 0 H62 C56 150 72 300 58 450 C52 520 64 570 60 600 H0 Z" fill="#C7D9E6"></path>
+<path d="M72 0 C66 150 82 300 68 450 C62 520 74 570 70 600" stroke="#FFFFFF" stroke-width="7" fill="none"></path>
+<text x="143" y="260" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 143 260)">AV. AREQUIPA</text>
+<text x="283" y="470" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 283 470)">AV. LARCO</text>
+<text x="292" y="143" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JAVIER PRADO</text>
+<text x="150" y="333" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JOSÉ PARDO</text>
+<text x="75" y="240" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 75 240)">MALECÓN</text>
+<text x="34" y="420" font-size="10" font-weight="600" letter-spacing="0.04em" fill="#7A7A75" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 34 420)">OCÉANO PACÍFICO</text>
+<text x="212" y="268" font-size="9" fill="#7A7A75" font-family="Inter, sans-serif" text-anchor="middle">Parque</text>
+<text x="212" y="278" font-size="9" fill="#7A7A75" font-family="Inter, sans-serif" text-anchor="middle">Kennedy</text>
+<sc-if value="{{showCars}}" hint-placeholder-val="{{ true }}">
+<g fill="#000000">
+<rect x="186" y="160" width="8" height="15" rx="3"></rect>
+<rect x="231" y="300" width="8" height="15" rx="3"></rect>
+<rect x="300" y="86" width="15" height="8" rx="3"></rect>
+<rect x="136" y="420" width="8" height="15" rx="3"></rect>
+<rect x="330" y="376" width="15" height="8" rx="3"></rect>
+</g>
+<circle cx="235" cy="240" r="34" fill="#000000" fill-opacity="0.06"></circle>
+<circle cx="235" cy="240" r="9" fill="#000000" stroke="#FFFFFF" stroke-width="4"></circle>
+</sc-if>
+<sc-if value="{{showRoute}}" hint-placeholder-val="{{ false }}">
+<path d="M235 240 V330 H140 V430 H100" stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M235 240 V330 H140 V430 H100" stroke="#000000" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="235" cy="240" r="8" fill="#FFFFFF" stroke="#000000" stroke-width="4"></circle>
+<rect x="91" y="421" width="18" height="18" fill="#000000"></rect>
+<rect x="97" y="427" width="6" height="6" fill="#FFFFFF"></rect>
+<rect x="150" y="392" width="104" height="28" rx="4" fill="#000000"></rect>
+<text x="202" y="410" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="Inter, sans-serif">{{destShort}} · 14 min</text>
+</sc-if>
+<sc-if value="{{showHosp}}" hint-placeholder-val="{{ false }}">
+<circle cx="302" cy="262" r="30" fill="#D32F2F" fill-opacity="0.12"></circle>
+<rect x="290" y="250" width="24" height="24" rx="5" fill="#D32F2F" stroke="#FFFFFF" stroke-width="2"></rect>
+<path d="M302 255 V269 M295 262 H309" stroke="#FFFFFF" stroke-width="4"></path>
+</sc-if>
+<sc-if value="{{showCar}}" hint-placeholder-val="{{ false }}">
+<path d="M235 175 V240" stroke="#000000" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round" fill="none"></path>
+<rect x="228" y="162" width="14" height="24" rx="5" fill="#000000" stroke="#FFFFFF" stroke-width="2"></rect>
+<rect x="190" y="138" width="90" height="24" rx="4" fill="#000000"></rect>
+<text x="235" y="154" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="Inter, sans-serif">Llega en 3 min</text>
+</sc-if>
+</svg>
+<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+<div style="background: #000000; color: #FFFFFF; font-weight: 800; font-size: 14px; letter-spacing: 0.14em; padding: 11px 16px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.18)">ANAVRIN</div>
+<div style="background: #FFFFFF; color: #000000; font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B08D57"></span>{{points}} pts</div>
+</div>
+</div>
+
+<div style="flex: 1; margin-top: -20px; position: relative; background: #FFFFFF; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,0.10); padding: 10px 20px 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div style="width: 40px; height: 4px; border-radius: 2px; background: #D6D6D6; align-self: center; flex: none"></div>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em">¿A dónde vamos?</h1>
+<button onClick="{{goChoose}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 8px 0 16px; border: none; border-radius: 999px; background: #F3F3F3; color: #000000; font-size: 17px; font-weight: 600; text-align: left">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="flex: 1">¿A dónde vas?</span>
+<span style="background: #FFFFFF; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700">Ahora</span></button>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{goChoose}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Reservar</button>
+<button onClick="{{goChoose}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg>Mandados</button>
+<button onClick="{{goChooseElla}}" style="border: none; border-radius: 14px; background: #F3F3F3; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>Ella</button>
+<button onClick="{{goEmerg}}" style="border: none; border-radius: 14px; background: #FDECEC; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800; color: #B71C1C"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D32F2F" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"></path></svg>Salud</button>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{places}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0; border: none; border-bottom: 1px solid #EEEEEE; background: none; text-align: left">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #000000">{{p.name}}</span><span style="font-size: 13px; color: #5C5C5C">{{p.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #5C5C5C">Precio cerrado · no sube con el tráfico</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{rides}}" as="r" hint-placeholder-count="4">
+<button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px; border-radius: 14px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
+<svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true"><path d="M4 19 L8 11 Q10 8 15 8 H33 Q38 8 41 12 L47 16 Q49 17 49 20 V22 H4 Z" fill="{{r.car}}"></path><path d="M15 10 H25 V15 H11 Z M27 10 H33 Q36 10 38 13 L39 15 H27 Z" fill="#FFFFFF" fill-opacity="0.55"></path><circle cx="14" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle><circle cx="39" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 800; font-size: 16px">{{r.name}}</span><span style="font-size: 12px; color: #5C5C5C">{{r.desc}}</span></span>
+<span style="font-weight: 800; font-size: 16px">{{r.price}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; display: flex; align-items: center; justify-content: space-between; background: #F3F3F3; border-radius: 999px; padding: 0 4px 0 14px; min-height: 48px">
+<span style="font-size: 13px; font-weight: 700">{{paxLabel}}</span>
+<span style="display: flex; gap: 4px"><button onClick="{{paxMinus}}" aria-label="Menos pasajeros" style="width: 40px; height: 40px; border: none; border-radius: 50%; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #000000">−</button><button onClick="{{paxPlus}}" aria-label="Más pasajeros" style="width: 40px; height: 40px; border: none; border-radius: 50%; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #000000">+</button></span>
+</div>
+<button onClick="{{toggleAcc}}" aria-pressed="{{acc}}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: none; border-radius: 999px; background: {{accBg}}; color: {{accFg}}; font-size: 13px; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="4" r="2"></circle><path d="M11 7v6h6l2 6"></path><path d="M8 10a6 6 0 1 0 7 8"></path></svg>Silla de ruedas</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; color: #5C5C5C; width: 62px">Ambiente</span>
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 700; color: #5C5C5C; width: 62px">Pago</span>
+<sc-for list="{{pays}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: none; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px; font-weight: 700">{{m.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{goRide}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; flex: none">Pedir {{rideName}}</button>
+</sc-if>
+
+<sc-if value="{{isRide}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">{{driverWho}} está en camino</span><span style="font-size: 13px; color: #5C5C5C">Llegada estimada 15:04 · {{rideName}}</span></div>
+</div>
+<div style="height: 4px; border-radius: 2px; background: #EEEEEE; overflow: hidden"><div style="width: 35%; height: 100%; background: #000000"></div></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 56px; height: 56px; border-radius: 50%; background: #1A1A1A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex: none; position: relative">{{driverInitial}}<span style="position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: #FFFFFF; color: #000000; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,0.2)">4.9</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #5C5C5C">{{carName}} · Verificado</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 800; font-size: 18px; letter-spacing: 0.04em">ANV-482</span><span style="font-size: 12px; color: #5C5C5C">Placa</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; background: #F3F3F3; border-radius: 12px; padding: 10px 12px; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"></path></svg><span>Tu ambiente: <b>{{moodSummary}}</b></span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{toggleShare}}" style="min-height: 66px; border: none; border-radius: 14px; background: {{shareBg}}; color: {{shareFg}}; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>{{shareLabel}}</button>
+<button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 14px; background: #F3F3F3; color: #000000; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="{{favStroke}}" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
+<button onClick="{{toggleSos}}" style="min-height: 66px; border: none; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M12 8v5M12 16v.5"></path></svg>SOS</button>
+</div>
+<sc-if value="{{sos}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background: #FDECEC; color: #8E1B1B; border-radius: 12px; padding: 12px; font-size: 13px"><b>Alerta enviada.</b> Tus contactos y el equipo de seguridad ANAVRIN ven tu ubicación en vivo.</div>
+</sc-if>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 12px; background: #F3F3F3; font-weight: 700; font-size: 15px; color: #000000">Cancelar</button>
+<button onClick="{{goDone}}" style="flex: 2; min-height: 54px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 15px">Simular llegada</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isEmerg}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{goHome}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F3F3F3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 22px; letter-spacing: -0.02em; color: #B71C1C">Emergencia médica</span><span style="font-size: 12px; color: #5C5C5C">Te conectamos con el hospital más cercano</span></div>
+</div>
+<div style="border: 2px solid #D32F2F; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 700; color: #B71C1C">HOSPITAL MÁS CERCANO</span>
+<span style="font-weight: 800; font-size: 16px">Hospital de Emergencias Casimiro Ulloa</span>
+<span style="font-size: 13px; color: #5C5C5C">1.8 km · 6 min con prioridad · Emergencia 24 h</span>
+</div>
+<button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 17px; flex: none">Llevarme ahora con prioridad</button>
+<button onClick="{{toggleNotify}}" style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: none; border-radius: 12px; background: {{notifyBg}}; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">{{notifyLabel}}</span><span style="font-size: 12px; color: #5C5C5C">Reciben tu ubicación y datos médicos</span></span></button>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 12px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"></path><path d="M10 13v3a5 5 0 0 0 10 0v-2"></path><circle cx="20" cy="12" r="2"></circle></svg><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #5C5C5C">Un profesional de salud va a tu ubicación</span></span><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 800">PRONTO</span></button>
+<a href="tel:106" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #F3F3F3; color: #000000; font-weight: 700; font-size: 15px; text-decoration: none; flex: none">Llamar al SAMU 106</a>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Llegaste a {{dest}}</span><span style="font-size: 14px; color: #5C5C5C">Pagaste {{ridePrice}} con {{payName}}, el mismo precio que viste al pedir.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 700; font-size: 15px">¿Cómo estuvo tu viaje con {{driverName}}?</span>
+<div style="display: flex; gap: 2px">
+<sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" style="width: 48px; height: 48px; border: none; background: none; padding: 0"><svg width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#000000" stroke-width="1.5" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"></path></svg></button>
+</sc-for>
+</div>
+</div>
+<div style="background: #000000; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 700; font-size: 15px">Puntos ANAVRIN</span><span style="color: #D9B97E; font-weight: 800; font-size: 24px">+145</span></div>
+<div style="height: 6px; border-radius: 999px; background: #2E2E2E; overflow: hidden"><div style="width: 78%; height: 100%; background: #D9B97E"></div></div>
+<div style="font-size: 12px; color: #C7C7C7">Te faltan 360 puntos para el nivel Oro: prioridad en horas punta y 10% de descuento.</div>
+</div>
+<button onClick="{{goHome}}" style="min-height: 56px; border: none; border-radius: 12px; background: #000000; color: #FFFFFF; font-weight: 700; font-size: 17px; margin-top: auto">Listo</button>
+</sc-if>
+
+</div>
+</div></template>
+<template id="tpl-conductor"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; letter-spacing: -0.01em">
+
+<div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
+<svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
+<rect width="390" height="600" fill="#2B2B30"></rect>
+<rect x="98" y="-7" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="43" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="93" width="35" height="40" rx="3" fill="#161618"></rect>
+<rect x="98" y="147" width="35" height="40" rx="3" fill="#161618"></rect>
+<rect x="98" y="193" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="243" width="35" height="39" rx="3" fill="#161618"></rect>
+<rect x="98" y="288" width="35" height="36" rx="3" fill="#161618"></rect>
+<rect x="98" y="336" width="35" height="41" rx="3" fill="#161618"></rect>
+<rect x="98" y="383" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="433" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="483" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="533" width="35" height="44" rx="3" fill="#161618"></rect>
+<rect x="98" y="583" width="35" height="34" rx="3" fill="#161618"></rect>
+<rect x="147" y="-7" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="43" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="93" width="40" height="40" rx="3" fill="#161618"></rect>
+<rect x="147" y="147" width="40" height="40" rx="3" fill="#161618"></rect>
+<rect x="147" y="193" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="243" width="40" height="39" rx="3" fill="#161618"></rect>
+<rect x="147" y="288" width="40" height="36" rx="3" fill="#161618"></rect>
+<rect x="147" y="336" width="40" height="41" rx="3" fill="#161618"></rect>
+<rect x="147" y="383" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="433" width="40" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="147" y="483" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="533" width="40" height="44" rx="3" fill="#161618"></rect>
+<rect x="147" y="583" width="40" height="34" rx="3" fill="#161618"></rect>
+<rect x="193" y="-7" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="43" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="93" width="39" height="40" rx="3" fill="#161618"></rect>
+<rect x="193" y="147" width="39" height="40" rx="3" fill="#161618"></rect>
+<rect x="193" y="193" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="243" width="39" height="39" rx="3" fill="#1B2A1E"></rect>
+<rect x="193" y="288" width="39" height="36" rx="3" fill="#161618"></rect>
+<rect x="193" y="336" width="39" height="41" rx="3" fill="#161618"></rect>
+<rect x="193" y="383" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="433" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="483" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="533" width="39" height="44" rx="3" fill="#161618"></rect>
+<rect x="193" y="583" width="39" height="34" rx="3" fill="#161618"></rect>
+<rect x="238" y="-7" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="43" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="93" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="238" y="147" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="238" y="193" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="243" width="36" height="39" rx="3" fill="#161618"></rect>
+<rect x="238" y="288" width="36" height="36" rx="3" fill="#161618"></rect>
+<rect x="238" y="336" width="36" height="41" rx="3" fill="#161618"></rect>
+<rect x="238" y="383" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="433" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="483" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="533" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="238" y="583" width="36" height="34" rx="3" fill="#161618"></rect>
+<rect x="286" y="-7" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="43" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="93" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="286" y="147" width="36" height="40" rx="3" fill="#161618"></rect>
+<rect x="286" y="193" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="243" width="36" height="39" rx="3" fill="#161618"></rect>
+<rect x="286" y="288" width="36" height="36" rx="3" fill="#161618"></rect>
+<rect x="286" y="336" width="36" height="41" rx="3" fill="#161618"></rect>
+<rect x="286" y="383" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="433" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="483" width="36" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="286" y="533" width="36" height="44" rx="3" fill="#161618"></rect>
+<rect x="286" y="583" width="36" height="34" rx="3" fill="#161618"></rect>
+<rect x="328" y="-7" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="43" width="41" height="44" rx="3" fill="#1B2A1E"></rect>
+<rect x="328" y="93" width="41" height="40" rx="3" fill="#161618"></rect>
+<rect x="328" y="147" width="41" height="40" rx="3" fill="#161618"></rect>
+<rect x="328" y="193" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="243" width="41" height="39" rx="3" fill="#161618"></rect>
+<rect x="328" y="288" width="41" height="36" rx="3" fill="#161618"></rect>
+<rect x="328" y="336" width="41" height="41" rx="3" fill="#161618"></rect>
+<rect x="328" y="383" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="433" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="483" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="533" width="41" height="44" rx="3" fill="#161618"></rect>
+<rect x="328" y="583" width="41" height="34" rx="3" fill="#161618"></rect>
+<rect x="375" y="-7" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="43" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="93" width="22" height="40" rx="3" fill="#161618"></rect>
+<rect x="375" y="147" width="22" height="40" rx="3" fill="#161618"></rect>
+<rect x="375" y="193" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="243" width="22" height="39" rx="3" fill="#161618"></rect>
+<rect x="375" y="288" width="22" height="36" rx="3" fill="#161618"></rect>
+<rect x="375" y="336" width="22" height="41" rx="3" fill="#161618"></rect>
+<rect x="375" y="383" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="433" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="483" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="533" width="22" height="44" rx="3" fill="#161618"></rect>
+<rect x="375" y="583" width="22" height="34" rx="3" fill="#161618"></rect>
+<path d="M0 0 H82 C76 150 92 300 78 450 C72 520 84 570 80 600 H0 Z" fill="#1B2A1E"></path>
+<path d="M0 0 H62 C56 150 72 300 58 450 C52 520 64 570 60 600 H0 Z" fill="#0E1822"></path>
+<path d="M72 0 C66 150 82 300 68 450 C62 520 74 570 70 600" stroke="#2B2B30" stroke-width="7" fill="none"></path>
+<text x="143" y="260" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 143 260)">AV. AREQUIPA</text>
+<text x="283" y="470" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 283 470)">AV. LARCO</text>
+<text x="292" y="143" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JAVIER PRADO</text>
+<text x="150" y="333" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JOSÉ PARDO</text>
+<text x="75" y="240" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 75 240)">MALECÓN</text>
+<text x="34" y="420" font-size="10" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 34 420)">OCÉANO PACÍFICO</text>
+<text x="212" y="268" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Parque</text>
+<text x="212" y="278" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Kennedy</text>
+<sc-if value="{{showHeat}}" hint-placeholder-val="{{ true }}">
+<g fill="#D9B97E">
+<rect x="287" y="97" width="31" height="40" rx="3" fill-opacity="0.55"></rect>
+<rect x="332" y="97" width="37" height="40" rx="3" fill-opacity="0.35"></rect>
+<rect x="287" y="43" width="31" height="44" rx="3" fill-opacity="0.3"></rect>
+<rect x="242" y="97" width="31" height="40" rx="3" fill-opacity="0.25"></rect>
+<rect x="147" y="383" width="40" height="44" rx="3" fill-opacity="0.3"></rect>
+</g>
+<rect x="282" y="60" width="96" height="24" rx="4" fill="#D9B97E"></rect>
+<text x="330" y="76" font-size="11" font-weight="800" fill="#000000" text-anchor="middle" font-family="Inter, sans-serif">x1.4 demanda</text>
+</sc-if>
+<sc-if value="{{showRoute}}" hint-placeholder-val="{{ false }}">
+<path d="M235 175 V240" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"></path>
+<path d="M235 240 V330 H140 V430 H100" stroke="#D9B97E" stroke-width="5" stroke-dasharray="1 8" stroke-linecap="round" fill="none"></path>
+<circle cx="235" cy="240" r="8" fill="#000000" stroke="#FFFFFF" stroke-width="4"></circle>
+<rect x="91" y="421" width="18" height="18" fill="#FFFFFF"></rect>
+<rect x="97" y="427" width="6" height="6" fill="#000000"></rect>
+</sc-if>
+<path d="M235 160 L246 186 L235 180 L224 186 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round"></path>
+</svg>
+<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+<div style="background: #000000; color: #FFFFFF; border: 1px solid #333333; font-weight: 800; font-size: 13px; letter-spacing: 0.14em; padding: 11px 16px; border-radius: 999px">ANAVRIN · DRIVER</div>
+<div style="background: {{statusBg}}; color: {{statusFg}}; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{statusDot}}"></span>{{statusLabel}}</div>
+</div>
+</div>
+
+<div style="flex: 1; margin-top: -20px; position: relative; background: #000000; border-radius: 20px 20px 0 0; border-top: 1px solid #222222; padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A3A; align-self: center; flex: none"></div>
+
+<sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #A8A8A8">{{trips}} viajes · 6 h 20 min en línea · 0% comisión</span></div>
+<div style="background: #141414; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">S/</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #A8A8A8">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
+</div>
+<button onClick="{{toggleHome}}" aria-pressed="{{homeMode}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 14px; border-radius: 14px; border: none; background: #141414; color: #FFFFFF; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Modo regreso a casa</span><span style="font-size: 12px; color: #A8A8A8">Solo viajes que van hacia tu destino</span></span>
+<span style="width: 48px; height: 28px; border-radius: 999px; background: {{homeTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{homeKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
+</button>
+<button onClick="{{goOnline}}" style="align-self: center; width: 88px; height: 88px; border: 4px solid #000000; outline: 2px solid #D9B97E; border-radius: 50%; background: #D9B97E; color: #000000; font-weight: 800; font-size: 20px; margin-top: auto; flex: none">GO</button>
+</sc-if>
+
+<sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">Estás en línea</span><span style="font-size: 14px; color: #A8A8A8">Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.</span></div>
+<div style="height: 4px; border-radius: 2px; background: #222222; overflow: hidden"><div style="width: 40%; height: 100%; background: #D9B97E"></div></div>
+<button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 16px; margin-top: auto">Simular un pedido</button>
+<button onClick="{{goOff}}" style="min-height: 52px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Desconectarme</button>
+</sc-if>
+
+<sc-if value="{{isRequest}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">ANAVRIN GO</span><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">15 s para responder</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A8A8A8">Ganas exactamente</span><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em">S/ 14.50</span></div>
+<div style="text-align: right; font-size: 13px; color: #A8A8A8; line-height: 1.5">5.2 km · 18 min<br>Andrea · 4.8</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; background: #141414; border-radius: 14px; padding: 14px">
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>3 min · 0.8 km</b><span style="color: #A8A8A8">Av. José Pardo 450, Miraflores</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>Larcomar</b><span style="color: #A8A8A8">Malecón de la Reserva, Miraflores</span></span></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Prefiere silencio</span>
+<span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Paga con Yape</span>
+</div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<button onClick="{{goWaiting}}" aria-label="Rechazar" style="width: 56px; min-height: 56px; border: none; border-radius: 12px; background: #1F1F1F; color: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button onClick="{{goTrip}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 17px">Aceptar</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrip}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">{{tripTitle}}</span><span style="font-size: 14px; color: #A8A8A8">{{tripSub}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF; font-weight: 700; font-size: 13px">Llamar</button>
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF; font-weight: 700; font-size: 13px">Mensaje</button>
+<button style="min-height: 56px; border: none; border-radius: 12px; background: #D32F2F; color: #FFFFFF; font-weight: 800; font-size: 13px">SOS</button>
+</div>
+<button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 12px; background: {{tripBg}}; color: #000000; font-weight: 800; font-size: 17px; margin-top: auto">{{tripCta}}</button>
+</sc-if>
+
+<sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 800; color: #D9B97E; letter-spacing: -0.03em">+S/ 14.50</span></div>
+<div style="background: #141414; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Tarifa del viaje</span><span>S/ 14.50</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
+<div style="height: 1px; background: #2A2A2A"></div>
+<div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>S/ 14.50</span></div>
+</div>
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #A8A8A8"><b style="color: #FFFFFF">Andrea te marcó como favorito.</b> Podrá pedirte directamente cuando estés cerca.</div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<button style="flex: 1; min-height: 56px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px">Retirar hoy</button>
+<button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 800; font-size: 15px">Siguiente viaje</button>
+</div>
+</sc-if>
+
+</div>
+</div></template>
+
+<script>
+// Mini motor que interpreta el formato de los diseños ({{huecos}}, sc-if, sc-for, onClick).
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { this.state = Object.assign({}, this.state, patch); if (this._render) this._render(); }
+}
+const APPS = {};
+APPS['pasajero'] = (function(){ 
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, dest: 'Larcomar', ride: 'go', moods: { silencio: true, musica: false, frio: true }, pay: 'yape', pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240 };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (step) => () => this.setState({ step, sos: false });
+    const rideList = [
+      { id: 'go', name: 'Go', desc: '4 asientos · 3 min', price: 'S/ 14.50', car: '#3A3A3A', carName: 'Toyota Yaris gris' },
+      { id: 'ella', name: 'Ella', desc: 'Conductoras mujeres · 5 min', price: 'S/ 15.90', car: '#7A5C8E', carName: 'Kia Rio blanco' },
+      { id: 'confort', name: 'Confort', desc: 'Autos nuevos y amplios · 4 min', price: 'S/ 19.80', car: '#5E6B78', carName: 'Hyundai Tucson gris' },
+      { id: 'black', name: 'Black', desc: 'Premium, conductor top · 6 min', price: 'S/ 32.00', car: '#000000', carName: 'Mercedes Clase C negro' }
+    ];
+    if (s.acc) rideList.unshift({ id: 'acceso', name: 'Acceso', desc: 'Rampa para silla de ruedas · 7 min', price: 'S/ 16.20', car: '#1F5FAD', carName: 'Van accesible con rampa' });
+    const ride = rideList.find((r) => r.id === s.ride) || rideList[0];
+    const moodList = [{ id: 'silencio', label: 'Silencio' }, { id: 'musica', label: 'Música' }, { id: 'frio', label: 'Aire frío' }];
+    const payList = [{ id: 'yape', label: 'Yape' }, { id: 'efectivo', label: 'Efectivo' }, { id: 'tarjeta', label: 'Tarjeta' }];
+    const isElla = s.ride === 'ella';
+    const on = moodList.filter((m) => s.moods[m.id]).map((m) => m.label);
+    const views = ['0 60 390 430', '0 232 390 220', '0 110 390 380', '0 230 390 300', '0 120 390 300'];
+    return {
+      mapH: [430, 220, 380, 300, 300][s.step], vb: views[s.step],
+      showCars: s.step === 0 || s.step === 4, showRoute: s.step > 0 && s.step < 4, showHosp: s.step === 4, showCar: s.step === 2,
+      isHome: s.step === 0, isChoose: s.step === 1, isRide: s.step === 2, isDone: s.step === 3, isEmerg: s.step === 4,
+      points: s.points.toLocaleString('es-PE'),
+      dest: s.dest, destShort: s.dest.split(' ')[0],
+      places: [
+        { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores' },
+        { name: 'Real Plaza Salaverry', sub: 'Av. Salaverry, Jesús María' },
+        { name: 'Aeropuerto Jorge Chávez', sub: 'Callao' }
+      ].map((p) => ({ ...p, go: () => this.setState({ step: 1, dest: p.name }) })),
+      goChoose: () => this.setState({ step: 1 }), goChooseElla: () => this.setState({ step: 1, ride: 'ella' }),
+      goEmerg: () => this.setState({ step: 4 }),
+      goHospital: () => this.setState({ step: 2, dest: 'Hospital Casimiro Ulloa', ride: s.acc ? 'acceso' : 'go' }),
+      toggleNotify: () => this.setState({ notify: !s.notify }),
+      notifyBg: s.notify ? '#E3F2E8' : '#F3F3F3', notifyLabel: s.notify ? 'Hospital avisado: te esperan' : 'Avisar al hospital que voy',
+      paxLabel: s.pax === 1 ? '1 pasajero' : s.pax + ' pasajeros',
+      paxMinus: () => this.setState({ pax: Math.max(1, s.pax - 1) }), paxPlus: () => this.setState({ pax: Math.min(6, s.pax + 1) }),
+      acc: s.acc, accBg: s.acc ? '#1F5FAD' : '#F3F3F3', accFg: s.acc ? '#FFFFFF' : '#000000',
+      toggleAcc: () => this.setState({ acc: !s.acc, ride: !s.acc ? 'acceso' : 'go' }),
+      goHome: go(0), goRide: go(2),
+      goDone: () => this.setState({ step: 3, points: s.points + 145 }),
+      rides: rideList.map((r) => ({ ...r, border: r.id === s.ride ? '#000000' : 'transparent', bg: r.id === s.ride ? '#F6F6F6' : '#FFFFFF', pick: () => this.setState({ ride: r.id }) })),
+      moods: moodList.map((m) => ({ ...m, on: !!s.moods[m.id], bg: s.moods[m.id] ? '#000000' : '#F3F3F3', fg: s.moods[m.id] ? '#FFFFFF' : '#000000', toggle: () => this.setState({ moods: { ...s.moods, [m.id]: !s.moods[m.id] } }) })),
+      pays: payList.map((m) => ({ ...m, bg: m.id === s.pay ? '#000000' : '#F3F3F3', fg: m.id === s.pay ? '#FFFFFF' : '#000000', pick: () => this.setState({ pay: m.id }) })),
+      rideName: 'ANAVRIN ' + ride.name, ridePrice: ride.price, carName: ride.carName,
+      payName: payList.find((p) => p.id === s.pay).label,
+      driverName: isElla ? 'Carla M.' : 'Luis R.', driverInitial: isElla ? 'C' : 'L', driverWho: isElla ? 'Tu conductora' : 'Tu conductor',
+      moodSummary: on.length ? on.join(' · ') : 'Sin preferencias',
+      shareBg: s.share ? '#000000' : '#F3F3F3', shareFg: s.share ? '#FFFFFF' : '#000000', shareLabel: s.share ? 'Compartido' : 'Compartir',
+      favFill: s.fav ? '#000000' : 'none', favStroke: '#000000', favLabel: s.fav ? 'Favorito' : 'Favorito +',
+      toggleShare: () => this.setState({ share: !s.share }), toggleFav: () => this.setState({ fav: !s.fav }), toggleSos: () => this.setState({ sos: !s.sos }),
+      sos: s.sos,
+      stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n }) }))
+    };
+  }
+}
+
+ return Component; })();
+APPS['conductor'] = (function(){ 
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11 };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (step) => () => this.setState({ step });
+    const online = s.step > 0;
+    const legs = [
+      { t: 'Recoge a Andrea', sub: 'Av. José Pardo 450 · 3 min', cta: 'Llegué', bg: '#FFFFFF' },
+      { t: 'Esperando a Andrea', sub: 'Ya le avisamos que estás afuera', cta: 'Iniciar viaje', bg: '#D9B97E' },
+      { t: 'Rumbo a Larcomar', sub: 'Andrea prefiere silencio · 18 min', cta: 'Finalizar viaje', bg: '#FFFFFF' }
+    ];
+    const leg = legs[s.leg];
+    return {
+      mapH: [380, 470, 330, 470, 380][s.step], vb: ['0 0 390 380', '0 0 390 470', '0 150 390 330', '0 100 390 470', '0 0 390 380'][s.step],
+      showHeat: s.step < 2 || s.step === 4, showRoute: s.step === 2 || s.step === 3,
+      isOff: s.step === 0, isWaiting: s.step === 1, isRequest: s.step === 2, isTrip: s.step === 3, isPaid: s.step === 4,
+      statusLabel: online ? 'En línea' : 'Desconectado',
+      statusBg: online ? '#FFFFFF' : '#1F1F1F', statusFg: online ? '#000000' : '#FFFFFF', statusDot: online ? '#2E9E5B' : '#777777',
+      earned: s.earned.toFixed(2), trips: s.trips,
+      homeMode: s.homeMode, homeTrack: s.homeMode ? '#D9B97E' : '#3A3A3A', homeKnob: s.homeMode ? 23 : 3,
+      toggleHome: () => this.setState({ homeMode: !s.homeMode }),
+      goOnline: go(1), goOff: go(0), goRequest: go(2), goWaiting: go(1),
+      goTrip: () => this.setState({ step: 3, leg: 0 }),
+      tripTitle: leg.t, tripSub: leg.sub, tripCta: leg.cta, tripBg: leg.bg,
+      advanceTrip: () => s.leg < 2 ? this.setState({ leg: s.leg + 1 }) : this.setState({ step: 4, earned: s.earned + 14.5, trips: s.trips + 1 }),
+      goWaitingAfter: go(1)
+    };
+  }
+}
+
+ return Component; })();
+
+(function () {
+  const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(ctx, expr) {
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    return expr.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ctx);
+  }
+  function single(str) { const m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(str); return m ? m[1] : null; }
+  function fill(str, ctx) {
+    return str.replace(HOLE, (_, e) => { const v = lookup(ctx, e); return v == null ? '' : String(v); });
+  }
+  function renderNodes(nodes, ctx, out) { nodes.forEach((n) => renderNode(n, ctx, out)); }
+  function renderNode(node, ctx, out) {
+    if (node.nodeType === 3) { out.push(document.createTextNode(fill(node.nodeValue, ctx))); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-if') {
+      if (lookup(ctx, single(node.getAttribute('value')) || 'false')) renderNodes(Array.from(node.childNodes), ctx, out);
+      return;
+    }
+    if (tag === 'sc-for') {
+      const list = lookup(ctx, single(node.getAttribute('list'))) || [];
+      const as = node.getAttribute('as') || 'item';
+      list.forEach((item, i) => {
+        const c = Object.create(ctx); c[as] = item; c.index = i;
+        renderNodes(Array.from(node.childNodes), c, out);
+      });
+      return;
+    }
+    const el = document.createElementNS(node.namespaceURI, node.localName);
+    for (const a of Array.from(node.attributes)) {
+      const name = a.name;
+      if (/^hint-/.test(name)) continue;
+      if (/^on[a-z]+$/i.test(name)) {
+        const fn = lookup(ctx, single(a.value));
+        if (typeof fn === 'function') el.addEventListener(name.slice(2).toLowerCase(), fn);
+        continue;
+      }
+      el.setAttribute(name, fill(a.value, ctx));
+    }
+    const kids = [];
+    renderNodes(Array.from((node.content || node).childNodes), ctx, kids);
+    kids.forEach((k) => el.appendChild(k));
+    out.push(el);
+  }
+  function mount(key) {
+    const tpl = document.getElementById('tpl-' + key);
+    const host = document.getElementById('app-' + key);
+    const comp = new APPS[key]({});
+    const src = Array.from(tpl.content.childNodes);
+    comp._render = function () {
+      const sel = '[style*="overflow-y: auto"]';
+      const scrolls = Array.from(host.querySelectorAll(sel)).map((e) => e.scrollTop);
+      const out = [];
+      renderNodes(src, comp.renderVals(), out);
+      host.replaceChildren(...out);
+      Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
+    };
+    comp._render();
+  }
+  Object.keys(APPS).forEach(mount);
+
+  // Ajusta el teléfono al ancho de pantalla en móviles.
+  function fit() {
+    const w = window.innerWidth;
+    document.querySelectorAll('.frame').forEach((f) => {
+      const s = Math.min(1, w / 390);
+      f.style.zoom = s < 1 ? s : '';
+    });
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // Selector Ambas / Pasajero / Conductor.
+  const tabs = document.querySelectorAll('.tabs button');
+  function show(which) {
+    tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === which)));
+    ['pasajero', 'conductor'].forEach((k) => { document.getElementById('phone-' + k).hidden = !(which === 'ambas' || which === k); });
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
+  if (window.innerWidth < 900) show('pasajero');
+})();
+</script>
+</body>
+</html>
