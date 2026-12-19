@@ -110,97 +110,146 @@ const APPS = {};
     out.push(el);
   }
 
-  // Mapa real (satélite) con Leaflet. Si no carga, se usa el mapa dibujado con zoom.
+  // Mapa real con Leaflet: calles limpias por defecto, satélite opcional, rutas por calles reales.
   const P = {
     pardo: [-12.1196, -77.0352], kennedy: [-12.1219, -77.0297], larcomar: [-12.1318, -77.0302],
-    hospital: [-12.1283, -77.0193], sanisidro: [-12.0962, -77.0365],
+    hospital: [-12.1283, -77.0193],
     'Larcomar': [-12.1318, -77.0302], 'Casa': [-12.1380, -76.9930], 'Trabajo': [-12.0907, -77.0190],
     'Aeropuerto Jorge Chávez': [-12.0219, -77.1143], 'Hospital Casimiro Ulloa': [-12.1283, -77.0193],
     'Real Plaza Salaverry': [-12.0890, -77.0526]
   };
   const maps = {};
-  function dot(color, size, square) {
-    return L.divIcon({ className: '', iconSize: [size, size], html: '<div style="width:' + size + 'px;height:' + size + 'px;background:' + color + ';border:3px solid #fff;border-radius:' + (square ? '3px' : '50%') + ';box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>' });
+  const routeCache = {};
+  function pin(label, color, fg) {
+    return L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center"><div style="background:' + color + ';color:' + fg + ';font:800 11px Inter,sans-serif;padding:5px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)">' + label + '</div><div style="width:2px;height:10px;background:' + color + '"></div><div style="width:12px;height:12px;border-radius:50%;background:' + color + ';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div></div>' });
   }
-  function carIcon(color) {
-    return L.divIcon({ className: '', iconSize: [14, 24], html: '<div style="width:14px;height:24px;background:' + color + ';border:2px solid #fff;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.5)"></div>' });
+  function me() {
+    return L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(31,95,173,.18)"><div style="position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;background:#1F5FAD;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div></div>' });
+  }
+  function car(color, deg) {
+    return L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="anv-car" style="position:absolute;transform:translate(-50%,-50%) rotate(' + (deg || 0) + 'deg);width:16px;height:28px;background:' + color + ';border:2px solid #fff;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45)"><div style="margin:5px 2px 0;height:6px;border-radius:2px;background:rgba(255,255,255,.55)"></div></div>' });
+  }
+  const bearing = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * -180 / Math.PI + 90;
+  async function getRoute(a, b) {
+    const k = a.join() + ';' + b.join();
+    if (routeCache[k]) return routeCache[k];
+    try {
+      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson');
+      const j = await r.json();
+      const pts = j.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+      return (routeCache[k] = { pts, min: Math.round(j.routes[0].duration / 60), km: (j.routes[0].distance / 1000).toFixed(1) });
+    } catch (e) { return (routeCache[k] = { pts: [a, b] }); }
   }
   function sceneOf(key, s) {
     if (key === 'pasajero') {
       const d = P[s.dest] || P.larcomar;
+      const dn = s.dest.split(' ')[0];
       switch (s.screen) {
-        case 'choose': case 'done': return { id: s.screen + s.dest, route: [P.pardo, d] };
-        case 'ride': return { id: 'ride' + s.dest, route: [P.pardo, d], car: [-12.1170, -77.0335] };
-        case 'emerg': return { id: 'emerg', route: null, hospital: true, fit: [P.pardo, P.hospital] };
+        case 'choose': return { id: 'choose' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, cars: true };
+        case 'done': return { id: 'done' + s.dest, route: [P.pardo, d], to: dn, done: true };
+        case 'ride': return { id: 'ride' + s.dest, route: [P.pardo, d], from: 'Recogida', to: dn, approach: [-12.1150, -77.0310] };
+        case 'emerg': return { id: 'emerg', route: [P.pardo, P.hospital], from: 'Estás aquí', to: 'Casimiro Ulloa', hospital: true };
         default: return { id: 'home', center: P.pardo, zoom: 16, cars: true };
       }
     }
-    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [P.pardo, P.larcomar], car: P.kennedy };
-    return { id: 'driver', center: P.kennedy, zoom: 15, heat: true, car: P.kennedy };
+    if (s.step === 2 || s.step === 3) return { id: 'trip', route: [P.pardo, P.larcomar], from: 'Andrea', to: 'Larcomar', approach: P.kennedy, gold: true };
+    return { id: 'driver', center: P.kennedy, zoom: 15, heat: true, self: P.kennedy };
+  }
+  function animateAlong(M, marker, pts, ms) {
+    cancelAnimationFrame(M.anim);
+    const t0 = performance.now();
+    const seg = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); total += d; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (now) => {
+      let f = reduce ? 1 : Math.min(1, (now - t0) / ms), dist = f * total, i = 0;
+      while (i < seg.length - 1 && dist > seg[i]) { dist -= seg[i]; i++; }
+      const a = pts[i], b = pts[i + 1] || a, r = seg[i] ? dist / seg[i] : 0;
+      marker.setLatLng([a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]);
+      const el = marker.getElement() && marker.getElement().querySelector('.anv-car');
+      if (el) el.style.transform = 'translate(-50%,-50%) rotate(' + bearing(a, b) + 'deg)';
+      if (f < 1) M.anim = requestAnimationFrame(step);
+    };
+    M.anim = requestAnimationFrame(step);
   }
   function attachMap(key, comp, svg) {
     const box = svg.parentNode;
     svg.style.display = 'none';
+    const dark = key === 'conductor';
     let M = maps[key];
     if (!M) {
       const el = document.createElement('div');
-      el.style.cssText = 'position:absolute;inset:0;z-index:0;background:#2B2B30';
-      const map = L.map(el, { zoomControl: false, attributionControl: true });
+      el.style.cssText = 'position:absolute;inset:0;z-index:0;background:' + (dark ? '#1b1b1d' : '#EDEDE9');
+      const map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
+      const cartoAttr = '© OpenStreetMap · © CARTO';
+      const streets = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'rastertiles/voyager') + '/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: cartoAttr });
       const sat = L.layerGroup([
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: cartoAttr })
       ]);
-      const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
-      sat.addTo(map);
+      streets.addTo(map);
       map.attributionControl.setPrefix('');
-      M = maps[key] = { el, map, sat, street, isSat: true, layer: L.layerGroup().addTo(map), scene: null };
+      M = maps[key] = { el, map, sat, streets, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
       const mk = (t, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); ctr.appendChild(b); return b; };
       mk('+', 'Acercar mapa', () => map.zoomIn());
       mk('−', 'Alejar mapa', () => map.zoomOut());
-      mk('◎', 'Volver a centrar', () => { M.scene = null; render(); });
-      const tog = mk('Mapa', 'Cambiar entre satélite y mapa', (b) => {
+      mk('◎', 'Volver a centrar', () => { M.scene = null; draw(); });
+      const tog = mk('Satélite', 'Cambiar entre satélite y calles', (b) => {
         M.isSat = !M.isSat;
-        if (M.isSat) { map.removeLayer(street); sat.addTo(map); b.textContent = 'Mapa'; } else { map.removeLayer(sat); street.addTo(map); b.textContent = 'Satélite'; }
+        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); b.textContent = 'Calles'; } else { map.removeLayer(sat); streets.addTo(map); b.textContent = 'Satélite'; }
       });
       tog.classList.add('txt');
-      mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + map.getZoom() + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
+      mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
       el.appendChild(ctr);
-      ['pointerdown', 'click', 'wheel', 'touchstart'].forEach((ev) => ctr.addEventListener(ev, (e) => e.stopPropagation()));
-      M.ctr = ctr;
+      L.DomEvent.disableClickPropagation(ctr); L.DomEvent.disableScrollPropagation(ctr);
     }
     box.insertBefore(M.el, box.firstChild);
-    const render = () => {
+    const draw = () => {
       const sc = sceneOf(key, comp.state);
-      if (M.scene === sc.id) return;
+      if (M.scene === sc.id) { requestAnimationFrame(() => M.map.invalidateSize()); return; }
       M.scene = sc.id;
+      cancelAnimationFrame(M.anim);
       M.layer.clearLayers();
-      if (sc.cars) [[-12.1178, -77.0318], [-12.1232, -77.0331], [-12.1205, -77.0279], [-12.1160, -77.0372]].forEach((p) => L.marker(p, { icon: carIcon('#000') }).addTo(M.layer));
-      if (sc.heat) [[-12.0962, -77.0365], [-12.0985, -77.0300]].forEach((p) => L.circle(p, { radius: 450, color: '#D9B97E', fillColor: '#D9B97E', fillOpacity: 0.3, weight: 2 }).addTo(M.layer));
+      const line = dark ? '#D9B97E' : '#111';
+      if (sc.heat) [[-12.0962, -77.0365, 'x1.4'], [-12.0985, -77.0290, 'x1.2']].forEach((p) => {
+        L.circle([p[0], p[1]], { radius: 500, color: '#D9B97E', fillColor: '#D9B97E', fillOpacity: 0.25, weight: 1.5 }).addTo(M.layer);
+        L.marker([p[0], p[1]], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);background:#D9B97E;color:#000;font:800 11px Inter,sans-serif;padding:3px 6px;border-radius:6px">' + p[2] + '</div>' }) }).addTo(M.layer);
+      });
+      if (sc.self) L.marker(sc.self, { icon: car('#D9B97E', 20) }).addTo(M.layer);
+      if (sc.cars) [[-12.1178, -77.0318, 15], [-12.1232, -77.0331, 100], [-12.1205, -77.0279, 190], [-12.1160, -77.0372, 280], [-12.1240, -77.0285, 60]].forEach((p) => L.marker([p[0], p[1]], { icon: car('#111', p[2]) }).addTo(M.layer));
+      if (key === 'pasajero' && !sc.route) L.marker(P.pardo, { icon: me() }).addTo(M.layer);
+      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90], maxZoom: 17 });
       if (sc.route) {
-        L.polyline(sc.route, { color: '#fff', weight: 9, opacity: 0.9 }).addTo(M.layer);
-        L.polyline(sc.route, { color: key === 'conductor' ? '#D9B97E' : '#000', weight: 5 }).addTo(M.layer);
-        L.marker(sc.route[1], { icon: dot('#000', 18, true) }).addTo(M.layer);
+        const [a, b] = sc.route;
+        const id = sc.id;
+        if (sc.from) L.marker(a, { icon: pin(sc.from, '#1F5FAD', '#fff') }).addTo(M.layer);
+        L.marker(b, { icon: pin(sc.to, sc.hospital ? '#D32F2F' : (dark ? '#D9B97E' : '#000'), sc.hospital ? '#fff' : (dark ? '#000' : '#fff')) }).addTo(M.layer);
+        M.pending = () => fitPts([a, b]);
+        getRoute(a, b).then((r) => {
+          if (M.scene !== id) return;
+          L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
+          L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
+          fitPts(r.pts);
+          if (sc.approach) {
+            getRoute(sc.approach, a).then((r2) => {
+              if (M.scene !== id) return;
+              L.polyline(r2.pts, { color: line, weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(M.layer);
+              const m = L.marker(r2.pts[0], { icon: car(dark ? '#D9B97E' : '#111') }).addTo(M.layer);
+              animateAlong(M, m, r2.pts, 12000);
+            });
+          }
+        });
+      } else {
+        M.pending = () => M.map.setView(sc.center, sc.zoom);
       }
-      if (sc.hospital) L.marker(P.hospital, { icon: dot('#D32F2F', 22, true) }).bindTooltip('Hospital Casimiro Ulloa', { permanent: true, direction: 'top', offset: [0, -10] }).addTo(M.layer);
-      if (sc.car) L.marker(sc.car, { icon: carIcon(key === 'conductor' ? '#D9B97E' : '#000') }).addTo(M.layer);
-      if (key === 'pasajero') L.marker(P.pardo, { icon: dot('#1F5FAD', 18) }).addTo(M.layer);
-      M.pending = sc;
+      requestAnimationFrame(() => { M.map.invalidateSize(); if (M.pending) { const f = M.pending; M.pending = null; f(); } });
     };
-    render();
-    requestAnimationFrame(() => {
-      M.map.invalidateSize();
-      const sc = M.pending;
-      if (!sc) return;
-      M.pending = null;
-      const pad = { paddingTopLeft: [30, 70], paddingBottomRight: [70, 40] };
-      if (sc.route) M.map.fitBounds(L.latLngBounds(sc.route), pad);
-      else if (sc.fit) M.map.fitBounds(L.latLngBounds(sc.fit), pad);
-      else M.map.setView(sc.center, sc.zoom);
-    });
+    draw();
   }
+
   // Zoom y desplazamiento del mapa: pellizco, rueda del mouse, arrastre y botones.
   const zoomState = {};
   function enableZoom(key, svg) {
