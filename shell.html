@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ANAVRIN DRIVE · prototipo</title>
+<title>ANAVRIN DRIVE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -16,7 +22,8 @@
 body{margin:0;background:#0E0E0F;color:#FFFFFF;font-family:Inter,system-ui,sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
-.brand{font-weight:800;letter-spacing:.14em;font-size:18px}
+.brand{font-weight:800;letter-spacing:.14em;font-size:18px;display:flex;align-items:center;gap:12px}
+.brand-logo{border-radius:10px;flex:none}
 .brand small{display:block;font-weight:500;letter-spacing:0;font-size:13px;color:#A8A8A8;margin-top:4px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;background:#1F1F21;border-radius:999px;padding:4px}
 .tabs button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;color:#FFFFFF;font-weight:700;font-size:14px}
@@ -68,13 +75,21 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .adm-gate button{min-height:44px;border:none;border-radius:999px;padding:0 18px;background:#fff;color:#000;font-weight:800}
 .adm-err{color:#F4B4B4;font-size:13px;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.en-app footer,html.en-app .phone h2,html.en-app .brand small,html.en-app [data-show="ambas"]{display:none}
+html.en-app header{padding:8px 10px;flex-wrap:nowrap;gap:8px}
+html.en-app .brand>span{display:none}
+html.en-app .brand-logo{width:36px;height:36px}
+html.en-app .tabs{flex-wrap:nowrap;gap:2px}
+html.en-app .tabs button{min-height:40px;padding:0 11px;font-size:13px}
+html.en-app main{padding:0}
+html.en-app .frame{border-radius:0;box-shadow:none}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
 </head>
 <body>
 <header>
-<div class="brand">ANAVRIN DRIVE<small id="brand-sub">Prototipo interactivo · todo el Perú · precios de ejemplo</small></div>
+<div class="brand"><img class="brand-logo" src="icons/icon-192.png" alt="" width="40" height="40"><span>ANAVRIN DRIVE<small id="brand-sub">Prototipo interactivo · todo el Perú · precios de ejemplo</small></span></div>
 <div class="tabs" role="group" aria-label="Ver app">
 <button type="button" data-show="ambas" aria-pressed="true">Ambas</button>
 <button type="button" data-show="pasajero" aria-pressed="false">Pasajero</button>
@@ -501,19 +516,27 @@ const REG = {
       const out = [];
       renderNodes(src, comp.renderVals(), out);
       host.replaceChildren(...out);
+      if (document.documentElement.classList.contains('en-app')) fit();
       Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
       host.querySelectorAll('svg[preserveAspectRatio="xMidYMid slice"]').forEach((svg) => (window.L ? attachMap(key, comp, svg) : enableZoom(key, svg)));
     };
     comp._render();
   }
   Object.keys(APPS).forEach(mount);
+  // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
+  if (new URLSearchParams(location.search).get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('en-app');
 
   // Ajusta el teléfono al ancho de pantalla en móviles.
   function fit() {
     const w = window.innerWidth;
+    const app = document.documentElement.classList.contains('en-app');
+    const top = app ? document.querySelector('header').offsetHeight : 0;
     document.querySelectorAll('.frame').forEach((f) => {
-      const s = Math.min(1, w / 390);
-      f.style.zoom = s < 1 ? s : '';
+      // En la app instalada el teléfono ocupa toda la pantalla; en la web se ve como maqueta.
+      const s = app ? w / 390 : Math.min(1, w / 390);
+      f.style.zoom = s !== 1 ? s : '';
+      const root = f.firstElementChild && f.firstElementChild.firstElementChild;
+      if (root) root.style.height = app ? Math.floor((window.innerHeight - top) / s) + 'px' : '';
     });
   }
   window.addEventListener('resize', fit); fit();
@@ -618,6 +641,9 @@ const REG = {
     } catch (e) {}
   }
   setInterval(check, 60000);
+  // App instalable (Play Store y "Agregar a pantalla de inicio").
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   // Pide permiso de notificaciones al primer toque, para avisar aunque la pestaña esté en segundo plano.
   document.addEventListener('click', function ask() {
