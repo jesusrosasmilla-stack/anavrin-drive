@@ -4,7 +4,8 @@ rules_version = '2';
 // Resumen:
 // - Cada persona solo lee y edita su propia cuenta (users/{uid}, drivers/{uid}).
 // - Pasajeros: entran con Google o con celular; el celular es opcional y, si está, es el verificado por SMS.
-// - Conductores: siempre con celular verificado por SMS.
+// - Conductores: siempre con celular verificado por SMS, más DNI, licencia, SOAT, tarjeta de propiedad,
+//   antecedentes y fotos del auto, que solo ven ellos y el administrador.
 // - "google" refleja si Google está vinculado de verdad.
 // - Un conductor nunca puede aprobarse a sí mismo: solo un administrador (admins/{uid}) cambia el estado.
 // - Solo conductores aprobados publican su ubicación y ven pedidos de viaje.
@@ -53,19 +54,26 @@ service cloud.firestore {
     }
 
     match /drivers/{uid} {
+      function isDate(v) { return v is string && v.matches('^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$'); }
       function validDriver(d) {
-        return validIdentity(d) && shortText(d.vehiculo, 60) && shortText(d.placa, 10);
+        return validIdentity(d) && shortText(d.vehiculo, 60) && shortText(d.placa, 10)
+          && shortText(d.color, 20)
+          && d.dni is string && d.dni.matches('^[0-9]{8}$')
+          && d.licenciaCategoria in ['A-I', 'A-IIa', 'A-IIb', 'A-IIIa', 'A-IIIb', 'A-IIIc']
+          && isDate(d.licenciaVence) && isDate(d.soatVence)
+          && d.docs is list && d.docs.size() <= 12
+          && d.docs.hasOnly(['perfil', 'dniFrente', 'dniReverso', 'licenciaFrente', 'licenciaReverso', 'soat', 'tarjetaPropiedad', 'antecedentes', 'autoFrente', 'autoAtras', 'autoLado', 'autoInterior']);
       }
       allow read: if signedIn() && (me() == uid || isAdmin());
       allow create: if signedIn() && me() == uid && phone() != null
-        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'estado', 'creado', 'actualizado'])
         && validDriver(request.resource.data)
         && request.resource.data.estado == 'En revisión'
         && request.resource.data.creado == request.time
         && request.resource.data.actualizado == request.time;
       // El conductor corrige sus datos; si lo rechazaron, puede volver a enviar a revisión.
       allow update: if signedIn() && me() == uid && phone() != null
-        && changed().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'estado', 'actualizado'])
+        && changed().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'estado', 'actualizado'])
         && validDriver(request.resource.data)
         && (request.resource.data.estado == resource.data.estado
             || (resource.data.estado == 'Rechazado' && request.resource.data.estado == 'En revisión'))
@@ -77,6 +85,22 @@ service cloud.firestore {
         && request.resource.data.revisado == request.time
         && request.resource.data.revisadoPor == me();
       allow delete: if isAdmin();
+
+      // Fotos y documentos del conductor (DNI, licencia, SOAT, etc.). Solo los ve él y el administrador.
+      // No se pueden cambiar mientras está aprobado: para corregir, el administrador lo pasa a revisión.
+      match /docs/{key} {
+        allow read: if signedIn() && (me() == uid || isAdmin());
+        allow create, update: if signedIn() && me() == uid && phone() != null
+          && key in ['perfil', 'dniFrente', 'dniReverso', 'licenciaFrente', 'licenciaReverso', 'soat', 'tarjetaPropiedad', 'antecedentes', 'autoFrente', 'autoAtras', 'autoLado', 'autoInterior']
+          && (!exists(driverDoc(uid)) || get(driverDoc(uid)).data.estado != 'Aprobado')
+          && request.resource.data.keys().hasOnly(['data', 'tipo', 'subido'])
+          && request.resource.data.tipo in ['image/jpeg', 'application/pdf']
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 900000
+          && request.resource.data.data.matches('^data:(image/jpeg|application/pdf);base64,.*')
+          && request.resource.data.subido == request.time;
+        allow delete: if isAdmin();
+      }
     }
 
     // Perfil público mínimo (primer nombre, estrellas, auto). Lo mantienen las Cloud Functions.

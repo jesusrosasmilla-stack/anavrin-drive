@@ -8,6 +8,8 @@ let env;
 const PHONE = { ana: '+51987654321', luis: '+51912345678' };
 const tok = (uid, extra = {}) => ({ phone_number: PHONE[uid] || null, firebase: { identities: extra.google ? { 'google.com': ['1'], phone: [PHONE[uid]] } : { phone: [PHONE[uid]] }, sign_in_provider: 'phone' }, ...extra.claims });
 const db = (uid, extra) => env.authenticatedContext(uid, tok(uid, extra)).firestore();
+const FICHA = { vehiculo: 'Toyota Yaris 2021', placa: 'ANV-482', color: 'Gris', dni: '45678912', licenciaCategoria: 'A-I', licenciaVence: '2029-05-10', soatVence: '2027-08-01', docs: ['perfil', 'dniFrente'] };
+const FOTO = (extra = {}) => ({ data: 'data:image/jpeg;base64,' + 'A'.repeat(500000), tipo: 'image/jpeg', subido: serverTimestamp(), ...extra });
 const person = (uid, nombre) => ({ nombre, ciudad: 'Lima', celular: PHONE[uid], google: false, creado: serverTimestamp(), actualizado: serverTimestamp() });
 
 before(async () => {
@@ -46,8 +48,8 @@ test('nadie lee cuentas ajenas; el administrador sí', async () => {
 });
 
 test('un conductor no puede aprobarse a sí mismo', async () => {
-  await assertFails(setDoc(doc(db('luis'), 'drivers/luis'), { ...person('luis', 'Luis R'), vehiculo: 'Yaris', placa: 'ANV-482', estado: 'Aprobado' }));
-  await assertSucceeds(setDoc(doc(db('luis'), 'drivers/luis'), { ...person('luis', 'Luis R'), vehiculo: 'Yaris', placa: 'ANV-482', estado: 'En revisión' }));
+  await assertFails(setDoc(doc(db('luis'), 'drivers/luis'), { ...person('luis', 'Luis R'), ...FICHA, estado: 'Aprobado' }));
+  await assertSucceeds(setDoc(doc(db('luis'), 'drivers/luis'), { ...person('luis', 'Luis R'), ...FICHA, estado: 'En revisión' }));
   await assertFails(updateDoc(doc(db('luis'), 'drivers/luis'), { estado: 'Aprobado', actualizado: serverTimestamp() }));
   await seed((d) => setDoc(doc(d, 'admins/jefe'), {}));
   await assertSucceeds(updateDoc(doc(db('jefe'), 'drivers/luis'), { estado: 'Aprobado', revisado: serverTimestamp(), revisadoPor: 'jefe' }));
@@ -80,4 +82,29 @@ test('contadores y perfiles públicos no se pueden falsear', async () => {
   await assertFails(setDoc(doc(db('ana'), 'stats/Lima'), { pasajeros: 999 }));
   await assertFails(setDoc(doc(db('ana'), 'public/ana'), { comoPasajero: { promedio: 5 } }));
   await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'stats/Lima')));
+});
+
+test('conductor: ficha completa y documentos privados', async () => {
+  const luis = db('luis');
+  const ficha = { ...person('luis', 'Luis R'), ...FICHA, estado: 'En revisión' };
+  await assertFails(setDoc(doc(luis, 'drivers/luis'), { ...ficha, dni: '123' }));
+  await assertFails(setDoc(doc(luis, 'drivers/luis'), { ...ficha, licenciaCategoria: 'B-I' }));
+  await assertFails(setDoc(doc(luis, 'drivers/luis'), { ...ficha, soatVence: 'mañana' }));
+  await assertFails(setDoc(doc(luis, 'drivers/luis'), { ...ficha, docs: ['selfie-falsa'] }));
+  // Sube sus documentos antes de enviar la ficha.
+  await assertSucceeds(setDoc(doc(luis, 'drivers/luis/docs/dniFrente'), FOTO()));
+  await assertSucceeds(setDoc(doc(luis, 'drivers/luis/docs/antecedentes'), FOTO({ data: 'data:application/pdf;base64,JVBERi0=', tipo: 'application/pdf' })));
+  await assertFails(setDoc(doc(luis, 'drivers/luis/docs/otro'), FOTO()));
+  await assertFails(setDoc(doc(luis, 'drivers/luis/docs/perfil'), FOTO({ data: 'data:text/html;base64,PGgxPg==' })));
+  await assertFails(setDoc(doc(luis, 'drivers/luis/docs/perfil'), FOTO({ data: 'data:image/jpeg;base64,' + 'A'.repeat(950000) })));
+  await assertFails(setDoc(doc(db('ana'), 'drivers/luis/docs/perfil'), FOTO()));
+  await assertSucceeds(setDoc(doc(luis, 'drivers/luis'), ficha));
+  // Nadie más los ve; el administrador sí.
+  await seed((d) => setDoc(doc(d, 'admins/jefe'), {}));
+  await assertFails(getDoc(doc(db('ana'), 'drivers/luis/docs/dniFrente')));
+  await assertSucceeds(getDoc(doc(luis, 'drivers/luis/docs/dniFrente')));
+  await assertSucceeds(getDocs(collection(db('jefe'), 'drivers/luis/docs')));
+  // Ya aprobado, no puede cambiar sus documentos.
+  await assertSucceeds(updateDoc(doc(db('jefe'), 'drivers/luis'), { estado: 'Aprobado', revisado: serverTimestamp(), revisadoPor: 'jefe' }));
+  await assertFails(setDoc(doc(luis, 'drivers/luis/docs/dniFrente'), FOTO()));
 });
