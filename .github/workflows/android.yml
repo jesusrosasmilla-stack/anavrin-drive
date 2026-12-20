@@ -13,6 +13,9 @@ on:
         required: true
         default: '1.0.0'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,6 +53,16 @@ jobs:
       - name: Borrar la llave del equipo de compilación
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
+      # Sin secretos de firma: deja el .aab sin firma en una versión de prueba del repositorio,
+      # para firmarlo fuera de GitHub con la llave de subida (nunca se sube la llave aquí).
+      - name: Publicar el paquete sin firma para firmarlo aparte
+        if: env.ANDROID_KEYSTORE_FILE == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view paquete-sin-firma >/dev/null 2>&1 || gh release create paquete-sin-firma --prerelease --target "$GITHUB_SHA" --title "Paquete Android sin firma" --notes "Paquete .aab sin firma, para firmar con la llave de subida. No es para instalar."
+          cp android/app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/anavrin-drive-sin-firma.aab"
+          gh release upload paquete-sin-firma "$RUNNER_TEMP/anavrin-drive-sin-firma.aab" --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: anavrin-drive-${{ github.run_number }}
