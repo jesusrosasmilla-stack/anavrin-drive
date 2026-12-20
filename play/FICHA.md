@@ -16,6 +16,7 @@ Todo lo que pide Play Console, listo para copiar.
 | Política de privacidad | https://jesusrosasmilla-stack.github.io/anavrin-drive/privacidad.html |
 | Eliminar cuenta | https://jesusrosasmilla-stack.github.io/anavrin-drive/eliminar-cuenta.html |
 | Sitio web | https://jesusrosasmilla-stack.github.io/anavrin-drive/ |
+| Correo de soporte | soporte@anavrinengineering.com |
 
 ## Descripción breve (máx. 80)
 
