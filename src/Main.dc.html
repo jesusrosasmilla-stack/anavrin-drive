@@ -172,8 +172,8 @@ a{color:#000}a:hover{color:#444}
 </sc-if>
 </svg>
 <sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 600; pointer-events: none; display: flex; flex-direction: column; align-items: center"><div style="background: #000000; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap">Tu destino</div><div style="width: 2px; height: 14px; background: #000000"></div><div style="width: 14px; height: 14px; border-radius: 50%; background: #000000; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4)"></div></div></sc-if>
-<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
-<div class="noinv" style="display: flex; align-items: center; gap: 8px; background: rgba(12,12,14,0.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #FFFFFF; padding: 4px 13px 4px 4px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(255,255,255,0.12)"><img src="icons/icon-192.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 50%; display: block"><span style="font-weight: 600; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1">ANAVRIN</span><span style="font-weight: 500; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1; color: #D9B97E; margin-left: -2px">DRIVE</span></div>
+<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none">
+<div class="noinv" style="pointer-events: auto; display: flex; align-items: center; gap: 8px; background: rgba(12,12,14,0.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #FFFFFF; padding: 4px 13px 4px 4px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(255,255,255,0.12)"><img src="icons/icon-192.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 50%; display: block"><span style="font-weight: 600; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1">ANAVRIN</span><span style="font-weight: 500; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1; color: #D9B97E; margin-left: -2px">DRIVE</span></div>
 <sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><div style="background: #FFFFFF; color: #000000; font-weight: 600; font-size: 13px; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B08D57"></span>{{points}} pts</div></sc-if>
 </div>
 </div>
@@ -981,6 +981,7 @@ class Component extends DCLogic {
     const darkOn = s.theme === 'dark' || (s.theme === 'auto' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
     const hostEl = document.getElementById('app-pasajero'); if (hostEl) hostEl.classList.toggle('anv-dark', darkOn);
     const setTheme = (t) => { try { localStorage.setItem('anv-theme', t); } catch (e) {} this.setState({ theme: t }); };
+    window.ANV_setTheme = setTheme; if (window.ANV_paintTheme) setTimeout(window.ANV_paintTheme, 0);
     const set = (p) => () => this.setState(p);
     const fmtPhone = (d) => [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(' ');
     const I = {
