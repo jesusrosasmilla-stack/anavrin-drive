@@ -171,7 +171,7 @@ a{color:#000}a:hover{color:#444}
 <text x="235" y="154" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="Inter, sans-serif">Llega en 3 min</text>
 </sc-if>
 </svg>
-<sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 600; pointer-events: none; display: flex; flex-direction: column; align-items: center"><div style="background: #000000; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap">Tu destino</div><div style="width: 2px; height: 14px; background: #000000"></div><div style="width: 14px; height: 14px; border-radius: 50%; background: #000000; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4)"></div></div></sc-if>
+<sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 600; pointer-events: none; display: flex; flex-direction: column; align-items: center"><div style="background: #000000; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap">{{pinLabel}}</div><div style="width: 2px; height: 14px; background: #000000"></div><div style="width: 14px; height: 14px; border-radius: 50%; background: #000000; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4)"></div></div></sc-if>
 <div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none">
 <div class="noinv" style="pointer-events: auto; display: flex; align-items: center; gap: 8px; background: rgba(12,12,14,0.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #FFFFFF; padding: 4px 13px 4px 4px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(255,255,255,0.12)"><img src="icons/icon-192.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 50%; display: block"><span style="font-weight: 600; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1">ANAVRIN</span><span style="font-weight: 500; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1; color: #D9B97E; margin-left: -2px">DRIVE</span></div>
 <sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><div style="background: #FFFFFF; color: #000000; font-weight: 600; font-size: 13px; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B08D57"></span>{{points}} pts</div></sc-if>
@@ -339,7 +339,7 @@ a{color:#000}a:hover{color:#444}
 <div style="display: flex; gap: 12px; align-items: stretch; border: 2px solid #000000; border-radius: 18px; padding: 10px 12px">
 <div style="display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 4px; flex: none"><span style="width: 10px; height: 10px; border-radius: 50%; background: #000000"></span><span style="width: 2px; flex: 1; background: #BDBDBD"></span><span style="width: 10px; height: 10px; background: #000000"></span></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #E5E5EA"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 4px 0"><span>{{pickupLabel}}</span><span style="font-size: 11px; font-weight: 500; color: #6E6E73">{{pickupSub}}</span></span><button onClick="{{locateMe}}" style="flex: none; display: flex; align-items: center; gap: 4px; min-height: 32px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 10px; font-size: 12px; font-weight: 600; color: #007AFF"><svg width="13" height="13" viewBox="0 0 24 24" fill="#007AFF" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.5 2.5 7.5z"></path></svg>{{hereBtn}}</button></div>
+<div style="min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #E5E5EA"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 4px 0"><input type="search" enterkeyhint="search" aria-label="Punto de recogida" placeholder="¿Dónde te recogemos?" onInput="{{typePickup}}" onFocus="{{focusPickup}}" value="{{pq}}" autocomplete="off" style="min-height: 26px; border: none; outline: none; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 600; color: #000000; width: 100%; text-overflow: ellipsis"><span style="font-size: 11px; font-weight: 500; color: #6E6E73">{{pickupSub}}</span></span><button onClick="{{goPickMapPickup}}" aria-label="Elegir punto de recogida en el mapa" style="flex: none; width: 32px; height: 32px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4"></path></svg></button><button onClick="{{locateMe}}" style="flex: none; display: flex; align-items: center; gap: 4px; min-height: 32px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 10px; font-size: 12px; font-weight: 600; color: #007AFF"><svg width="13" height="13" viewBox="0 0 24 24" fill="#007AFF" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.5 2.5 7.5z"></path></svg>{{hereBtn}}</button></div>
 <sc-for list="{{stops}}" as="st" hint-placeholder-count="0">
 <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #E5E5EA"><span>Parada {{st.n}} · {{st.name}}</span><button onClick="{{st.remove}}" aria-label="Quitar parada" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F2F2F7; font-weight: 600; color: #000000">×</button></div>
 </sc-for>
@@ -381,7 +381,7 @@ a{color:#000}a:hover{color:#444}
 <sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 12px">
 <button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em">Elige tu destino en el mapa</span><span style="font-size: 13px; color: #6E6E73">Mueve el mapa hasta que el punto quede donde vas.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em">{{pickTitle}}</span><span style="font-size: 13px; color: #6E6E73">{{pickHint}}</span></div>
 </div>
 <button onClick="{{confirmPick}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">{{pickCta}}</button>
 </sc-if>
@@ -711,7 +711,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -743,11 +743,12 @@ class Component extends DCLogic {
     for (const re of pats) { const m = t.match(re); if (m) { const la = parseFloat(m[1]), lo = parseFloat(m[2]); if (la > -19 && la < 0.5 && lo > -82 && lo < -68) return [la, lo]; } }
     return null;
   }
-  searchDest(text) {
+  searchDest(text, field) {
+    const isP = field === 'pickup', box = isP ? 'pq' : 'dq';
     const ll = this.parseMapsText(text);
-    if (ll) { this.setState({ screen: 'pickmap', destPick: ll, pickSeed: Date.now(), dq: '', sugg: [], suggMsg: '' }); return; }
-    if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(text)) return this.setState({ dq: text, sugg: [], suggMsg: 'Ese enlace corto no trae el punto. En Google Maps mantén presionado el lugar, copia las coordenadas (por ejemplo -12.1211, -77.0297) y pégalas aquí.' });
-    this.setState({ dq: text });
+    if (ll) { this.setState({ screen: 'pickmap', pickFor: isP ? 'pickup' : 'dest', destPick: ll, pickSeed: Date.now(), [box]: isP ? null : '', sugg: [], suggMsg: '' }); return; }
+    if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(text)) return this.setState({ [box]: text, suggFor: field || 'dest', sugg: [], suggMsg: 'Ese enlace corto no trae el punto. En Google Maps mantén presionado el lugar, copia las coordenadas (por ejemplo -12.1211, -77.0297) y pégalas aquí.' });
+    this.setState({ [box]: text, suggFor: isP ? 'pickup' : 'dest' });
     clearTimeout(this._sq);
     const q = text.trim();
     if (q.length < 3) return this.setState({ sugg: [], suggMsg: '' });
@@ -783,6 +784,7 @@ class Component extends DCLogic {
   locate(manual) {
     if (!navigator.geolocation) { if (manual) this.setState({ hereMsg: 'Este navegador no permite compartir la ubicación.' }); return; }
     if (this.state.hereBusy) return;
+    if (!manual && this.state.here && this.state.here.manual) return; // no pisar una recogida elegida a mano
     this.setState({ hereBusy: true, hereMsg: manual ? 'Buscando tu ubicación…' : '' });
     const fail = (e) => {
       const denied = e && e.code === 1;
@@ -795,7 +797,7 @@ class Component extends DCLogic {
       const ct = nearestCity(ll[0], ll[1]);
       const cityChange = ct.name !== this.state.city ? { city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll } : {};
       if (cityChange.city && window.ANV && ANV.real) ANV.setCity(ct.name);
-      this.setState({ hereBusy: false, hereMsg: '', here: { ll, label: 'Tu ubicación actual', acc: Math.round(pos.coords.accuracy || 0) }, ...cityChange });
+      this.setState({ hereBusy: false, hereMsg: '', here: { ll, label: 'Tu ubicación actual', acc: Math.round(pos.coords.accuracy || 0) }, pq: null, ...cityChange });
       // Nombre de la calle (OpenStreetMap). Si falla, queda "Tu ubicación actual".
       fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + ll[0] + '&lon=' + ll[1])
         .then((r) => r.json()).then((j) => {
@@ -1353,7 +1355,7 @@ class Component extends DCLogic {
       themeNote: s.theme === 'auto' ? (darkOn ? 'Ahora oscuro, como tu celular' : 'Ahora claro, como tu celular') : (darkOn ? 'Siempre oscuro' : 'Siempre claro'),
       cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
       cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
-      pickupLabel: s.here ? s.here.label : city.pickupLabel, pickupSub: s.here ? 'Recogida en tu ubicación (GPS)' : 'Punto de referencia: aún no tenemos tu ubicación', hereOk: !!s.here, hereNo: !s.here, hereMsg: s.hereMsg, homeLocLabel: s.hereBusy ? 'Buscando…' : (s.here ? '✓ Ubicación activada' : '◎ Usar mi ubicación'), hereBtn: s.hereBusy ? 'Buscando…' : (s.here ? 'Actualizar' : 'Ubicarme'), locateMe: () => this.locate(true), hospitalName: city.hospital.name,
+      pickupLabel: s.here ? s.here.label : city.pickupLabel, pickupSub: s.here ? (s.here.manual ? 'Recogida elegida por ti' : 'Recogida en tu ubicación (GPS)') : 'Punto de referencia: aún no tenemos tu ubicación', hereOk: !!s.here, hereNo: !s.here, hereMsg: s.hereMsg, homeLocLabel: s.hereBusy ? 'Buscando…' : (s.here ? '✓ Ubicación activada' : '◎ Usar mi ubicación'), hereBtn: s.hereBusy ? 'Buscando…' : (s.here ? (s.here.manual ? 'Usar GPS' : 'Actualizar') : 'Ubicarme'), locateMe: () => this.locate(true), hospitalName: city.hospital.name,
       loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) + ' ✓' : (R ? 'Vincular (opcional)' : 'Sin número'),
       linkPhoneAcct: () => { if (!R || (window.ANV && ANV.phone())) return; this.setState({ screen: 'welcome', phoneMode: true, linkingPhone: true, phone: '', otp: '', authErr: '' }); }, loginGoogle: (R ? ANV.hasGoogle() : s.google) ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { if (R) { if (!ANV.hasGoogle()) ANV.google().then((r) => this.setState({ google: ANV.hasGoogle(), authErr: r.ok ? '' : r.error })); return; } this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
       detailBack: () => {
@@ -1376,11 +1378,30 @@ class Component extends DCLogic {
         this.setState({ suggMsg: q ? 'Elige tu destino de la lista de resultados.' : 'Escribe tu destino o elige uno de la lista.' });
       },
       // Elegir destino moviendo el mapa, y abrir la ruta en Google Maps.
-      goPickMap: () => this.setState({ screen: 'pickmap', destPick: s.dq && s.dq === s.dest ? s.destLL : (s.here ? s.here.ll : null), pickSeed: Date.now(), sugg: [], suggMsg: '' }),
-      pickCta: s.pickBusy ? 'Ubicando…' : 'Confirmar destino',
+      goPickMap: () => this.setState({ screen: 'pickmap', pickFor: 'dest', destPick: s.dq && s.dq === s.dest ? s.destLL : (s.here ? s.here.ll : null), pickSeed: Date.now(), sugg: [], suggMsg: '' }),
+      goPickMapPickup: () => this.setState({ screen: 'pickmap', pickFor: 'pickup', destPick: s.here ? s.here.ll : city.pickup, pickSeed: Date.now(), sugg: [], suggMsg: '' }),
+      pickCta: s.pickBusy ? 'Ubicando…' : (s.pickFor === 'pickup' ? 'Confirmar recogida' : 'Confirmar destino'),
+      pickTitle: s.pickFor === 'pickup' ? 'Elige dónde te recogemos' : 'Elige tu destino en el mapa',
+      pickHint: s.pickFor === 'pickup' ? 'Mueve el mapa hasta que el punto quede donde te recogen.' : 'Mueve el mapa hasta que el punto quede donde vas.',
+      pinLabel: s.pickFor === 'pickup' ? 'Recogida' : 'Tu destino',
+      pq: s.pq === null || s.pq === undefined ? (s.here ? s.here.label : city.pickupLabel) : s.pq,
+      typePickup: (e) => this.searchDest(e.target.value, 'pickup'),
+      focusPickup: (e) => { if (s.pq === null || s.pq === undefined) e.target.select(); },
       confirmPick: () => {
         const c = window.ANV_mapCenter && ANV_mapCenter('pasajero');
         if (!c) return;
+        if (s.pickFor === 'pickup') {
+          // Recogida elegida a mano: reemplaza al GPS hasta que toques "Usar GPS".
+          this.setState({ here: { ll: c, label: 'Punto en el mapa', manual: true }, pq: null, screen: 'plan', pickFor: 'dest' });
+          fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + c[0] + '&lon=' + c[1]).then((r) => r.json()).then((j) => {
+            const a = (j && j.address) || {};
+            const nm = [a.road || a.pedestrian || j.name || a.neighbourhood, a.house_number].filter(Boolean).join(' ') || (j.name || '');
+            const label = [nm, a.suburb || a.city_district || a.district || ''].filter(Boolean).join(', ');
+            const h = this.state.here;
+            if (label && h && h.ll === c) this.setState({ here: { ...h, label: label.slice(0, 110) } });
+          }).catch(() => {});
+          return;
+        }
         const name = 'Punto en el mapa';
         this.setState({ dest: name, destLL: c, dq: name, screen: 'choose', pickBusy: false });
         fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + c[0] + '&lon=' + c[1]).then((r) => r.json()).then((j) => {
@@ -1396,7 +1417,7 @@ class Component extends DCLogic {
       searchGmaps: () => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.dq || '').trim() || (CITIES.find((c) => c.name === s.city) || CITIES[0]).name + ', Perú'), '_blank', 'noopener'),
       hasDest: !!(s.dq && s.dq === s.dest),
       showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); },
-      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => this.setState({ dest: g.name, destLL: g.ll, dq: g.name, sugg: [], suggMsg: '' }) })), goEmerg: set({ screen: 'emerg' }),
+      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, dq: g.name, sugg: [], suggMsg: '' })) })), goEmerg: set({ screen: 'emerg' }),
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
       toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
       slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
