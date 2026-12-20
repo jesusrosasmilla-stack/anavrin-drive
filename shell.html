@@ -50,6 +50,7 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .nearby div{display:flex;flex-direction:column;gap:1px;min-width:0}
 .nearby span{color:#6E6E73;font-weight:500;font-size:11px}
 .nearby b{font-size:12.5px;font-weight:600;color:inherit}
+.nobadge .nearby{display:none!important}
 .nearby.dark{background:rgba(28,28,30,.86);color:#fff}
 .nearby.dark span{color:#A1A1A6}
 .zoomctl button{width:32px;height:32px;border:none;border-radius:0;background:transparent;color:#1C1C1E;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
@@ -325,7 +326,7 @@ const REG = {
       const dn = (s.dest || '').replace('Plaza de Armas de ', 'Plaza de Armas').split(' · ')[0].slice(0, 22);
       const near = [ct.pickup[0] + 0.004, ct.pickup[1] + 0.003];
       switch (s.screen) {
-        case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
+        case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true, noBadge: true };
         case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
         case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
         case 'pickmap': return { id: 'pick' + gk + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: 16.5 };
@@ -500,6 +501,7 @@ const REG = {
       clearInterval(M.drift);
       stopReal(M);
       M.badge.style.display = 'none';
+      M.el.classList.toggle('nobadge', !!sc.noBadge);
       if (sc.nearby && window.ANV && ANV.real) startRealNearby(M, sc.nearby, sc.me || sc.nearby.pickup);
       else if (sc.nearby) {
         const n = startNearby(M, sc.nearby, dark);
@@ -513,7 +515,7 @@ const REG = {
         M.badge.style.display = 'flex';
       }
       if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
-      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90], maxZoom: 17 });
+      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17 });
       if (sc.route) {
         const [a, b] = sc.route;
         const id = sc.id;

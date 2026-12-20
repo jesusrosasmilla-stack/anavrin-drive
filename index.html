@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220213459"></script>
-<script src="vendor/anv-backend.js?v=20261220213459"></script>
+<script src="config.js?v=20261220215957"></script>
+<script src="vendor/anv-backend.js?v=20261220215957"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -50,6 +50,7 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .nearby div{display:flex;flex-direction:column;gap:1px;min-width:0}
 .nearby span{color:#6E6E73;font-weight:500;font-size:11px}
 .nearby b{font-size:12.5px;font-weight:600;color:inherit}
+.nobadge .nearby{display:none!important}
 .nearby.dark{background:rgba(28,28,30,.86);color:#fff}
 .nearby.dark span{color:#A1A1A6}
 .zoomctl button{width:32px;height:32px;border:none;border-radius:0;background:transparent;color:#1C1C1E;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
@@ -323,10 +324,17 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 </svg>
 <sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 600; pointer-events: none; display: flex; flex-direction: column; align-items: center"><div style="background: #000000; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap">{{pinLabel}}</div><div style="width: 2px; height: 14px; background: #000000"></div><div style="width: 14px; height: 14px; border-radius: 50%; background: #000000; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4)"></div></div></sc-if>
-<div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none">
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}"><div class="noinv" style="position: absolute; top: 14px; left: 12px; right: 56px; display: flex; align-items: flex-start; gap: 8px; z-index: 700">
+<button onClick="{{goPlan}}" aria-label="Volver a planificar" style="flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(12,12,14,0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 4px 14px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+<button onClick="{{goPlan}}" aria-label="Cambiar recogida o destino" style="flex: 1; min-width: 0; display: flex; align-items: stretch; gap: 10px; border: none; border-radius: 18px; background: rgba(12,12,14,0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 6px 20px rgba(0,0,0,0.25); padding: 9px 12px; text-align: left; color: #FFFFFF">
+<span style="display: flex; flex-direction: column; align-items: center; padding: 5px 0; gap: 3px; flex: none"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0A84FF; box-shadow: 0 0 0 3px rgba(10,132,255,0.25)"></span><span style="flex: 1; width: 1.5px; background: rgba(255,255,255,0.35)"></span><span style="width: 8px; height: 8px; background: #FFFFFF"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; flex-direction: column"><span style="font-size: 10.5px; color: rgba(255,255,255,0.6); font-weight: 500">Recogida</span><span style="font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pickupLabel}}</span></span><span style="height: 0.5px; background: rgba(255,255,255,0.18)"></span><span style="display: flex; flex-direction: column"><span style="font-size: 10.5px; color: rgba(255,255,255,0.6); font-weight: 500">Destino · {{tripShort}}</span><span style="font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{dest}}</span></span></span>
+</button>
+</div></sc-if>
+<sc-if value="{{notChoose}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none">
 <div class="noinv" style="pointer-events: auto; display: flex; align-items: center; gap: 8px; background: rgba(12,12,14,0.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #FFFFFF; padding: 4px 13px 4px 4px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(255,255,255,0.12)"><img src="icons/icon-192.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 50%; display: block"><span style="font-weight: 600; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1">ANAVRIN</span><span style="font-weight: 500; font-size: 12.5px; letter-spacing: 0.24em; line-height: 1; color: #D9B97E; margin-left: -2px">DRIVE</span></div>
 <sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><div style="background: #FFFFFF; color: #000000; font-weight: 600; font-size: 13px; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B08D57"></span>{{points}} pts</div></sc-if>
-</div>
+</div></sc-if>
 </div>
 </sc-if>
 
@@ -545,12 +553,8 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{confirmPick}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">{{pickCta}}</button>
 </sc-if>
 <sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 12px">
-<button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<div style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #6E6E73">{{chooseSub}}</span></div>
-</div>
-<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: none"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0A84FF; box-shadow: 0 0 0 3px rgba(10,132,255,0.2); flex: none"></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Desde {{pickupLabel}}</span></span>
-<button onClick="{{openGmaps}}" style="display: flex; align-items: center; gap: 6px; min-height: 36px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg>Ver ruta en Google Maps</button></div>
+<span style="font-size: 13px; color: #6E6E73; flex: none">{{chooseSub}}</span>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: none"><button onClick="{{openGmaps}}" style="display: flex; align-items: center; gap: 6px; min-height: 36px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg>Ver ruta en Google Maps</button></div>
 <sc-if value="{{showDemand}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF6E5; color: #6B4A00; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Demanda alta en Miraflores: precios cerrados igual</div></sc-if>
 <sc-for list="{{rideGroups}}" as="g" hint-placeholder-count="2">
 <span style="font-weight: 600; font-size: 16px; margin-top: 4px">{{g.title}}</span>
@@ -1873,6 +1877,7 @@ class Component extends DCLogic {
       points: s.points.toLocaleString('es-PE'),
       dest: s.dest, destShort: s.dest.split(' ')[0],
       authOut: s.authErr ? s.authOut : '',
+      notChoose: sc !== 'choose', tripShort: (Math.round(tripKm * 10) / 10) + ' km · ' + Math.round(tripMin) + ' min',
       places, homeShortcuts, services, servicesWide,
       openPromo: openDetail('promo'), openInbox: openDetail('inbox'), useMyLocationHome: () => this.locate(true),
       homeKinds: [['ride', 'Viajes'], ['ship', 'Envíos']].map(([id, label]) => ({ label, on: s.homeKind === id, bg: s.homeKind === id ? '#000000' : '#F2F2F7', fg: s.homeKind === id ? '#FFFFFF' : '#000000', pick: () => this.setState({ homeKind: id }) })),
@@ -2399,7 +2404,7 @@ class Component extends DCLogic {
       const dn = (s.dest || '').replace('Plaza de Armas de ', 'Plaza de Armas').split(' · ')[0].slice(0, 22);
       const near = [ct.pickup[0] + 0.004, ct.pickup[1] + 0.003];
       switch (s.screen) {
-        case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
+        case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true, noBadge: true };
         case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
         case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
         case 'pickmap': return { id: 'pick' + gk + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: 16.5 };
@@ -2574,6 +2579,7 @@ class Component extends DCLogic {
       clearInterval(M.drift);
       stopReal(M);
       M.badge.style.display = 'none';
+      M.el.classList.toggle('nobadge', !!sc.noBadge);
       if (sc.nearby && window.ANV && ANV.real) startRealNearby(M, sc.nearby, sc.me || sc.nearby.pickup);
       else if (sc.nearby) {
         const n = startNearby(M, sc.nearby, dark);
@@ -2587,7 +2593,7 @@ class Component extends DCLogic {
         M.badge.style.display = 'flex';
       }
       if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
-      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90], maxZoom: 17 });
+      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17 });
       if (sc.route) {
         const [a, b] = sc.route;
         const id = sc.id;
@@ -2847,7 +2853,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220213459';
+  const CURRENT = '20261220215957';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
