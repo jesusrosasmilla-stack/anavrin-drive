@@ -290,16 +290,19 @@ const REG = {
   function cityOf(s) { return CITIES.find((c) => c.name === (s.city || 'Lima')) || CITIES[0]; }
   function sceneOf(key, s) {
     if (key === 'pasajero') {
-      const ct = cityOf(s);
+      const ct0 = cityOf(s);
+      // Recogida: la ubicación real del GPS cuando el pasajero la compartió; si no, un punto de su ciudad.
+      const ct = s.here && s.here.ll ? Object.assign({}, ct0, { pickup: s.here.ll }) : ct0;
+      const gk = s.here && s.here.ll ? 'gps' + s.here.ll.map((v) => v.toFixed(4)).join(',') : '';
       const d = s.destLL || ct.places[0].ll;
       const dn = (s.dest || '').replace('Plaza de Armas de ', 'Plaza de Armas').split(' · ')[0].slice(0, 22);
       const near = [ct.pickup[0] + 0.004, ct.pickup[1] + 0.003];
       switch (s.screen) {
-        case 'choose': return { id: 'choose' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
-        case 'done': return { id: 'done' + s.dest + ct.name, route: [ct.pickup, d], to: dn };
-        case 'ride': return { id: 'ride' + s.dest + ct.name, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
-        case 'emerg': return { id: 'emerg' + ct.name, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
-        default: return { id: 'home' + ct.name, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
+        case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
+        case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
+        case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
+        case 'emerg': return { id: 'emerg' + ct.name + gk, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
+        default: return { id: 'home' + ct.name + gk, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
       }
     }
     const ct = CITIES[0];
