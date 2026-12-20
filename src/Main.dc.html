@@ -1112,7 +1112,7 @@ class Component extends DCLogic {
     const payName = (payDefs.find((p) => p.id === s.pay && !p.bad) || payDefs[1]).label;
 
     const city = CITIES.find((c) => c.name === s.city) || CITIES[0];
-    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, img: p.img || '', noImg: !p.img, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'plan', dest: p.name, destLL: p.ll, dq: p.name, sugg: [], suggMsg: '' }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll, dq: p.name, sugg: [], suggMsg: '' }) }));
+    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, img: p.img || '', noImg: !p.img, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'choose', dest: p.name, destLL: p.ll, destSub: p.sub || '', dq: p.name, sugg: [], suggMsg: '' }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll, dq: p.name, sugg: [], suggMsg: '' }) }));
     const pickCity = (ct) => (R && ANV.setCity(ct.name), this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' }));
     const useMyLocation = () => {
       if (!navigator.geolocation) { this.setState({ locMsg: 'Tu navegador no permite ubicar.' }); return; }
@@ -1405,7 +1405,7 @@ class Component extends DCLogic {
       ...(() => {
         const L0 = s.lugares || {}, favs = L0.favs || [];
         const saveL = (nl) => { try { localStorage.setItem('anv-lugares', JSON.stringify(nl)); } catch (e) {} this.setState({ lugares: nl }); };
-        const setDestTo = (p) => this.setState({ dest: p.name, destLL: p.ll, destSub: p.sub || '', dq: p.name, sugg: [], suggMsg: '', showSaved: false });
+        const setDestTo = (p) => this.setState({ dest: p.name, destLL: p.ll, destSub: p.sub || '', dq: p.name, sugg: [], suggMsg: '', showSaved: false, screen: 'choose' });
         const isFav = (p) => favs.some((f) => f.name === p.name);
         const kmTo = (ll) => { const d = hav(fromLL, ll) * 1.3; return d < 10 ? d.toFixed(1) + ' km' : Math.round(d) + ' km'; };
         const toRow = (p, icon) => { const f = isFav(p); return { name: p.name, sub: p.sub || '', img: p.img || '', noImg: !p.img, icon, km: kmTo(p.ll), saved: f ? 'true' : 'false', starFill: f ? '#000000' : 'none', starLabel: f ? 'Quitar ' + p.name + ' de guardados' : 'Guardar ' + p.name, go: () => setDestTo(p), star: () => saveL({ ...L0, favs: f ? favs.filter((x) => x.name !== p.name) : favs.concat([{ name: p.name, sub: p.sub || '', ll: p.ll }]).slice(-20) }) }; };
@@ -1475,7 +1475,7 @@ class Component extends DCLogic {
       searchGmaps: () => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.dq || '').trim() || (CITIES.find((c) => c.name === s.city) || CITIES[0]).name + ', Perú'), '_blank', 'noopener'),
       hasDest: !!(s.dq && s.dq === s.dest),
       showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); if (s.field !== 'dest') this.setState({ field: 'dest' }); },
-      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '' })) })), goEmerg: set({ screen: 'emerg' }),
+      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '', screen: 'choose' })) })), goEmerg: set({ screen: 'emerg' }),
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
       toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
       slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
