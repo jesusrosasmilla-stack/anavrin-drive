@@ -251,7 +251,7 @@ a{color:#000}a:hover{color:#444}
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; flex: none"><span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em">Sugerencias</span><button onClick="{{goServices}}" style="border: none; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: #000000">Ver todo</button></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px">
 <sc-for list="{{homeShortcuts}}" as="c" hint-placeholder-count="4">
-<button onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000; letter-spacing: -0.01em"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 20px; background: {{c.chip}}; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{c.ink}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.fill}}" fill="{{c.acc}}" stroke="none"></path><path d="{{c.icon}}"></path></svg></span>{{c.label}}</button>
+<button onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000; letter-spacing: -0.01em"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 20px; background: {{c.chip}}; display: flex; align-items: center; justify-content: center"><img src="{{c.img}}" alt="" width="50" height="50" style="width: 62%; height: auto; display: block"></span>{{c.label}}</button>
 </sc-for>
 </div>
 <span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Recientes</span>
@@ -501,12 +501,12 @@ a{color:#000}a:hover{color:#444}
 <span style="font-weight: 700; font-size: 16px">Muévete por Lima</span>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{services}}" as="c" hint-placeholder-count="6">
-<button onClick="{{c.go}}" style="position: relative; border: 0.5px solid #E5E5EA; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #000000; padding: 20px 6px 12px"><sc-if value="{{c.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; background: {{c.badgeBg}}; color: {{c.badgeFg}}; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 0 0 2px #FFFFFF">{{c.badge}}</span></sc-if><span style="width: 54px; height: 54px; border-radius: 17px; background: {{c.chip}}; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{c.ink}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.fill}}" fill="{{c.acc}}" stroke="none"></path><path d="{{c.icon}}"></path></svg></span>{{c.label}}</button>
+<button onClick="{{c.go}}" style="position: relative; border: 0.5px solid #E5E5EA; border-radius: 20px; background: {{c.card}}; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: {{c.text}}; padding: 20px 6px 12px"><sc-if value="{{c.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; background: {{c.badgeBg}}; color: {{c.badgeFg}}; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 0 0 2px #FFFFFF">{{c.badge}}</span></sc-if><img src="{{c.img}}" alt="" width="64" height="64" style="display: block; width: 64px; height: 64px">{{c.label}}</button>
 </sc-for>
 </div>
 <span style="font-weight: 700; font-size: 16px">Para ti y los tuyos</span>
 <sc-for list="{{servicesWide}}" as="c" hint-placeholder-count="3">
-<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; border: 0.5px solid #E5E5EA; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); padding: 12px 14px; text-align: left; color: #000000; flex: none"><span style="width: 46px; height: 46px; border-radius: 15px; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{c.label}}</span><span style="font-size: 12px; color: #6E6E73">{{c.sub}}</span></span></button>
+<button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; border: 0.5px solid #E5E5EA; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); padding: 12px 14px; text-align: left; color: #000000; flex: none"><span style="width: 46px; height: 46px; border-radius: 15px; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><img src="{{c.img}}" alt="" width="36" height="36" style="display: block; width: 36px; height: 36px"></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{c.label}}</span><span style="font-size: 12px; color: #6E6E73">{{c.sub}}</span></span></button>
 </sc-for>
 </sc-if>
 
@@ -977,33 +977,33 @@ class Component extends DCLogic {
     const tile = (c) => ({ chip: '#F2F2F7', ink: '#000000', acc: GOLD, badge: '', badgeBg: '#F2F2F7', badgeFg: '#6E6E73', ...c, icon: c.ic.d, fill: c.ic.f });
     const SALUD = { chip: '#FFECEC', ink: '#D70015', acc: '#FFB3B3' };
     const homeShortcuts = [
-      { label: 'Viaje', ic: IC.car, go: preset('go') },
-      { label: 'Moto', ic: IC.moto, go: preset('moto') },
-      { label: 'Envíos', ic: IC.box, go: preset('envio_moto') },
-      { label: 'Mototaxi', ic: IC.mototaxi, go: preset('mototaxi') },
-      { label: 'Reservar', ic: IC.cal, go: preset('go', { when: 'later' }) },
-      { label: 'Ella', ic: IC.ella, go: preset('ella') },
-      { label: 'Salud', ic: IC.cross, go: set({ screen: 'emerg' }), ...SALUD },
-      { label: 'Más', ic: IC.grid, go: set({ screen: 'services' }) }
+      { label: 'Viaje', img: 'icons/servicios/viaje.webp', ic: IC.car, go: preset('go') },
+      { label: 'Moto', img: 'icons/servicios/moto.webp', ic: IC.moto, go: preset('moto') },
+      { label: 'Envíos', img: 'icons/servicios/envios.webp', ic: IC.box, go: preset('envio_moto') },
+      { label: 'Mototaxi', img: 'icons/servicios/mototaxi.webp', ic: IC.mototaxi, go: preset('mototaxi') },
+      { label: 'Reservar', img: 'icons/servicios/reservar.webp', ic: IC.cal, go: preset('go', { when: 'later' }) },
+      { label: 'Ella', img: 'icons/servicios/ella.webp', ic: IC.ella, go: preset('ella') },
+      { label: 'Salud', img: 'icons/servicios/salud.webp', ic: IC.cross, go: set({ screen: 'emerg' }), ...SALUD },
+      { label: 'Más', img: 'icons/servicios/mas.webp', ic: IC.grid, go: set({ screen: 'services' }) }
     ].map(tile);
     const services = [
-      { label: 'Viaje', ic: IC.car, go: preset('go') },
-      { label: 'Moto', ic: IC.moto, go: preset('moto') },
-      { label: 'Mototaxi', ic: IC.mototaxi, go: preset('mototaxi') },
-      { label: 'Envíos', ic: IC.box, go: preset('envio_moto') },
-      { label: 'Reservar', ic: IC.cal, go: preset('go', { when: 'later' }) },
-      { label: 'Ella', ic: IC.ella, go: preset('ella') },
-      { label: 'Pet', ic: IC.paw, go: preset('pet') },
-      { label: 'XL', ic: IC.van, go: preset('xl') },
-      { label: 'Black', ic: IC.black, go: preset('black'), chip: '#000000', ink: GOLD, acc: GOLD },
-      { label: 'Acceso', ic: IC.wheel, go: preset('acceso') },
-      { label: 'Salud', ic: IC.cross, go: set({ screen: 'emerg' }), ...SALUD, badge: '24 h', badgeBg: '#FF3B30', badgeFg: '#FFFFFF' },
-      { label: 'Renta', ic: IC.key, go: openDetail('renta'), badge: 'Pronto' }
+      { label: 'Viaje', img: 'icons/servicios/viaje.webp', ic: IC.car, go: preset('go') },
+      { label: 'Moto', img: 'icons/servicios/moto.webp', ic: IC.moto, go: preset('moto') },
+      { label: 'Mototaxi', img: 'icons/servicios/mototaxi.webp', ic: IC.mototaxi, go: preset('mototaxi') },
+      { label: 'Envíos', img: 'icons/servicios/envios.webp', ic: IC.box, go: preset('envio_moto') },
+      { label: 'Reservar', img: 'icons/servicios/reservar.webp', ic: IC.cal, go: preset('go', { when: 'later' }) },
+      { label: 'Ella', img: 'icons/servicios/ella.webp', ic: IC.ella, go: preset('ella') },
+      { label: 'Pet', img: 'icons/servicios/pet.webp', ic: IC.paw, go: preset('pet') },
+      { label: 'XL', img: 'icons/servicios/xl.webp', ic: IC.van, go: preset('xl') },
+      { label: 'Black', img: 'icons/servicios/black.webp', ic: IC.black, go: preset('black'), chip: '#000000', ink: GOLD, acc: GOLD, card: '#000000', text: GOLD },
+      { label: 'Acceso', img: 'icons/servicios/acceso.webp', ic: IC.wheel, go: preset('acceso') },
+      { label: 'Salud', img: 'icons/servicios/salud.webp', ic: IC.cross, go: set({ screen: 'emerg' }), ...SALUD, badge: '24 h', badgeBg: '#FF3B30', badgeFg: '#FFFFFF' },
+      { label: 'Renta', img: 'icons/servicios/renta.webp', ic: IC.key, go: openDetail('renta'), badge: 'Pronto' }
     ].map(tile);
     const servicesWide = [
-      { label: 'Adultos mayores', sub: 'Viajes con ayuda y letra grande, pide por ellos', icon: I.elder, go: openDetail('elder') },
-      { label: 'Teens', sub: 'Cuenta para adolescentes con seguimiento de los padres', icon: I.teen, go: openDetail('teens') },
-      { label: 'Viajes largos', sub: 'Lima a Ica, Paracas, Huacho y más, precio cerrado', icon: I.road, go: openDetail('largos') }
+      { label: 'Adultos mayores', img: 'icons/servicios/mayores.webp', sub: 'Viajes con ayuda y letra grande, pide por ellos', icon: I.elder, go: openDetail('elder') },
+      { label: 'Teens', img: 'icons/servicios/teens.webp', sub: 'Cuenta para adolescentes con seguimiento de los padres', icon: I.teen, go: openDetail('teens') },
+      { label: 'Viajes largos', img: 'icons/servicios/largos.webp', sub: 'Lima a Ica, Paracas, Huacho y más, precio cerrado', icon: I.road, go: openDetail('largos') }
     ];
 
     // Actividad
