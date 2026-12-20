@@ -97,6 +97,17 @@ html.en-app .tabs button{min-height:40px;padding:0 11px;font-size:13px}
 html.en-app main{padding:0}
 html.en-app .frame{border-radius:0;box-shadow:none}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
+html.en-app header{display:none}
+#rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
+#rol[hidden]{display:none}
+#rol img{width:72px;height:72px;border-radius:18px}
+#rol h1{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+#rol p{margin:0 0 8px;color:#A8A8A8;font-size:15px}
+#rol button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;border-radius:18px;padding:18px;text-align:left;border:none}
+#rol button b{font-size:20px;font-weight:800}
+#rol button span{font-size:14px;opacity:.75}
+#rol .pax{background:#fff;color:#000}
+#rol .drv{background:#D9B97E;color:#000}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 </style>
 </head>
@@ -129,6 +140,10 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
 </div>
 </section>
+<section id="rol" hidden aria-labelledby="rol-t"><img src="icons/icon-192.png" alt=""><h1 id="rol-t">Bienvenido a ANAVRIN</h1><p>¿Cómo quieres usar la app?</p>
+<button type="button" class="pax" data-rol="pasajero"><b>Soy pasajero</b><span>Pide viajes, motos y envíos en todo el Perú</span></button>
+<button type="button" class="drv" data-rol="conductor"><b>Soy conductor</b><span>Maneja con ANAVRIN y gana con 0% de comisión</span></button>
+<p style="font-size:12px;margin-top:6px">Puedes cambiarlo después desde tu cuenta.</p></section>
 <div id="update" role="status" hidden><span>Hay una nueva versión de ANAVRIN DRIVE</span><button type="button" id="update-btn">Actualizar</button></div>
 <div id="anv-recaptcha"></div>
 <footer>Toca los botones de cada teléfono para recorrer el flujo completo.</footer>
@@ -677,6 +692,23 @@ const REG = {
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
   if (window.innerWidth < 900) show('pasajero');
+  // App instalada: primero se elige ser pasajero o conductor, y solo se ve esa app, a pantalla completa (como Uber).
+  if (document.documentElement.classList.contains('en-app')) {
+    const rolBox = document.getElementById('rol');
+    const KEY = 'anavrin_rol';
+    window.ANV_rol = (r) => {
+      try { localStorage.setItem(KEY, r); } catch (e) {}
+      rolBox.hidden = true;
+      show(r);
+      requestAnimationFrame(fit);
+    };
+    rolBox.addEventListener('click', (e) => { const b = e.target.closest('button[data-rol]'); if (b) window.ANV_rol(b.dataset.rol); });
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    // Si ya tiene cuenta de conductor, entra directo como conductor.
+    const decide = () => { if (!saved && window.ANV && ANV.real && ANV.driver) { saved = 'conductor'; window.ANV_rol('conductor'); } };
+    if (saved === 'pasajero' || saved === 'conductor') window.ANV_rol(saved); else rolBox.hidden = false;
+    if (window.ANV && ANV.real) ANV.ready.then(decide);
+  }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
   const CURRENT = '__VERSION__';
