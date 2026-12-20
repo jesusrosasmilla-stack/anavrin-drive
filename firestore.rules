@@ -3,7 +3,9 @@ rules_version = '2';
 // Reglas de seguridad de ANAVRIN DRIVE.
 // Resumen:
 // - Cada persona solo lee y edita su propia cuenta (users/{uid}, drivers/{uid}).
-// - El celular guardado siempre es el verificado por SMS; "google" refleja si Google está vinculado de verdad.
+// - Pasajeros: entran con Google o con celular; el celular es opcional y, si está, es el verificado por SMS.
+// - Conductores: siempre con celular verificado por SMS.
+// - "google" refleja si Google está vinculado de verdad.
 // - Un conductor nunca puede aprobarse a sí mismo: solo un administrador (admins/{uid}) cambia el estado.
 // - Solo conductores aprobados publican su ubicación y ven pedidos de viaje.
 // - Calificaciones: solo los dos participantes de un viaje terminado, una vez cada uno.
@@ -37,12 +39,12 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn() && (me() == uid || isAdmin());
-      allow create: if signedIn() && me() == uid && phone() != null
+      allow create: if signedIn() && me() == uid && (phone() != null || hasGoogle())
         && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'creado', 'actualizado'])
         && validIdentity(request.resource.data)
         && request.resource.data.creado == request.time
         && request.resource.data.actualizado == request.time;
-      allow update: if signedIn() && me() == uid && phone() != null
+      allow update: if signedIn() && me() == uid && (phone() != null || hasGoogle())
         && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'creado', 'actualizado'])
         && validIdentity(request.resource.data)
         && request.resource.data.creado == resource.data.creado
@@ -112,7 +114,7 @@ service cloud.firestore {
         || (resource.data.estado == 'buscando' && isApproved(me()))
         || isAdmin());
 
-      allow create: if signedIn() && phone() != null
+      allow create: if signedIn() && (phone() != null || hasGoogle())
         && exists(/databases/$(database)/documents/users/$(me()))
         && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'estado', 'creado', 'actualizado'])
         && request.resource.data.pasajero == me()

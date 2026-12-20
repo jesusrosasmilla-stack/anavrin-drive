@@ -178,7 +178,7 @@ a{color:#000}a:hover{color:#444}
 </sc-if>
 <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{authTitle}}</h1>
 <span style="font-size: 14px; color: #5C5C5C">{{authSub}}</span>
-<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showPhoneBox}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 8px">
 <div style="display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #F3F3F3; font-weight: 700; font-size: 16px">PE +51</div>
 <div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #000000; font-weight: 600; font-size: 18px; letter-spacing: 0.04em; color: {{phoneColor}}">{{phoneShown}}</div>
@@ -232,8 +232,12 @@ a{color:#000}a:hover{color:#444}
 </div>
 </sc-if>
 <button onClick="{{authNext}}" style="min-height: 56px; border: none; border-radius: 12px; background: {{authCtaBg}}; color: #FFFFFF; font-weight: 700; font-size: 17px; flex: none; margin-top: {{authCtaTop}}">{{authCta}}</button>
-<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showPhoneBox}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 11px; color: #5C5C5C; text-align: center">Te enviaremos un SMS con un código. Pueden aplicar tarifas de tu operador.</span>
+</sc-if>
+<sc-if value="{{showPhoneSwitch}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{usePhone}}" style="min-height: 48px; border: none; background: none; color: #000000; font-weight: 700; font-size: 14px; text-decoration: underline; flex: none">¿No tienes Google? Entra con tu celular</button>
+<span style="font-size: 11px; color: #5C5C5C; text-align: center">Tu celular es opcional: puedes vincularlo después desde tu cuenta. Los conductores sí verifican su celular por SMS.</span>
 </sc-if>
 </sc-if>
 
@@ -550,7 +554,7 @@ a{color:#000}a:hover{color:#444}
 </sc-for>
 <span style="font-weight: 800; font-size: 16px">Inicio de sesión</span>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #F3F3F3"><span style="font-weight: 700; font-size: 14px">Celular</span><span style="font-size: 14px; font-weight: 700">{{loginPhone}} ✓</span></div>
+<button onClick="{{linkPhoneAcct}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #F3F3F3; color: #000000"><span style="font-weight: 700; font-size: 14px">Celular</span><span style="font-size: 14px; font-weight: 700">{{loginPhone}}</span></button>
 <button onClick="{{toggleGoogleAcct}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #F3F3F3; color: #000000"><span style="font-weight: 700; font-size: 14px">Google</span><span style="font-size: 14px; font-weight: 700">{{loginGoogle}}</span></button>
 </div>
 <div style="display: flex; flex-direction: column">
@@ -641,7 +645,7 @@ class Component extends DCLogic {
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
-      authErr: '', busy: false, trip: null, rideErr: '', rateErr: '',
+      authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
       dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}
     };
     this._promo = '';
@@ -650,15 +654,13 @@ class Component extends DCLogic {
     if (window.ANV && ANV.real) {
       ANV.ready.then(() => {
         const p = ANV.profile;
-        if (ANV.user && p && ANV.phone()) {
+        // Pasajeros: basta con Google; el celular es opcional.
+        if (ANV.user && p) {
           const ct = CITIES.find((c) => c.name === p.ciudad) || CITIES[0];
           this.setState({ screen: 'home', google: ANV.hasGoogle(), phone: ANV.phone().replace('+51', ''), city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll });
-        } else if (ANV.user && ANV.phone()) {
-          this.prefillName();
-          this.setState({ screen: 'profile', google: ANV.hasGoogle(), phone: ANV.phone().replace('+51', '') });
         } else if (ANV.user) {
           this.prefillName();
-          this.setState({ screen: 'welcome', google: ANV.hasGoogle() });
+          this.setState({ screen: 'profile', google: ANV.hasGoogle(), phone: ANV.phone().replace('+51', '') });
         }
       });
       ANV.onChange(() => { if (!ANV.user && this.state.screen !== 'welcome' && !['otp'].includes(this.state.screen)) this.setState({ screen: 'welcome', phone: '', google: false }); });
@@ -672,12 +674,13 @@ class Component extends DCLogic {
   afterLogin() {
     this.prefillName();
     const p = ANV.profile;
-    if (!ANV.phone()) return this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), screen: 'welcome', phone: '' });
+    const ph = ANV.phone().replace('+51', '');
+    if (p && this.state.linkingPhone) return this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), phone: ph, otp: '', linkingPhone: false, phoneMode: false, screen: 'account' });
     if (p) {
       const ct = CITIES.find((c) => c.name === p.ciudad) || CITIES[0];
-      return this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), screen: 'home', city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll });
+      return this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), phone: ph, phoneMode: false, screen: 'home', city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll });
     }
-    this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), screen: 'profile', otp: '' });
+    this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), phone: ph, phoneMode: false, screen: 'profile', otp: '' });
   }
   // Ayuda, centro de seguridad, buzón, cuenta ANAVRIN, billetera y promociones.
   pages(s, h) {
@@ -1051,6 +1054,7 @@ class Component extends DCLogic {
       });
     };
     const authScreens = ['welcome', 'otp', 'profile', 'google'];
+    const sc0 = s.screen;
     const phoneOk = /^9\d{8}$/.test(s.phone);
     const press = (ch) => () => {
       if (s.screen === 'welcome') {
@@ -1069,8 +1073,11 @@ class Component extends DCLogic {
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
       label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Borrar' : (k || 'vacío'), bg: k ? '#F3F3F3' : 'transparent', press: k ? press(k) : () => {}
     }));
+    // Versión real: el pasajero entra con Google; el celular (SMS) es opcional.
+    const googleFirst = R && sc0 === 'welcome' && !s.phoneMode;
     const authCfg = {
-      welcome: { t: s.google ? 'Vincula tu número de celular' : 'Ingresa tu número de celular', sub: s.google ? 'Tu cuenta de Google y tu número quedan unidos: podrás entrar con cualquiera de los dos.' : 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: s.busy ? 'Enviando SMS…' : 'Continuar', ok: phoneOk && !s.busy, next: () => {
+      googleFirst: { t: 'Entra a ANAVRIN', sub: 'Con tu cuenta de Google, en un toque. Tu celular es opcional y lo puedes vincular después.', cta: s.busy ? 'Abriendo Google…' : 'Continuar con Google', ok: !s.busy, next: () => { if (!s.busy) googleNow(); } },
+      welcome: { t: s.linkingPhone ? 'Vincula tu celular (opcional)' : s.google ? 'Vincula tu número de celular' : 'Ingresa tu número de celular', sub: s.google ? 'Tu cuenta de Google y tu número quedan unidos: podrás entrar con cualquiera de los dos.' : 'Lo usaremos para crear tu cuenta o iniciar sesión.', cta: s.busy ? 'Enviando SMS…' : 'Continuar', ok: phoneOk && !s.busy, next: () => {
         if (!phoneOk || s.busy) return;
         if (!R) return this.setState({ screen: 'otp', otp: '', otpBad: false });
         this.setState({ busy: true, authErr: '' });
@@ -1091,7 +1098,7 @@ class Component extends DCLogic {
         this.setState({ screen: 'home', regId: id });
       } }
     };
-    const ac = authCfg[s.screen] || authCfg.welcome;
+    const ac = googleFirst ? authCfg.googleFirst : (authCfg[s.screen] || authCfg.welcome);
     const sc = s.screen;
     const mapScreens = { home: [330, '0 60 390 430'], choose: [250, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
     const mp = mapScreens[sc];
@@ -1101,14 +1108,22 @@ class Component extends DCLogic {
     const later = s.when === 'later';
     return {
       isAuth: authScreens.includes(sc), isWelcome: sc === 'welcome', isOtp: sc === 'otp', isProfile: sc === 'profile',
-      authBack: sc !== 'welcome', authBackGo: () => this.setState({ screen: sc === 'profile' ? 'otp' : 'welcome' }),
-      isGoogle: sc === 'google', showGoogleBtn: sc === 'welcome' && !s.google, googleLinked: s.google,
+      authBack: sc !== 'welcome' || (R && s.phoneMode),
+      authBackGo: () => {
+        if (s.linkingPhone && sc === 'welcome') return this.setState({ screen: 'account', linkingPhone: false, phoneMode: false, authErr: '' });
+        if (R && sc === 'welcome') return this.setState({ phoneMode: false, authErr: '' });
+        if (R && sc === 'profile' && !ANV.phone()) return this.setState({ screen: 'welcome', phoneMode: false });
+        this.setState({ screen: sc === 'profile' ? 'otp' : 'welcome' });
+      },
+      isGoogle: sc === 'google', showGoogleBtn: sc === 'welcome' && !s.google && !R, googleLinked: s.google && !R,
+      showPhoneBox: sc === 'welcome' && !googleFirst, showPhoneSwitch: googleFirst,
+      usePhone: () => this.setState({ phoneMode: true, authErr: '' }),
       goGoogle: googleNow, pickGoogle: () => this.setState({ google: true, screen: 'welcome' }),
       linkGoogle: () => (R ? (!ANV.hasGoogle() && googleNow()) : this.setState({ google: !s.google })), linkLabel: s.google ? 'Google vinculado ✓' : 'Vincular también con Google',
       linkBg: s.google ? '#E3F2E8' : '#F3F3F3', linkFg: s.google ? '#1B5E20' : '#000000',
       authTitle: ac.t, authSub: ac.sub, authCta: ac.cta, authNext: ac.next,
       authCtaBg: sc === 'otp' ? '#5C5C5C' : (ac.ok ? '#000000' : '#BDBDBD'), authCtaTop: sc === 'profile' ? 'auto' : '0',
-      showKeypad: sc === 'welcome' || sc === 'otp', keys, authErr: s.authErr,
+      showKeypad: (sc === 'welcome' && !googleFirst) || sc === 'otp', keys, authErr: s.authErr,
       real: R, demo: !R, otpHint: R ? (s.busy ? 'Verificando…' : 'Te llegó un SMS con el código. Puede tardar unos segundos.') : 'Código de prueba: 2468 · Reenviar SMS en 0:30',
       typeNombre: (e) => { this._nombre = e.target.value; }, typeApellido: (e) => { this._apellido = e.target.value; },
       nombreDraft: this._nombre, apellidoDraft: this._apellido,
@@ -1153,7 +1168,8 @@ class Component extends DCLogic {
       cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
       cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
       pickupLabel: 'Ubicación actual · ' + city.pickupLabel, hospitalName: city.hospital.name,
-      loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) : 'Sin número', loginGoogle: (R ? ANV.hasGoogle() : s.google) ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { if (R) { if (!ANV.hasGoogle()) ANV.google().then((r) => this.setState({ google: ANV.hasGoogle(), authErr: r.ok ? '' : r.error })); return; } this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
+      loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) + ' ✓' : (R ? 'Vincular (opcional)' : 'Sin número'),
+      linkPhoneAcct: () => { if (!R || (window.ANV && ANV.phone())) return; this.setState({ screen: 'welcome', phoneMode: true, linkingPhone: true, phone: '', otp: '', authErr: '' }); }, loginGoogle: (R ? ANV.hasGoogle() : s.google) ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { if (R) { if (!ANV.hasGoogle()) ANV.google().then((r) => this.setState({ google: ANV.hasGoogle(), authErr: r.ok ? '' : r.error })); return; } this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
       detailBack: () => {
         if (s.dstack.length) this.setState({ detail: s.dstack[s.dstack.length - 1], dstack: s.dstack.slice(0, -1) });
         else this.setState({ screen: s.dfrom || 'account', dstack: [] });

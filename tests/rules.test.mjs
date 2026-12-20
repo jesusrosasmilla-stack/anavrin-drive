@@ -25,6 +25,19 @@ test('cada persona crea su cuenta con su celular verificado', async () => {
   await assertFails(setDoc(doc(db('ana'), 'users/ana'), { ...person('ana', 'Ana'), google: true }));
 });
 
+test('pasajero solo con Google (sin celular) sí; conductor sin celular no', async () => {
+  const g = env.authenticatedContext('gina', { email: 'gina@example.com', firebase: { identities: { 'google.com': ['9'], email: ['gina@example.com'] }, sign_in_provider: 'google.com' } }).firestore();
+  const base = { nombre: 'Gina Paz', ciudad: 'Arequipa', celular: null, google: true, email: 'gina@example.com', creado: serverTimestamp(), actualizado: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(g, 'users/gina'), base));
+  await assertFails(setDoc(doc(g, 'users/gina'), { ...base, celular: '+51900000000' })); // no puede inventar un celular
+  await assertFails(setDoc(doc(g, 'drivers/gina'), { ...base, vehiculo: 'Yaris', placa: 'ANV-111', estado: 'En revisión' }));
+  const viaje = { pasajero: 'gina', pasajeroNombre: 'Gina', ciudad: 'Arequipa', origen: { lat: -16.4, lng: -71.5, nombre: 'Plaza' }, destino: { lat: -16.39, lng: -71.53, nombre: 'Yanahuara' }, servicio: 'ANAVRIN Go', precio: 12, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(g, 'trips/g1'), viaje));
+  // Sin Google ni celular no se puede crear cuenta.
+  const anon = env.authenticatedContext('anon', { firebase: { identities: {}, sign_in_provider: 'anonymous' } }).firestore();
+  await assertFails(setDoc(doc(anon, 'users/anon'), { nombre: 'X Y', ciudad: 'Lima', celular: null, google: false, creado: serverTimestamp(), actualizado: serverTimestamp() }));
+});
+
 test('nadie lee cuentas ajenas; el administrador sí', async () => {
   await seed((d) => Promise.all([setDoc(doc(d, 'users/ana'), { nombre: 'Ana' }), setDoc(doc(d, 'admins/jefe'), {})]));
   await assertFails(getDoc(doc(db('luis'), 'users/ana')));

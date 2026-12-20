@@ -7,7 +7,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
-  GoogleAuthProvider, signInWithPopup, linkWithPopup, signOut
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, signOut
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
@@ -123,6 +123,7 @@ if (ANV.real) {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
+      if (auth.currentUser && hasGoogle(auth.currentUser)) { emit(); return { ok: true }; }
       if (auth.currentUser) await linkWithPopup(auth.currentUser, provider);
       else await signInWithPopup(auth, provider);
       await auth.currentUser.reload();
@@ -133,6 +134,15 @@ if (ANV.real) {
       return { ok: true };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
   };
+  // Solo con los emuladores: entra "con Google" sin ventana emergente, para las pruebas automáticas.
+  if (useEmulator) {
+    ANV._pruebaGoogle = async (email, name) => {
+      await signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true, name })));
+      await auth.currentUser.getIdToken(true);
+      await loadAccount(); await syncIdentity(); emit();
+      return { ok: true };
+    };
+  }
   ANV.googleName = () => {
     const g = ANV.user && ANV.user.providerData.find((p) => p.providerId === 'google.com');
     return (g && g.displayName) || (ANV.user && ANV.user.displayName) || '';
@@ -142,9 +152,9 @@ if (ANV.real) {
   // Mantiene "google" y "email" al día en la base de datos después de vincular.
   async function syncIdentity() {
     const u = auth.currentUser;
-    if (!u || !u.phoneNumber) return;
+    if (!u) return;
     await u.getIdToken(true);
-    const patch = { celular: u.phoneNumber, google: hasGoogle(u), actualizado: serverTimestamp() };
+    const patch = { celular: u.phoneNumber || null, google: hasGoogle(u), actualizado: serverTimestamp() };
     const g = u.providerData.find((p) => p.providerId === 'google.com');
     if (g && g.email && u.email) patch.email = u.email;
     try {
@@ -156,7 +166,7 @@ if (ANV.real) {
 
   function identity(nombre, ciudad) {
     const u = auth.currentUser;
-    const d = { nombre: String(nombre).trim().slice(0, 80), ciudad, celular: u.phoneNumber, google: hasGoogle(u) };
+    const d = { nombre: String(nombre).trim().slice(0, 80), ciudad, celular: u.phoneNumber || null, google: hasGoogle(u) };
     if (hasGoogle(u) && u.email) d.email = u.email;
     return d;
   }
