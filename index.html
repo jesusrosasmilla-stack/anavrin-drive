@@ -10,12 +10,12 @@
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
+<meta name="description" content="ANAVRIN DRIVE: pide tu viaje o maneja con ANAVRIN en todo el Perú.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220192349"></script>
-<script src="vendor/anv-backend.js?v=20261220192349"></script>
+<script src="config.js?v=20261220210427"></script>
+<script src="vendor/anv-backend.js?v=20261220210427"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -2602,7 +2602,9 @@ class Component extends DCLogic {
   }
   Object.keys(APPS).forEach(mount);
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
-  if (new URLSearchParams(location.search).get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('en-app');
+  // En celulares la dirección normal también abre la app real a pantalla completa (sin la maqueta de escritorio).
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches || (qp.get('vista') !== 'maqueta' && matchMedia('(max-width: 760px)').matches)) document.documentElement.classList.add('en-app');
 
   // Ajusta el teléfono al ancho de pantalla en móviles.
   function fit() {
@@ -2760,7 +2762,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220192349';
+  const CURRENT = '20261220210427';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

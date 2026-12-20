@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
+<meta name="description" content="ANAVRIN DRIVE: pide tu viaje o maneja con ANAVRIN en todo el Perú.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -604,7 +604,9 @@ const REG = {
   }
   Object.keys(APPS).forEach(mount);
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
-  if (new URLSearchParams(location.search).get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('en-app');
+  // En celulares la dirección normal también abre la app real a pantalla completa (sin la maqueta de escritorio).
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches || (qp.get('vista') !== 'maqueta' && matchMedia('(max-width: 760px)').matches)) document.documentElement.classList.add('en-app');
 
   // Ajusta el teléfono al ancho de pantalla en móviles.
   function fit() {
