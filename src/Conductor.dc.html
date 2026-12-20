@@ -29,6 +29,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Continuar con número de celular</button>
 <button onClick="{{regGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>Continuar con Google</button>
+<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Quiero pedir viajes: usar ANAVRIN como pasajero</button></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button></sc-if>
 </sc-if>
 <sc-if value="{{regIsGoogle}}" hint-placeholder-val="{{ false }}">
@@ -229,6 +230,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <span style="width: 48px; height: 28px; border-radius: 999px; background: {{homeTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{homeKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
 </button>
 <button onClick="{{goOnline}}" style="align-self: center; width: 88px; height: 88px; border: 4px solid #000000; outline: 2px solid #D9B97E; border-radius: 50%; background: #D9B97E; color: #000000; font-weight: 800; font-size: 20px; margin-top: auto; flex: none">GO</button>
+<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Cambiar a pasajero</button></sc-if>
 </sc-if>
 
 <sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
@@ -434,6 +436,7 @@ class Component extends DCLogic {
       regUploads: DOCS.map((x) => ({ label: x.label, hint: x.hint, accept: x.pdf ? 'image/*,application/pdf' : 'image/*', pick: pickDoc(x), ...statusOf(x) })),
       regDocsCount: nHave + ' de ' + DOCS.length,
       regLic: LIC[s.licCat] || LIC[0], regCycleLic: () => this.setState({ licCat: (s.licCat + 1) % LIC.length }),
+      inApp: document.documentElement.classList.contains('en-app'), toPassenger: () => window.ANV_rol && window.ANV_rol('pasajero'),
       real: R, demo: !R, regErr: s.regErr, onlineErr: s.onlineErr, ...realReg,
       regGoogleWho: R ? (ANV.googleName() ? ': ' + ANV.googleName() : '') : ': Luis Ramírez',
       regSendLabel: s.busy ? 'Enviando…' : 'Enviar solicitud',

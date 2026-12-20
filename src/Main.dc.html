@@ -243,14 +243,6 @@ a{color:#000}a:hover{color:#444}
 
 <!-- ================= INICIO ================= -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{openPromo}}" style="display: flex; align-items: center; gap: 10px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; padding: 10px 12px; text-align: left; flex: none"><span style="flex: 1; font-weight: 800; font-size: 14px">50% de ahorro en tu próximo viaje</span><span style="background: #000000; color: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800">Reservar</span></button>
-<div style="display: flex; gap: 8px; flex: none">
-<button onClick="{{useMyLocationHome}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; font-size: 13px; font-weight: 700; color: #000000">◎ Agrega tu ubicación</button>
-<button onClick="{{openInbox}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; font-size: 13px; font-weight: 700; color: #000000">✉ Bandeja de entrada</button>
-</div>
-<div role="tablist" style="display: flex; gap: 6px; flex: none">
-<sc-for list="{{homeKinds}}" as="c" hint-placeholder-count="2"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="flex: 1; min-height: 42px; border: none; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 800">{{c.label}}</button></sc-for>
-</div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em">Hola, {{firstName}}</h1><button onClick="{{goCity}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; padding: 0 12px; font-size: 13px; font-weight: 700; color: #000000"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path></svg>{{cityName}} ▾</button></div>
 <div style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 6px 0 16px; border-radius: 999px; background: #F3F3F3">
 <button onClick="{{goPlan}}" style="flex: 1; display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; background: none; color: #000000; font-size: 17px; font-weight: 600; text-align: left; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>¿A dónde vas?</button>
@@ -268,6 +260,14 @@ a{color:#000}a:hover{color:#444}
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; color: #000000">{{p.name}}</span><span style="font-size: 13px; color: #5C5C5C">{{p.sub}}</span></span>
 </button>
 </sc-for>
+</div>
+<button onClick="{{openPromo}}" style="display: flex; align-items: center; gap: 10px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; padding: 10px 12px; text-align: left; flex: none"><span style="flex: 1; font-weight: 800; font-size: 14px">50% de ahorro en tu próximo viaje</span><span style="background: #000000; color: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800">Reservar</span></button>
+<div style="display: flex; gap: 8px; flex: none">
+<button onClick="{{useMyLocationHome}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; font-size: 13px; font-weight: 700; color: #000000">◎ Agrega tu ubicación</button>
+<button onClick="{{openInbox}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F3F3F3; font-size: 13px; font-weight: 700; color: #000000">✉ Bandeja de entrada</button>
+</div>
+<div role="tablist" style="display: flex; gap: 6px; flex: none">
+<sc-for list="{{homeKinds}}" as="c" hint-placeholder-count="2"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="flex: 1; min-height: 42px; border: none; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 800">{{c.label}}</button></sc-for>
 </div>
 <sc-for list="{{homeSections}}" as="sec" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 8px; flex: none">
@@ -414,7 +414,9 @@ a{color:#000}a:hover{color:#444}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #5C5C5C">{{carName}} · Verificado</span></div>
 <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 800; font-size: 18px; letter-spacing: 0.04em">{{ridePlaca}}</span><span style="font-size: 12px; color: #5C5C5C">Placa</span></div>
 </div>
-<div style="display: flex; align-items: center; gap: 8px; background: #F3F3F3; border-radius: 12px; padding: 10px 12px; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"></path></svg><span>Tu ambiente: <b>{{moodSummary}}</b> · Pago: <b>{{payName}}</b></span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; background: #F3F3F3; border-radius: 12px; padding: 10px 12px; font-size: 13px; flex: none"><span style="display: flex; justify-content: space-between; gap: 8px"><b>Tu ambiente</b><span>Pago: <b>{{payName}}</b></span></span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{moods}}" as="m" hint-placeholder-count="5"><button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid #DADADA; background: {{m.bg}}; color: {{m.fg}}; font-size: 12px; font-weight: 700">{{m.label}}</button></sc-for></div>
+<span style="font-size: 11px; color: #5C5C5C">Tu conductor ve lo que elijas. Puedes cambiarlo durante el viaje.</span></div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <button onClick="{{toggleShare}}" style="min-height: 66px; border: none; border-radius: 14px; background: {{shareBg}}; color: {{shareFg}}; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>{{shareLabel}}</button>
 <button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 14px; background: #F3F3F3; color: #000000; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
@@ -640,7 +642,7 @@ class Component extends DCLogic {
     super(props);
     this.state = {
       screen: 'welcome', back: 'home', city: 'Lima', destLL: [-12.1318, -77.0302], google: false, regId: null, locMsg: '', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
-      moods: { silencio: true, musica: false, frio: true }, pay: 'efectivo', profile: 'personal',
+      moods: { silencio: true, frio: true }, pay: 'efectivo', profile: 'personal',
       pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
@@ -910,7 +912,16 @@ class Component extends DCLogic {
       pick: () => this.setState({ ride: r.id })
     })) }));
 
-    const moodList = [{ id: 'silencio', label: 'Silencio' }, { id: 'musica', label: 'Música' }, { id: 'frio', label: 'Aire frío' }];
+    const moodList = [
+      { id: 'silencio', label: 'Silencio', g: 'charla' }, { id: 'conversar', label: 'Conversar', g: 'charla' }, { id: 'musica', label: 'Música', g: 'charla' },
+      { id: 'frio', label: 'Aire frío', g: 'aire' }, { id: 'ventanas', label: 'Ventanas abiertas', g: 'aire' }, { id: 'equipaje', label: 'Llevo equipaje' }
+    ];
+    // Silencio, conversar y música se excluyen entre sí; lo mismo aire frío y ventanas.
+    const toggleMood = (m) => () => {
+      const cur = this.state.moods, next = { ...cur, [m.id]: !cur[m.id] };
+      if (next[m.id] && m.g) moodList.forEach((o) => { if (o.g === m.g && o.id !== m.id) next[o.id] = false; });
+      this.setState({ moods: next });
+    };
     const on = moodList.filter((m) => s.moods[m.id]).map((m) => m.label);
     const payDefs = [
       { id: 'saldo', label: 'Saldo ANAVRIN', short: 'A', chip: '#000000', chipFg: '#D9B97E', sub: money(s.balance) + ' disponible' },
@@ -947,7 +958,11 @@ class Component extends DCLogic {
       { label: 'Viaje', icon: I.car, go: preset('go') },
       { label: 'Moto', icon: I.moto, go: preset('moto') },
       { label: 'Envíos', icon: I.box, go: preset('envio_moto') },
-      { label: 'Salud', icon: I.cross, go: set({ screen: 'emerg' }), bg: '#FDECEC', fg: '#B71C1C' }
+      { label: 'Mototaxi', icon: I.mototaxi, go: preset('mototaxi') },
+      { label: 'Reservar', icon: I.cal, go: preset('go', { when: 'later' }) },
+      { label: 'Ella', icon: I.venus, go: preset('ella') },
+      { label: 'Salud', icon: I.cross, go: set({ screen: 'emerg' }), bg: '#FDECEC', fg: '#B71C1C' },
+      { label: 'Más', icon: I.grid, go: set({ screen: 'services' }) }
     ].map((c) => ({ bg: '#F3F3F3', fg: '#000000', ...c }));
     const services = [
       { label: 'Viaje', icon: I.car, go: preset('go') },
@@ -1100,7 +1115,7 @@ class Component extends DCLogic {
     };
     const ac = googleFirst ? authCfg.googleFirst : (authCfg[s.screen] || authCfg.welcome);
     const sc = s.screen;
-    const mapScreens = { home: [330, '0 60 390 430'], choose: [250, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
+    const mapScreens = { home: [240, '0 140 390 260'], choose: [250, '0 232 390 220'], ride: [380, '0 110 390 380'], done: [300, '0 230 390 300'], emerg: [300, '0 120 390 300'] };
     const mp = mapScreens[sc];
     const tabScreens = ['home', 'services', 'activity', 'account', 'detail', 'city'];
     const tabOf = { city: 'home', home: 'home', services: 'services', activity: 'activity', account: 'account', detail: 'account' };
@@ -1194,7 +1209,7 @@ class Component extends DCLogic {
       paxMinus: () => this.setState({ pax: Math.max(1, s.pax - 1) }), paxPlus: () => this.setState({ pax: Math.min(6, s.pax + 1), ride: s.pax + 1 > 4 ? 'xl' : s.ride }),
       acc: s.acc, accBg: s.acc ? '#1F5FAD' : '#F3F3F3', accFg: s.acc ? '#FFFFFF' : '#000000',
       toggleAcc: () => this.setState({ acc: !s.acc, ride: !s.acc ? 'acceso' : 'go' }),
-      moods: moodList.map((m) => ({ ...m, on: !!s.moods[m.id], ...chip(s.moods[m.id]), toggle: () => this.setState({ moods: { ...s.moods, [m.id]: !s.moods[m.id] } }) })),
+      moods: moodList.map((m) => ({ ...m, on: !!s.moods[m.id], ...chip(s.moods[m.id]), toggle: toggleMood(m) })),
       payName, profileLabel: s.profile === 'personal' ? 'Personal' : 'Negocios',
       goPay: () => this.setState({ screen: 'pay', back: 'choose' }),
       payBack: () => this.setState({ screen: s.back }),
@@ -1266,7 +1281,7 @@ class Component extends DCLogic {
         { label: 'Administra tu cuenta', icon: I.user, d: 'manage' },
         { label: 'Legal', icon: I.info, d: 'legal' },
         { label: 'Cerrar sesión', icon: I.user, d: 'logout' }
-      ].map((c) => ({ sub: '', isNew: false, ...c, go: c.d === 'earn' ? () => { const b = document.querySelector('[data-show="conductor"]'); if (b) b.click(); } : c.d === 'logout' ? () => { if (R) ANV.signOut(); this._nombre = ''; this._apellido = ''; this.setState({ screen: 'welcome', phone: '', google: false, otp: '', trip: null }); } : openDetail(c.d) })),
+      ].map((c) => ({ sub: '', isNew: false, ...c, go: c.d === 'earn' ? () => { if (window.ANV_rol && document.documentElement.classList.contains('en-app')) return window.ANV_rol('conductor'); const b = document.querySelector('[data-show="conductor"]'); if (b) b.click(); } : c.d === 'logout' ? () => { if (R) ANV.signOut(); this._nombre = ''; this._apellido = ''; this.setState({ screen: 'welcome', phone: '', google: false, otp: '', trip: null }); } : openDetail(c.d) })),
       detail
     };
   }
