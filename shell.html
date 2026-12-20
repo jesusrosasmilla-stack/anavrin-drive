@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Prototipo interactivo de ANAVRIN DRIVE: app del pasajero y del conductor.">
+<meta name="description" content="ANAVRIN DRIVE: pide tu viaje o maneja con ANAVRIN en todo el Perú.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -41,7 +41,7 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 #update{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;background:#D9B97E;color:#000;border-radius:16px;padding:12px 12px 12px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-weight:700;font-size:14px;max-width:calc(100% - 24px)}
 #update[hidden]{display:none}
 #update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
-.zoomctl{position:absolute;right:12px;top:16px;display:flex;flex-direction:column;gap:6px;z-index:1000}
+.zoomctl{position:absolute;right:12px;top:14px;display:flex;flex-direction:column;gap:5px;z-index:1000}
 .zoomctl .grp{display:flex;flex-direction:column;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06);overflow:hidden}
 .zoomctl .grp button+button{border-top:.5px solid rgba(60,60,67,.18)}
 .nearby{position:absolute;left:16px;top:66px;z-index:1000;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#1C1C1E;border-radius:14px;padding:7px 11px 7px 9px;font:500 11.5px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",InterApp,Inter,Roboto,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05);max-width:220px;letter-spacing:-0.01em}
@@ -52,7 +52,7 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .nearby b{font-size:12.5px;font-weight:600;color:inherit}
 .nearby.dark{background:rgba(28,28,30,.86);color:#fff}
 .nearby.dark span{color:#A1A1A6}
-.zoomctl button{width:34px;height:34px;border:none;border-radius:0;background:transparent;color:#1C1C1E;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.zoomctl button{width:32px;height:32px;border:none;border-radius:0;background:transparent;color:#1C1C1E;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
 .zoomctl>button{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06)}
 .zoomctl button svg{width:16px;height:16px}
 .zoomctl button[aria-pressed="true"]{color:#0A84FF}
@@ -452,6 +452,15 @@ const REG = {
       const SV = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
       const grp = () => { const g = document.createElement('div'); g.className = 'grp'; ctr.appendChild(g); return g; };
       const mk = (g, html, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); g.appendChild(b); return b; };
+      // Apariencia (solo pasajero): un toque cambia Automático → Claro → Oscuro.
+      if (key === 'pasajero') {
+        const TI = { auto: SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'), light: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') };
+        const TL = { auto: 'Apariencia: automática', light: 'Apariencia: clara', dark: 'Apariencia: oscura' };
+        const cur = () => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } };
+        const paint = (b) => { const t = cur(); b.innerHTML = TI[t] || TI.auto; b.setAttribute('aria-label', TL[t] + '. Toca para cambiar'); };
+        const tb = mk(grp(), '', '', () => { const nx = { auto: 'light', light: 'dark', dark: 'auto' }[cur()] || 'light'; if (window.ANV_setTheme) window.ANV_setTheme(nx); paint(tb); });
+        paint(tb); window.ANV_paintTheme = () => paint(tb);
+      }
       const g1 = grp();
       mk(g1, SV('<path d="M12 6v12M6 12h12"/>'), 'Acercar mapa', () => map.zoomIn());
       mk(g1, SV('<path d="M6 12h12"/>'), 'Alejar mapa', () => map.zoomOut());
@@ -604,7 +613,9 @@ const REG = {
   }
   Object.keys(APPS).forEach(mount);
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
-  if (new URLSearchParams(location.search).get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('en-app');
+  // En celulares la dirección normal también abre la app real a pantalla completa (sin la maqueta de escritorio).
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('fuente') === 'app' || matchMedia('(display-mode: standalone)').matches || (qp.get('vista') !== 'maqueta' && matchMedia('(max-width: 760px)').matches)) document.documentElement.classList.add('en-app');
 
   // Ajusta el teléfono al ancho de pantalla en móviles.
   function fit() {
