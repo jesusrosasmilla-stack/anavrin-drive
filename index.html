@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220012721"></script>
-<script src="vendor/anv-backend.js?v=20261220012721"></script>
+<script src="config.js?v=20261220062625"></script>
+<script src="vendor/anv-backend.js?v=20261220062625"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 *{box-sizing:border-box}
@@ -2052,7 +2052,7 @@ class Component extends DCLogic {
     let cars = [], stats = {};
     const paint = () => {
       const n = cars.length, users = stats.pasajeros || 0;
-      M.badge.innerHTML = '<b>' + (n ? n + (n === 1 ? ' auto ANAVRIN cerca' : ' autos ANAVRIN cerca') : 'Aún no hay autos ANAVRIN en línea cerca') + '</b><span>' + users.toLocaleString('es-PE') + (users === 1 ? ' persona usa' : ' personas usan') + ' ANAVRIN en ' + ct.name + '</span>';
+      M.badge.innerHTML = '<b>' + (n ? n + (n === 1 ? ' auto ANAVRIN cerca' : ' autos ANAVRIN cerca') : 'Aún no hay autos ANAVRIN en línea cerca') + '</b><span>' + (users ? users.toLocaleString('es-PE') + (users === 1 ? ' persona usa' : ' personas usan') + ' ANAVRIN en ' + ct.name : 'ANAVRIN ya llegó a ' + ct.name) + '</span>';
       M.badge.style.display = 'flex';
     };
     M.unsubs = [
@@ -2356,7 +2356,7 @@ class Component extends DCLogic {
   if (window.innerWidth < 900) show('pasajero');
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220012721';
+  const CURRENT = '20261220062625';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
