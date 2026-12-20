@@ -1,0 +1,50 @@
+// App Android de ANAVRIN DRIVE: abre la web publicada en Chrome a pantalla completa (Trusted Web Activity).
+// Todo lo que cambia en la web (incluido el logo dentro de la app) llega solo, sin publicar otra versión.
+// La firma usa secretos de GitHub (ANDROID_KEYSTORE_*), nunca archivos del repositorio.
+plugins { id 'com.android.application' }
+
+def host = 'jesusrosasmilla-stack.github.io'
+def startPath = '/anavrin-drive/?fuente=app'
+def vCode = (System.getenv('VERSION_CODE') ?: '1') as int
+def vName = System.getenv('VERSION_NAME') ?: '1.0.0'
+
+android {
+    namespace 'pe.anavrin.drive'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'pe.anavrin.drive'
+        minSdk 23
+        targetSdk 36
+        versionCode vCode
+        versionName vName
+        manifestPlaceholders = [hostName: host, defaultUrl: "https://${host}${startPath}", launcherName: 'ANAVRIN DRIVE']
+        resValue 'string', 'assetStatements', """[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://${host}" } }]"""
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'anavrin'
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ANDROID_KEYSTORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

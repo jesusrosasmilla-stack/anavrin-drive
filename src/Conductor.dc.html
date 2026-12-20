@@ -29,30 +29,48 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Continuar con número de celular</button>
 <button onClick="{{regGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>Continuar con Google</button>
-<button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A8A8A8; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button></sc-if>
 </sc-if>
 <sc-if value="{{regIsGoogle}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{regPickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #444444; border-radius: 12px; background: #141414; text-align: left; color: #FFFFFF; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 800">LR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Luis Ramírez</span><span style="font-size: 12px; color: #A8A8A8">Cuenta de Google</span></span></button>
 </sc-if>
 <sc-if value="{{regIsPhone}}" hint-placeholder-val="{{ false }}">
-<sc-if value="{{regGoogleOn}}" hint-placeholder-val="{{ false }}"><div style="background: #1B3A24; color: #B9E5C4; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Google conectado: Luis Ramírez. Ahora vincula tu celular.</div></sc-if>
+<sc-if value="{{regGoogleOn}}" hint-placeholder-val="{{ false }}"><div style="background: #1B3A24; color: #B9E5C4; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Google conectado{{regGoogleWho}}. Ahora vincula tu celular.</div></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 8px"><div style="display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #1F1F1F; font-weight: 700">PE +51</div><div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #D9B97E; font-weight: 700; font-size: 18px">912 345 678</div></div>
 <div style="display: flex; gap: 10px"><sc-for list="{{regOtp}}" as="o" hint-placeholder-count="4"><div style="width: 52px; height: 56px; border-radius: 12px; background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">{{o}}</div></sc-for></div>
 <span style="font-size: 12px; color: #A8A8A8">Código de prueba enviado por SMS: 2468</span>
 <button onClick="{{regVerify}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">Verificar y continuar</button>
 </sc-if>
+<sc-if value="{{real}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px"><div style="display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 12px; background: #1F1F1F; font-weight: 700">PE +51</div><input aria-label="Número de celular" onInput="{{typePhone}}" value="{{phoneDraft}}" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="9•• ••• •••" style="min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #D9B97E; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 700; width: 100%; box-sizing: border-box"></div>
+<sc-if value="{{codeSent}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Código de 6 dígitos que te llegó por SMS<input onInput="{{typeCode}}" value="{{codeDraft}}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="min-height: 56px; padding: 0 14px; border-radius: 12px; border: 2px solid #D9B97E; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 700; width: 100%; box-sizing: border-box"></label></sc-if>
+<sc-if value="{{regErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 700">{{regErr}}</span></sc-if>
+<button onClick="{{regPhoneCta}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">{{regPhoneLabel}}</button>
+</sc-if>
+</sc-if>
 <sc-if value="{{regIsDocs}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{regDocs}}" as="d" hint-placeholder-count="5">
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #141414"><span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 14px">{{d.label}}</span><span style="font-size: 12px; color: #A8A8A8">{{d.value}}</span></span><span style="color: #7BD88F; font-weight: 800; font-size: 13px">Subido ✓</span></div>
 </sc-for>
+</sc-if>
+<sc-if value="{{real}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Nombre y apellidos<input onInput="{{typeNombre}}" value="{{nombreDraft}}" autocomplete="name" maxlength="80" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Vehículo (marca, modelo y año)<input onInput="{{typeVehiculo}}" value="{{vehiculoDraft}}" maxlength="60" placeholder="Toyota Yaris 2021" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Placa<input onInput="{{typePlaca}}" value="{{placaDraft}}" maxlength="10" placeholder="ABC-123" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<span style="font-size: 12px; color: #A8A8A8">El equipo de ANAVRIN te pedirá tu DNI, licencia y SOAT antes de aprobarte.</span>
+</sc-if>
 <button onClick="{{regCycleCity}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF"><span style="font-weight: 700; font-size: 14px">Ciudad donde manejarás</span><span style="font-weight: 800; color: #D9B97E">{{regCity}} ▾</span></button>
 <button onClick="{{regLinkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; padding: 0 14px; font-weight: 700; font-size: 14px; text-align: left"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>{{regGoogleLabel}}</button>
-<button onClick="{{regSend}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Enviar solicitud</button>
+<sc-if value="{{regErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 700">{{regErr}}</span></sc-if>
+<button onClick="{{regSend}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">{{regSendLabel}}</button>
 </sc-if>
 <sc-if value="{{regIsPending}}" hint-placeholder-val="{{ false }}">
-<div style="border: 1px solid #333333; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800; color: #D9B97E">En revisión</span><span style="font-size: 13px; color: #A8A8A8">Celular +51 912 345 678 · Google {{regGoogleShort}} · {{regCity}}</span></div>
+<div style="border: 1px solid #333333; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800; color: {{regStateColor}}">{{regState}}</span><span style="font-size: 13px; color: #A8A8A8">Celular {{regPhoneShown}} · Google {{regGoogleShort}} · {{regCity}}</span></div>
 <button onClick="{{regCheck}}" style="min-height: 52px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 700; font-size: 15px; flex: none">Revisar estado</button>
-<button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button>
+<sc-if value="{{regCanFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{regFix}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none">Corregir y volver a enviar</button></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button></sc-if>
 </sc-if>
 </div>
 </sc-if>
@@ -205,26 +223,31 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 </sc-if>
 
 <sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">Estás en línea</span><span style="font-size: 14px; color: #A8A8A8">Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 800">Estás en línea</span><span style="font-size: 14px; color: #A8A8A8">{{waitSub}}</span></div>
 <div style="height: 4px; border-radius: 2px; background: #222222; overflow: hidden"><div style="width: 40%; height: 100%; background: #D9B97E"></div></div>
-<button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 16px; margin-top: auto">Simular un pedido</button>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 12px; background: #FFFFFF; color: #000000; font-weight: 700; font-size: 16px; margin-top: auto">Simular un pedido</button></sc-if>
+<sc-if value="{{onlineErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 700">{{onlineErr}}</span></sc-if>
+
 <button onClick="{{goOff}}" style="min-height: 52px; border: 1px solid #333333; border-radius: 12px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Desconectarme</button>
 </sc-if>
 
 <sc-if value="{{isRequest}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">ANAVRIN GO</span><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">15 s para responder</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">ANAVRIN {{reqService}}</span><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">{{reqTimer}}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: flex-end">
-<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A8A8A8">Ganas exactamente</span><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em">S/ 14.50</span></div>
-<div style="text-align: right; font-size: 13px; color: #A8A8A8; line-height: 1.5">5.2 km · 18 min<br>Andrea · 4.8</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A8A8A8">Ganas exactamente</span><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em">{{reqPrice}}</span></div>
+<div style="text-align: right; font-size: 13px; color: #A8A8A8; line-height: 1.5">{{reqDist}}<br>{{reqPax}}</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; background: #141414; border-radius: 14px; padding: 14px">
-<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>3 min · 0.8 km</b><span style="color: #A8A8A8">Av. José Pardo 450, Miraflores</span></span></div>
-<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>Larcomar</b><span style="color: #A8A8A8">Malecón de la Reserva, Miraflores</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqPickupTitle}}</b><span style="color: #A8A8A8">{{reqPickup}}</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqDestTitle}}</b><span style="color: #A8A8A8">{{reqDestSub}}</span></span></div>
 </div>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
 <span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Prefiere silencio</span>
 <span style="border: 1px solid #333333; border-radius: 999px; padding: 7px 12px; font-size: 13px">Paga con Yape</span>
 </div>
+</sc-if>
+<sc-if value="{{onlineErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 700">{{onlineErr}}</span></sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <button onClick="{{goWaiting}}" aria-label="Rechazar" style="width: 56px; min-height: 56px; border: none; border-radius: 12px; background: #1F1F1F; color: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 <button onClick="{{goTrip}}" style="flex: 1; min-height: 56px; border: none; border-radius: 12px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 17px">Aceptar</button>
@@ -242,15 +265,15 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 </sc-if>
 
 <sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 800; color: #D9B97E; letter-spacing: -0.03em">+S/ 14.50</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #A8A8A8; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 800; color: #D9B97E; letter-spacing: -0.03em">+{{paidPrice}}</span></div>
 <div style="background: #141414; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Tarifa del viaje</span><span>S/ 14.50</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Tarifa del viaje</span><span>{{paidPrice}}</span></div>
 <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A8A8A8">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
 <div style="height: 1px; background: #2A2A2A"></div>
-<div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>S/ 14.50</span></div>
+<div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 16px"><span>Para ti</span><span>{{paidPrice}}</span></div>
 </div>
 <div style="border: 1px solid #333333; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-weight: 800; font-size: 15px">Califica a Andrea</span>
+<span style="font-weight: 800; font-size: 15px">Califica a {{paxName}}</span>
 <sc-if value="{{rateOpen}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 2px">
 <sc-for list="{{paxStars}}" as="s" hint-placeholder-count="5">
@@ -263,11 +286,12 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #444444; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 700">{{t.label}}</button>
 </sc-for>
 </div>
+<sc-if value="{{onlineErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 700">{{onlineErr}}</span></sc-if>
 <button onClick="{{sendPaxRating}}" style="min-height: 44px; border: none; border-radius: 10px; background: #D9B97E; color: #000000; font-weight: 800; font-size: 14px">Enviar calificación</button>
 </sc-if>
 </sc-if>
 <sc-if value="{{rateSent}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 13px; color: #A8A8A8">Gracias. Calificaste a Andrea con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>. Su calificación como pasajera es 4.8.</span>
+<span style="font-size: 13px; color: #A8A8A8">Gracias. Calificaste a {{paxName}} con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>.{{paxAvgMsg}}</span>
 </sc-if>
 </div>
 <div style="display: flex; gap: 8px; margin-top: auto">
@@ -283,7 +307,52 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false, reg: 'start', rgGoogle: false, rgCity: 0, rgId: null };
+    this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false, reg: 'start', rgGoogle: false, rgCity: 0, rgId: null,
+      regErr: '', busy: false, codeSent: false, onlineErr: '', trip: null, pos: null, paxAvg: null };
+    this._f = { phone: '', code: '', nombre: '', vehiculo: '', placa: '' };
+    if (window.ANV && ANV.real) {
+      this.state.earned = 0; this.state.trips = 0;
+      ANV.ready.then(() => this.syncReal());
+      ANV.onChange(() => { if (!ANV.user) { this.stopAll(); this.setState({ reg: 'start', step: 0, codeSent: false, trip: null }); } });
+    }
+  }
+  // Versión real: decide el paso del registro según la cuenta.
+  syncReal() {
+    const d = ANV.driver;
+    if (!ANV.user) return this.setState({ reg: 'start', busy: false });
+    const f = this._f;
+    if (!f.nombre) f.nombre = (d && d.nombre) || (ANV.profile && ANV.profile.nombre) || ANV.googleName();
+    if (d) { f.vehiculo = f.vehiculo || d.vehiculo; f.placa = f.placa || d.placa; }
+    const ci = Math.max(0, CITIES.findIndex((c) => c.name === ((d && d.ciudad) || (ANV.profile && ANV.profile.ciudad))));
+    const patch = { busy: false, regErr: '', rgGoogle: ANV.hasGoogle(), rgCity: ci };
+    if (!ANV.phone()) patch.reg = 'phone';
+    else if (!d) patch.reg = 'docs';
+    else if (d.estado === 'Aprobado') patch.reg = 'done';
+    else patch.reg = 'pending';
+    this.setState(patch);
+    if (d && !this._driverUnsub) this._driverUnsub = ANV.watchDriver((dd) => {
+      if (!dd) return;
+      if (dd.estado === 'Aprobado' && this.state.reg === 'pending') this.setState({ reg: 'done' });
+      else if (dd.estado !== 'Aprobado' && this.state.reg === 'done') { this.stopAll(); this.setState({ reg: 'pending', step: 0 }); }
+      else this.setState({});
+    });
+  }
+  stopAll() {
+    if (this._tripsUnsub) this._tripsUnsub(); this._tripsUnsub = null;
+    if (this._tripUnsub) this._tripUnsub(); this._tripUnsub = null;
+    if (window.ANV && ANV.real) ANV.goOffline();
+  }
+  goOnlineReal() {
+    const ciudad = ANV.driver.ciudad;
+    this.setState({ step: 1, onlineErr: '' });
+    ANV.goOnline(ciudad, (pos) => { if (!this.state.pos) this.setState({ pos }); else this.state.pos = pos; }, (msg) => this.setState({ onlineErr: msg }));
+    if (this._tripsUnsub) this._tripsUnsub();
+    this._tripsUnsub = ANV.watchOpenTrips(ciudad, (list) => {
+      const st = this.state;
+      const open = list.filter((t) => !(this._skipped || {})[t.id]);
+      if (st.step === 1 && open.length) this.setState({ step: 2, trip: open[0], onlineErr: '' });
+      else if (st.step === 2 && st.trip && !list.some((t) => t.id === st.trip.id)) this.setState(open.length ? { trip: open[0] } : { step: 1, trip: null });
+    });
   }
   renderVals() {
     const s = this.state;
@@ -294,14 +363,58 @@ class Component extends DCLogic {
       { t: 'Esperando a Andrea', sub: 'Ya le avisamos que estás afuera', cta: 'Iniciar viaje', bg: '#D9B97E' },
       { t: 'Rumbo a Larcomar', sub: 'Andrea prefiere silencio · 18 min', cta: 'Finalizar viaje', bg: '#FFFFFF' }
     ];
+    const R = !!(window.ANV && ANV.real);
+    const f = this._f;
+    const t = s.trip;
+    const money = (n) => 'S/ ' + Number(n || 0).toFixed(2);
+    const short = (txt) => String(txt || '').split(',')[0];
+    if (R && t) {
+      legs[0] = { t: 'Recoge a ' + t.pasajeroNombre, sub: t.origen.nombre, cta: 'Llegué', bg: '#FFFFFF' };
+      legs[1] = { t: 'Esperando a ' + t.pasajeroNombre, sub: 'Cuando suba, inicia el viaje', cta: 'Iniciar viaje', bg: '#D9B97E' };
+      legs[2] = { t: 'Rumbo a ' + short(t.destino.nombre), sub: t.destino.nombre, cta: 'Finalizar viaje', bg: '#FFFFFF' };
+    }
     const leg = legs[s.leg];
+    const realReg = {
+      typePhone: (e) => { f.phone = e.target.value.replace(/\D/g, ''); }, typeCode: (e) => { f.code = e.target.value.replace(/\D/g, ''); },
+      typeNombre: (e) => { f.nombre = e.target.value; }, typeVehiculo: (e) => { f.vehiculo = e.target.value; }, typePlaca: (e) => { f.placa = e.target.value; },
+      phoneDraft: f.phone, codeDraft: f.code, nombreDraft: f.nombre, vehiculoDraft: f.vehiculo, placaDraft: f.placa,
+      codeSent: s.codeSent,
+      regPhoneLabel: s.busy ? 'Un momento…' : (s.codeSent ? 'Verificar y continuar' : 'Enviarme el código por SMS'),
+      regPhoneCta: () => {
+        if (s.busy) return;
+        if (!s.codeSent) {
+          if (!/^9\d{8}$/.test(f.phone)) return this.setState({ regErr: 'Escribe tu celular de 9 dígitos, empieza con 9.' });
+          this.setState({ busy: true, regErr: '' });
+          ANV.sendCode(f.phone).then((r) => this.setState(r.ok ? { busy: false, codeSent: true } : { busy: false, regErr: r.error }));
+        } else {
+          if (f.code.length !== 6) return this.setState({ regErr: 'El código tiene 6 dígitos.' });
+          this.setState({ busy: true, regErr: '' });
+          ANV.confirmCode(f.code).then((r) => { f.code = ''; if (r.ok) { this.setState({ codeSent: false }); this.syncReal(); } else this.setState({ busy: false, regErr: r.error }); });
+        }
+      }
+    };
+    const googleReal = () => { this.setState({ busy: true, regErr: '' }); ANV.google().then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error })); };
+    const d = R ? ANV.driver : null;
     return {
+      real: R, demo: !R, regErr: s.regErr, onlineErr: s.onlineErr, ...realReg,
+      regGoogleWho: R ? (ANV.googleName() ? ': ' + ANV.googleName() : '') : ': Luis Ramírez',
+      regSendLabel: s.busy ? 'Enviando…' : 'Enviar solicitud',
+      regState: R && d ? d.estado : 'En revisión', regStateColor: R && d && d.estado === 'Rechazado' ? '#F4B4B4' : '#D9B97E',
+      regPhoneShown: R ? ANV.phone().replace('+51', '+51 ') : '+51 912 345 678',
+      regCanFix: !!(R && d && d.estado === 'Rechazado'), regFix: () => this.setState({ reg: 'docs' }),
+      waitSub: R ? (s.pos ? 'Buscando viajes en ' + (d ? d.ciudad : '') + '. Los pedidos aparecen aquí solos.' : 'Activando tu ubicación…') : 'Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.',
+      reqService: R && t ? t.servicio.toUpperCase() : 'GO', reqTimer: R ? 'Pedido nuevo' : '15 s para responder',
+      reqPrice: R && t ? money(t.precio) : 'S/ 14.50', reqDist: R ? '' : '5.2 km · 18 min', reqPax: R && t ? t.pasajeroNombre : 'Andrea · 4.8',
+      reqPickupTitle: R ? 'Recogida' : '3 min · 0.8 km', reqPickup: R && t ? t.origen.nombre : 'Av. José Pardo 450, Miraflores',
+      reqDestTitle: R && t ? short(t.destino.nombre) : 'Larcomar', reqDestSub: R && t ? t.destino.nombre : 'Malecón de la Reserva, Miraflores',
+      paidPrice: R && t ? money(t.precio) : 'S/ 14.50', paxName: R && t ? t.pasajeroNombre : 'Andrea',
+      paxAvgMsg: R ? (s.paxAvg ? ' Su calificación como pasajero es ' + s.paxAvg + '.' : '') : ' Su calificación como pasajera es 4.8.',
       mapH: [380, 470, 330, 470, 380][s.step], vb: ['0 0 390 380', '0 0 390 470', '0 150 390 330', '0 100 390 470', '0 0 390 380'][s.step],
       showHeat: s.step < 2 || s.step === 4, showRoute: s.step === 2 || s.step === 3,
       inReg: s.reg !== 'done', regStart: s.reg === 'start', regIsGoogle: s.reg === 'google', regIsPhone: s.reg === 'phone', regIsDocs: s.reg === 'docs', regIsPending: s.reg === 'pending',
       regBack: s.reg !== 'start', regBackGo: () => this.setState({ reg: { google: 'start', phone: 'start', docs: 'phone', pending: 'docs' }[s.reg] || 'start' }),
       regTitle: { start: 'Maneja con ANAVRIN', google: 'Elige una cuenta de Google', phone: s.rgGoogle ? 'Vincula tu celular' : 'Ingresa tu celular', docs: 'Tus documentos', pending: 'Solicitud enviada' }[s.reg] || '',
-      regSub: { start: 'Regístrate en minutos. Tu celular y tu cuenta de Google quedan unidos.', google: 'para continuar en ANAVRIN Driver', phone: 'Te enviamos un código por SMS para confirmar que es tuyo.', docs: 'Revisamos todo en menos de 24 horas.', pending: 'El equipo de ANAVRIN está revisando tus documentos. Te avisaremos por SMS.' }[s.reg] || '',
+      regSub: { start: 'Regístrate en minutos. Para conducir verificamos tu celular por SMS (obligatorio); también puedes unir tu cuenta de Google.', google: 'para continuar en ANAVRIN Driver', phone: 'Te enviamos un código por SMS para confirmar que es tuyo.', docs: 'Revisamos todo en menos de 24 horas.', pending: 'El equipo de ANAVRIN está revisando tus documentos. Te avisaremos por SMS.' }[s.reg] || '',
       regPhone: () => this.setState({ reg: 'phone' }), regGoogle: () => this.setState({ reg: 'google' }), regPickGoogle: () => this.setState({ rgGoogle: true, reg: 'phone' }),
       regSkip: () => this.setState({ reg: 'done' }), regOtp: ['2', '4', '6', '8'], regVerify: () => this.setState({ reg: 'docs' }),
       regDocs: [{ label: 'DNI', value: '•••• 5678' }, { label: 'Licencia de conducir', value: 'A-IIb · vence 2029' }, { label: 'SOAT', value: 'Vigente hasta 08/2027' }, { label: 'Vehículo', value: 'Toyota Yaris 2021 · Placa ANV-482' }, { label: 'Antecedentes', value: 'Sin observaciones' }],
@@ -325,7 +438,49 @@ class Component extends DCLogic {
       rateOpen: !s.rateSent, rateSent: s.rateSent, hasPaxStars: s.paxStars > 0, paxStarsN: s.paxStars,
       paxStars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.paxStars ? '#D9B97E' : 'none', pick: () => this.setState({ paxStars: n, paxTags: {} }) })),
       paxTags: (s.paxStars >= 4 ? ['Puntual', 'Amable', 'Respetuosa', 'Cuidó el auto'] : ['Llegó tarde', 'Hizo esperar', 'Trato irrespetuoso', 'Ensució el auto']).map((t) => ({ label: t, on: !!s.paxTags[t], bg: s.paxTags[t] ? '#D9B97E' : 'transparent', fg: s.paxTags[t] ? '#000000' : '#FFFFFF', toggle: () => this.setState({ paxTags: { ...s.paxTags, [t]: !s.paxTags[t] } }) })),
-      sendPaxRating: () => this.setState({ rateSent: true })
+      sendPaxRating: () => this.setState({ rateSent: true }),
+      ...(R ? {
+        regPhone: () => this.setState({ reg: 'phone', regErr: '' }), regGoogle: googleReal, regLinkGoogle: () => (!ANV.hasGoogle() && googleReal()),
+        regGoogleLabel: ANV.hasGoogle() ? 'Google vinculado ✓' : 'Vincular también con Google', regGoogleShort: ANV.hasGoogle() ? 'vinculado' : 'no vinculado',
+        regBackGo: () => { if (s.reg === 'phone' && !ANV.user) this.setState({ reg: 'start', codeSent: false, regErr: '' }); else if (s.reg === 'phone' && s.codeSent) this.setState({ codeSent: false, regErr: '' }); else if (s.reg === 'docs' && d) this.setState({ reg: 'pending' }); else if (s.reg === 'docs' || s.reg === 'phone') { this.stopAll(); ANV.signOut(); } },
+        regCycleCity: () => this.setState({ rgCity: (s.rgCity + 1) % CITIES.length }),
+        regSend: () => {
+          if (s.busy) return;
+          if (f.nombre.trim().split(/\s+/).length < 2) return this.setState({ regErr: 'Escribe tu nombre y apellidos.' });
+          if (f.vehiculo.trim().length < 4) return this.setState({ regErr: 'Escribe la marca, modelo y año de tu vehículo.' });
+          if (!/^[A-Za-z0-9-]{5,8}$/.test(f.placa.trim())) return this.setState({ regErr: 'Escribe la placa, por ejemplo ABC-123.' });
+          this.setState({ busy: true, regErr: '' });
+          ANV.saveDriver({ nombre: f.nombre, ciudad: CITIES[s.rgCity].name, vehiculo: f.vehiculo, placa: f.placa }).then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error }));
+        },
+        regCheck: () => this.syncReal(),
+        goOnline: () => this.goOnlineReal(),
+        goOff: () => { this.stopAll(); this.setState({ step: 0, trip: null, pos: null }); },
+        goWaiting: () => { if (t) { this._skipped = { ...(this._skipped || {}), [t.id]: true }; } this.setState({ step: 1, trip: null }); },
+        goTrip: () => {
+          if (!t) return;
+          ANV.acceptTrip(t.id).then((r) => {
+            if (!r.ok) { this._skipped = { ...(this._skipped || {}), [t.id]: true }; return this.setState({ step: 1, trip: null, onlineErr: r.error }); }
+            if (this._tripUnsub) this._tripUnsub();
+            this._tripUnsub = ANV.watchTrip(t.id, (tt) => {
+              if (tt.estado === 'cancelado' && this.state.step === 3) this.setState({ step: 1, trip: null, onlineErr: 'El pasajero canceló el viaje.' });
+              else this.setState({ trip: tt });
+            });
+            this.setState({ step: 3, leg: 0, onlineErr: '' });
+          });
+        },
+        advanceTrip: () => {
+          if (!t) return;
+          if (s.leg === 0) return this.setState({ leg: 1 });
+          if (s.leg === 1) return ANV.setTripState(t.id, 'en_curso').then((r) => this.setState(r.ok ? { leg: 2 } : { onlineErr: r.error }));
+          ANV.setTripState(t.id, 'terminado').then((r) => {
+            if (!r.ok) return this.setState({ onlineErr: r.error });
+            this.setState({ step: 4, earned: s.earned + (t.precio || 0), trips: s.trips + 1, paxAvg: null });
+            ANV.publicOf(t.pasajero).then((p) => p && p.comoPasajero && this.setState({ paxAvg: p.comoPasajero.promedio.toFixed(2) }));
+          });
+        },
+        sendPaxRating: () => ANV.rate(t, { estrellas: s.paxStars, etiquetas: Object.keys(s.paxTags).filter((k) => s.paxTags[k]), propina: 0 }).then((r) => this.setState(r.ok ? { rateSent: true, onlineErr: '' } : { onlineErr: r.error })),
+        goWaitingAfter: () => { if (this._tripUnsub) this._tripUnsub(); this._tripUnsub = null; this.setState({ step: 1, trip: null, paxStars: 0, paxTags: {}, rateSent: false }); }
+      } : {})
     };
   }
 }
