@@ -41,13 +41,25 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 #update{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;background:#D9B97E;color:#000;border-radius:16px;padding:12px 12px 12px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-weight:700;font-size:14px;max-width:calc(100% - 24px)}
 #update[hidden]{display:none}
 #update button{border:none;border-radius:999px;min-height:44px;padding:0 18px;background:#000;color:#fff;font-weight:800;font-size:14px}
-.zoomctl{position:absolute;right:10px;bottom:30px;display:flex;flex-direction:row;gap:6px;z-index:1000}
-.nearby{position:absolute;left:12px;top:66px;z-index:1000;display:none;flex-direction:column;gap:1px;background:rgba(255,255,255,.95);color:#000;border-radius:12px;padding:8px 10px;font:600 11px -apple-system,BlinkMacSystemFont,Inter,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:230px}
-.nearby b{font-size:13px;font-weight:800}
-.nearby.dark{background:rgba(20,20,20,.92);color:#fff}
-.zoomctl button.txt{font-size:11px;font-weight:800}
-.frame .leaflet-control-attribution{font-size:8px;margin-bottom:80px!important}
-.zoomctl button{width:44px;height:44px;border:none;border-radius:12px;background:#fff;color:#000;font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
+.zoomctl{position:absolute;right:12px;top:16px;display:flex;flex-direction:column;gap:6px;z-index:1000}
+.zoomctl .grp{display:flex;flex-direction:column;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06);overflow:hidden}
+.zoomctl .grp button+button{border-top:.5px solid rgba(60,60,67,.18)}
+.nearby{position:absolute;left:16px;top:66px;z-index:1000;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#1C1C1E;border-radius:14px;padding:7px 11px 7px 9px;font:500 11.5px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",InterApp,Inter,Roboto,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05);max-width:220px;letter-spacing:-0.01em}
+.nearby i{flex:none;width:8px;height:8px;border-radius:50%;background:#8E8E93;box-shadow:0 0 0 3px rgba(142,142,147,.22)}
+.nearby i.on{background:#30D158;box-shadow:0 0 0 3px rgba(48,209,88,.25)}
+.nearby div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nearby span{color:#6E6E73;font-weight:500;font-size:11px}
+.nearby b{font-size:12.5px;font-weight:600;color:inherit}
+.nearby.dark{background:rgba(28,28,30,.86);color:#fff}
+.nearby.dark span{color:#A1A1A6}
+.zoomctl button{width:34px;height:34px;border:none;border-radius:0;background:transparent;color:#1C1C1E;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.zoomctl>button{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06)}
+.zoomctl button svg{width:16px;height:16px}
+.zoomctl button[aria-pressed="true"]{color:#0A84FF}
+.mapinfo{position:absolute;left:12px;bottom:32px;z-index:1000;width:22px;height:22px;border:none;border-radius:50%;background:rgba(255,255,255,.85);color:#3A3A3C;font:600 12px/22px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mapattr{position:absolute;left:40px;bottom:30px;z-index:1000;display:none;max-width:220px;background:rgba(255,255,255,.95);color:#3A3A3C;border-radius:10px;padding:6px 9px;font:500 10px/1.35 -apple-system,BlinkMacSystemFont,Inter,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.16)}
+.mapattr.on{display:block}
+.frame .leaflet-control-attribution{display:none}
 #admin{max-width:1000px;margin:0 auto;padding:8px 20px 48px}
 #admin[hidden]{display:none}
 .adm-head h2{margin:0;font-size:26px;font-weight:800}
@@ -360,13 +372,15 @@ const REG = {
     return n;
   }
   // Versión real: autos de conductores aprobados en línea y contadores desde la base de datos.
+  // Aviso del mapa: punto de estado + título + detalle.
+  function badgeHTML(n, title, sub) { return '<i class="' + (n ? 'on' : '') + '"></i><div><b>' + title + '</b><span>' + sub + '</span></div>'; }
   function stopReal(M) { (M.unsubs || []).forEach((u) => u()); M.unsubs = []; }
   function startRealNearby(M, ct, center) {
     const carLayer = L.layerGroup().addTo(M.layer);
     let cars = [], stats = {};
     const paint = () => {
       const n = cars.length, users = stats.pasajeros || 0;
-      M.badge.innerHTML = '<b>' + (n ? n + (n === 1 ? ' auto ANAVRIN cerca' : ' autos ANAVRIN cerca') : 'Aún no hay autos ANAVRIN en línea cerca') + '</b><span>' + (users ? users.toLocaleString('es-PE') + (users === 1 ? ' persona usa' : ' personas usan') + ' ANAVRIN en ' + ct.name : 'ANAVRIN ya llegó a ' + ct.name) + '</span>';
+      M.badge.innerHTML = badgeHTML(n, n ? n + (n === 1 ? ' auto cerca de ti' : ' autos cerca de ti') : 'Sin autos cerca por ahora', users ? users.toLocaleString('es-PE') + (users === 1 ? ' persona usa' : ' personas usan') + ' ANAVRIN en ' + ct.name : 'ANAVRIN ya llegó a ' + ct.name);
       M.badge.style.display = 'flex';
     };
     M.unsubs = [
@@ -382,7 +396,7 @@ const REG = {
   function startRealDriverBadge(M, ct, center) {
     let open = 0, online = 0;
     const paint = () => {
-      M.badge.innerHTML = '<b>' + open + (open === 1 ? ' pasajero buscando viaje' : ' pasajeros buscando viaje') + ' en ' + ct.name + '</b><span>' + online + ' conductores ANAVRIN más en línea cerca</span>';
+      M.badge.innerHTML = badgeHTML(open, open + (open === 1 ? ' pasajero buscando viaje' : ' pasajeros buscando viaje'), online + ' conductores más en línea cerca');
       M.badge.style.display = 'flex';
     };
     M.unsubs = [
@@ -435,16 +449,25 @@ const REG = {
       M.badge = { style: {} };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
-      const mk = (t, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); ctr.appendChild(b); return b; };
-      mk('+', 'Acercar mapa', () => map.zoomIn());
-      mk('−', 'Alejar mapa', () => map.zoomOut());
-      mk('◎', 'Volver a centrar', () => { M.scene = null; draw(); });
-      const tog = mk('Sat', 'Cambiar entre satélite y calles', (b) => {
-        M.isSat = !M.isSat;
-        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); b.textContent = 'Calles'; } else { map.removeLayer(sat); streets.addTo(map); b.textContent = 'Sat'; }
+      const SV = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+      const grp = () => { const g = document.createElement('div'); g.className = 'grp'; ctr.appendChild(g); return g; };
+      const mk = (g, html, label, f) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); f(b); }); g.appendChild(b); return b; };
+      const g1 = grp();
+      mk(g1, SV('<path d="M12 6v12M6 12h12"/>'), 'Acercar mapa', () => map.zoomIn());
+      mk(g1, SV('<path d="M6 12h12"/>'), 'Alejar mapa', () => map.zoomOut());
+      const g2 = grp();
+      mk(g2, SV('<path d="M20 4 4 10.5l6.5 2.5L13 19.5z"/>'), 'Volver a centrar', () => { M.scene = null; draw(); });
+      const tog = mk(g2, SV('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'), 'Cambiar entre satélite y calles', (b) => {
+        M.isSat = !M.isSat; b.setAttribute('aria-pressed', M.isSat ? 'true' : 'false');
+        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); } else { map.removeLayer(sat); streets.addTo(map); }
       });
-      tog.classList.add('txt');
-      mk('G', 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z/data=!3m1!1e3', '_blank', 'noopener'); });
+      tog.setAttribute('aria-pressed', 'false');
+      mk(g2, SV('<path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'), 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z', '_blank', 'noopener'); });
+      // Créditos del mapa (obligatorios por licencia): un botón ⓘ discreto que los muestra al tocar.
+      const info = document.createElement('button'); info.type = 'button'; info.className = 'mapinfo'; info.textContent = 'i'; info.setAttribute('aria-label', 'Créditos del mapa');
+      const attrBox = document.createElement('div'); attrBox.className = 'mapattr'; attrBox.setAttribute('role', 'note');
+      info.addEventListener('click', (e) => { e.stopPropagation(); attrBox.textContent = (map.attributionControl.getContainer().textContent || '').trim(); attrBox.classList.toggle('on'); });
+      el.appendChild(info); el.appendChild(attrBox);
       el.appendChild(ctr);
       const badge = document.createElement('div');
       badge.className = 'nearby' + (dark ? ' dark' : '');
@@ -472,12 +495,12 @@ const REG = {
       else if (sc.nearby) {
         const n = startNearby(M, sc.nearby, dark);
         const users = Math.round(800 + seeded(sc.nearby.c[1]) * 4000) * (sc.nearby.name === 'Lima' ? 9 : 1);
-        M.badge.innerHTML = '<b>' + n + ' autos ANAVRIN cerca</b><span>' + users.toLocaleString('es-PE') + ' personas usan ANAVRIN en ' + sc.nearby.name + '</span>';
+        M.badge.innerHTML = badgeHTML(n, n + ' autos cerca de ti', users.toLocaleString('es-PE') + ' personas usan ANAVRIN en ' + sc.nearby.name);
         M.badge.style.display = 'flex';
       }
       if (sc.nearbyPax && window.ANV && ANV.real) startRealDriverBadge(M, sc.nearbyPax, sc.self);
       else if (sc.nearbyPax) {
-        M.badge.innerHTML = '<b>7 pasajeros buscando viaje cerca</b><span>34 conductores ANAVRIN en línea en tu zona</span>';
+        M.badge.innerHTML = badgeHTML(7, '7 pasajeros buscando viaje', '34 conductores en línea en tu zona');
         M.badge.style.display = 'flex';
       }
       if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);

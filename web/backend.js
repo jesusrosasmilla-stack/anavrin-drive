@@ -7,7 +7,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
-  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, signOut
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, linkWithCredential, signOut
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
@@ -172,20 +172,59 @@ if (ANV.real) {
   };
 
   // ---------- Google (iniciar sesión o vincular a la cuenta actual) ----------
+  // En iPhone (Safari con almacenamiento particionado) la ventana de Firebase en firebaseapp.com
+  // pierde su estado ("missing initial state"). Por eso usamos Google Identity Services: la ventana
+  // de Google devuelve el token directo a esta página y luego entramos a Firebase con ese token.
+  // Si GIS no está disponible, se usa la ventana emergente de Firebase como antes.
+  const gsiId = !useEmulator && cfg && cfg.googleClientId;
+  let tokenClient = null, gsiWait = null;
+  if (gsiId) {
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = () => {
+      try {
+        tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: gsiId, scope: 'openid email profile', prompt: 'select_account',
+          callback: (r) => { const w = gsiWait; gsiWait = null; if (w) (r && r.access_token ? w.ok(r.access_token) : w.fail(r && r.error)); },
+          error_callback: (e) => { const w = gsiWait; gsiWait = null; if (w) w.fail(e && e.type); }
+        });
+      } catch (e) { tokenClient = null; }
+    };
+    document.head.appendChild(sc);
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // Navegadores dentro de otras apps (Facebook, Instagram, WhatsApp, TikTok…) donde Google no deja entrar.
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|Bytedance|WhatsApp|GSA\//.test(ua) || (isIOS && !/Safari\//.test(ua)) || /; wv\)/.test(ua);
+  ANV.needsOutside = () => inApp;
+  ANV.outsideUrl = () => (isIOS ? 'x-safari-' + location.href.split('#')[0] : location.href.split('#')[0]);
+  const GSI_ERR = { popup_closed: 'Cerraste la ventana de Google antes de terminar.', popup_failed_to_open: 'Tu navegador bloqueó la ventana de Google. Permite ventanas emergentes o entra con tu celular.', access_denied: 'No diste permiso a Google. Inténtalo de nuevo.' };
   ANV.google = async () => {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
     try {
       if (auth.currentUser && hasGoogle(auth.currentUser)) { emit(); return { ok: true }; }
-      if (auth.currentUser) await linkWithPopup(auth.currentUser, provider);
-      else await signInWithPopup(auth, provider);
+      if (inApp) return { ok: false, outside: true, error: 'Este navegador (dentro de otra app) no permite entrar con Google. Ábrelo en ' + (isIOS ? 'Safari' : 'Chrome') + ' o entra con tu celular.' };
+      if (tokenClient) {
+        // requestAccessToken se llama en el mismo toque del botón, así no se bloquea la ventana.
+        const token = await new Promise((ok, fail) => { gsiWait = { ok, fail }; tokenClient.requestAccessToken(); });
+        const cred = GoogleAuthProvider.credential(null, token);
+        if (auth.currentUser) await linkWithCredential(auth.currentUser, cred);
+        else await signInWithCredential(auth, cred);
+      } else {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        if (auth.currentUser) await linkWithPopup(auth.currentUser, provider);
+        else await signInWithPopup(auth, provider);
+      }
       await auth.currentUser.reload();
       await auth.currentUser.getIdToken(true);
       await loadAccount();
       await syncIdentity();
       emit();
       return { ok: true };
-    } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
+    } catch (e) {
+      if (typeof e === 'string' || e === undefined) return { ok: false, error: GSI_ERR[e] || 'No se pudo entrar con Google. Inténtalo de nuevo o entra con tu celular.' };
+      return { ok: false, error: ANV.errorText(e) };
+    }
   };
   // Solo con los emuladores: entra "con Google" sin ventana emergente, para las pruebas automáticas.
   if (useEmulator) {
