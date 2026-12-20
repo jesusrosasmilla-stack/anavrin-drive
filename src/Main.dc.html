@@ -240,6 +240,7 @@ a{color:#000}a:hover{color:#444}
 <button onClick="{{toggleTerms}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; background: none; padding: 0; text-align: left; color: #000000; font-size: 14px"><span style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid #000000; background: {{termsBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none">{{termsMark}}</span>Acepto los Términos y la Política de privacidad de ANAVRIN</button>
 </sc-if>
 <sc-if value="{{authErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #B71C1C; font-weight: 600">{{authErr}}</span></sc-if>
+<sc-if value="{{authOut}}" hint-placeholder-val="{{ false }}"><a href="{{authOut}}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none">Abrir en el navegador</a></sc-if>
 <sc-if value="{{showKeypad}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto">
 <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
@@ -710,7 +711,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -1212,7 +1213,7 @@ class Component extends DCLogic {
     const googleNow = () => {
       if (!R) return this.setState({ screen: 'google' });
       this.setState({ busy: true, authErr: '' });
-      ANV.google().then((r) => r.ok ? this.afterLogin() : this.setState({ busy: false, authErr: r.error }));
+      ANV.google().then((r) => r.ok ? this.afterLogin() : this.setState({ busy: false, authErr: r.error, authOut: r.outside ? ANV.outsideUrl() : '' }));
     };
     const requestRealTrip = () => {
       // Sin GPS no pedimos el auto: el conductor iría a un punto equivocado.
@@ -1324,6 +1325,7 @@ class Component extends DCLogic {
       }),
       points: s.points.toLocaleString('es-PE'),
       dest: s.dest, destShort: s.dest.split(' ')[0],
+      authOut: s.authErr ? s.authOut : '',
       places, homeShortcuts, services, servicesWide,
       openPromo: openDetail('promo'), openInbox: openDetail('inbox'), useMyLocationHome: () => this.locate(true),
       homeKinds: [['ride', 'Viajes'], ['ship', 'Envíos']].map(([id, label]) => ({ label, on: s.homeKind === id, bg: s.homeKind === id ? '#000000' : '#F2F2F7', fg: s.homeKind === id ? '#FFFFFF' : '#000000', pick: () => this.setState({ homeKind: id }) })),
