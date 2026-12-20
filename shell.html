@@ -18,8 +18,10 @@
 <script src="vendor/anv-backend.js?v=__VERSION__"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
+@font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;font-optical-sizing:auto}
 *{box-sizing:border-box}
-body{margin:0;background:#0E0E0F;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{margin:0;background:#0E0E0F;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",InterApp,Inter,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;max-width:1000px;margin:0 auto;padding:24px 20px 8px}
 .brand{font-weight:800;letter-spacing:.14em;font-size:18px;display:flex;align-items:center;gap:12px}
@@ -181,10 +183,22 @@ CITIES.forEach((ct) => {
   if (ct.name === 'Lima') {
     ct.pickup = [-12.1196, -77.0352]; ct.pickupLabel = 'Av. José Pardo 450, Miraflores';
     ct.places = [
-      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', ll: [-12.1318, -77.0302], icon: 'clock' },
+      { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', ll: [-12.1318, -77.0302], icon: 'clock', img: 'icons/lugares/larcomar.webp' },
       { name: 'Jockey Plaza', sub: 'Av. Javier Prado Este 4200, Surco', ll: [-12.0857, -76.9772], icon: 'clock' },
+      { name: 'Parque Kennedy', sub: 'Av. José Larco, Miraflores', ll: [-12.1211, -77.0297], icon: 'clock', img: 'icons/lugares/kennedy.webp' },
       { name: 'Real Plaza Salaverry', sub: 'Av. Gral. Salaverry 2370, Jesús María', ll: [-12.0890, -77.0526], icon: 'clock' },
-      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', ll: [-12.0219, -77.1143], icon: 'clock' }
+      { name: 'Plaza Mayor de Lima', sub: 'Centro histórico, Cercado de Lima', ll: [-12.0464, -77.0300], icon: 'clock', img: 'icons/lugares/plaza.webp' },
+      { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', ll: [-12.0219, -77.1143], icon: 'clock', img: 'icons/lugares/aeropuerto.webp' }
+    ];
+    // Los mejores lugares de Lima, con foto real (créditos en icons/lugares/LEEME.md).
+    ct.top = [
+      { name: 'Puente de los Suspiros', sub: 'Bohemio y colorido · Barranco', ll: [-12.1494, -77.0219], img: 'icons/lugares/barranco.webp', credit: 'Alejandrovilbort · CC BY-SA 4.0' },
+      { name: 'Parque del Amor', sub: 'Atardeceres frente al mar', ll: [-12.1272, -77.0386], img: 'icons/lugares/amor.webp', credit: 'Quado678 · CC BY 3.0' },
+      { name: 'Larcomar', sub: 'Compras y mar en Miraflores', ll: [-12.1318, -77.0302], img: 'icons/lugares/larcomar.webp', credit: 'Avodrocc · CC BY 2.0' },
+      { name: 'Plaza Mayor de Lima', sub: 'Historia en el Centro de Lima', ll: [-12.0464, -77.0300], img: 'icons/lugares/plaza.webp', credit: 'YusmarBlanco · CC BY-SA 4.0' },
+      { name: 'Parque Kennedy', sub: 'El corazón de Miraflores', ll: [-12.1211, -77.0297], img: 'icons/lugares/kennedy.webp', credit: 'AgainErick · CC BY-SA 3.0' },
+      { name: 'Malecón de Miraflores', sub: 'Acantilados y Costa Verde', ll: [-12.1236, -77.0428], img: 'icons/lugares/costaverde.webp', credit: 'Wasiwatana · CC BY-SA 4.0' },
+      { name: 'Aeropuerto Jorge Chávez', sub: 'Nuevo terminal · Callao', ll: [-12.0219, -77.1143], img: 'icons/lugares/aeropuerto.webp', credit: 'TomasVial · CC0' }
     ];
     ct.hospital = { name: 'Hospital de Emergencias Casimiro Ulloa', ll: [-12.1283, -77.0193] };
   } else {
@@ -196,6 +210,7 @@ CITIES.forEach((ct) => {
     ];
     if (ct.air) ct.places.push({ name: 'Aeropuerto de ' + ct.name, sub: ct.region, ll: ct.air, icon: 'clock' });
     ct.hospital = { name: 'Hospital Regional de ' + ct.name, ll: [la - 0.006, lo - 0.004] };
+    ct.top = ct.places;
   }
 });
 function nearestCity(lat, lng) {
@@ -301,6 +316,7 @@ const REG = {
         case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true };
         case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
         case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
+        case 'pickmap': return { id: 'pick' + gk + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: 16.5 };
         case 'emerg': return { id: 'emerg' + ct.name + gk, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
         default: return { id: 'home' + ct.name + gk, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
       }
@@ -393,6 +409,8 @@ const REG = {
     };
     M.anim = requestAnimationFrame(step);
   }
+  // Centro del mapa (para "elegir destino en el mapa").
+  window.ANV_mapCenter = (key) => { const M = maps[key]; if (!M) return null; const c = M.map.getCenter(); return [c.lat, c.lng]; };
   function attachMap(key, comp, svg) {
     const box = svg.parentNode;
     svg.style.display = 'none';
