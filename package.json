@@ -1,0 +1,17 @@
+{
+  "name": "anavrin-drive",
+  "private": true,
+  "description": "ANAVRIN DRIVE: web del pasajero, del conductor y panel de administrador.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild web/backend.js --bundle --format=iife --minify --target=es2019 --outfile=vendor/anv-backend.js && python3 build.py",
+    "emulators": "firebase emulators:start --project demo-anavrin",
+    "test": "firebase emulators:exec --only auth,firestore --project demo-anavrin \"node --test tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^16.0.1"
+  }
+}
