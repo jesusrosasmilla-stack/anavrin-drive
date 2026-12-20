@@ -182,8 +182,8 @@ CITIES.forEach((ct) => {
     ct.pickup = [-12.1196, -77.0352]; ct.pickupLabel = 'Av. José Pardo 450, Miraflores';
     ct.places = [
       { name: 'Larcomar', sub: 'Malecón de la Reserva, Miraflores', ll: [-12.1318, -77.0302], icon: 'clock' },
-      { name: 'Casa', sub: 'Calle Los Pinos 214, Surco', ll: [-12.1380, -76.9930], icon: 'home' },
-      { name: 'Trabajo', sub: 'Av. Javier Prado Este 1450, San Isidro', ll: [-12.0907, -77.0190], icon: 'brief' },
+      { name: 'Jockey Plaza', sub: 'Av. Javier Prado Este 4200, Surco', ll: [-12.0857, -76.9772], icon: 'clock' },
+      { name: 'Real Plaza Salaverry', sub: 'Av. Gral. Salaverry 2370, Jesús María', ll: [-12.0890, -77.0526], icon: 'clock' },
       { name: 'Aeropuerto Jorge Chávez', sub: 'Callao', ll: [-12.0219, -77.1143], icon: 'clock' }
     ];
     ct.hospital = { name: 'Hospital de Emergencias Casimiro Ulloa', ll: [-12.1283, -77.0193] };
@@ -545,9 +545,16 @@ const REG = {
     comp._render = function () {
       const sel = '[style*="overflow-y: auto"]';
       const scrolls = Array.from(host.querySelectorAll(sel)).map((e) => e.scrollTop);
+      // Si la persona está escribiendo en un campo, lo mantenemos enfocado tras redibujar.
+      const ae = document.activeElement;
+      const keep = ae && host.contains(ae) && ae.tagName === 'INPUT' && ae.getAttribute('aria-label') ? { label: ae.getAttribute('aria-label'), a: ae.selectionStart, b: ae.selectionEnd } : null;
       const out = [];
       renderNodes(src, comp.renderVals(), out);
       host.replaceChildren(...out);
+      if (keep) {
+        const el = Array.from(host.querySelectorAll('input[aria-label]')).find((e) => e.getAttribute('aria-label') === keep.label);
+        if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.a, keep.b); } catch (e) {} }
+      }
       if (document.documentElement.classList.contains('en-app')) fit();
       Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
       host.querySelectorAll('svg[preserveAspectRatio="xMidYMid slice"]').forEach((svg) => (window.L ? attachMap(key, comp, svg) : enableZoom(key, svg)));

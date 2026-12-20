@@ -264,7 +264,7 @@ a{color:#000}a:hover{color:#444}
 <button class="svc3d svc3d-in" onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000; letter-spacing: -0.01em"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 22px; background: {{c.home}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center"><img src="{{c.img}}" alt="" width="50" height="50" style="width: 68%; height: auto; display: block"></span>{{c.label}}</button>
 </sc-for>
 </div>
-<span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Recientes</span>
+<span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Lugares populares</span>
 <div style="display: flex; flex-direction: column; background: #F2F2F7; border-radius: 18px; padding: 0 14px; flex: none">
 <sc-for list="{{places}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0; border: none; border-bottom: 0.5px solid #D1D1D6; background: none; text-align: left">
@@ -326,13 +326,24 @@ a{color:#000}a:hover{color:#444}
 <sc-for list="{{stops}}" as="st" hint-placeholder-count="0">
 <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #E5E5EA"><span>Parada {{st.n}} · {{st.name}}</span><button onClick="{{st.remove}}" aria-label="Quitar parada" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F2F2F7; font-weight: 700; color: #000000">×</button></div>
 </sc-for>
-<div style="min-height: 40px; display: flex; align-items: center; font-size: 15px; font-weight: 700">{{dest}}</div>
+<input type="search" enterkeyhint="search" aria-label="¿A dónde vas?" placeholder="¿A dónde vas? Escribe una dirección o lugar" onInput="{{typeDest}}" onFocus="{{focusDest}}" value="{{dq}}" autocomplete="off" style="min-height: 40px; border: none; outline: none; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 700; color: #000000; width: 100%">
 </div>
 <button onClick="{{addStop}}" aria-label="Agregar parada" style="align-self: center; width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; font-size: 22px; font-weight: 700; color: #000000; flex: none">+</button>
 </div>
 <sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span>{{hereMsg}}</span></div></sc-if>
 <span style="font-size: 12px; color: #6E6E73">Hasta 3 paradas. El precio se ajusta con cada parada.</span>
-<span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Recientes</span>
+<sc-if value="{{suggMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E6E73; flex: none">{{suggMsg}}</span></sc-if>
+<sc-if value="{{hasSugg}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Resultados" style="display: flex; flex-direction: column; background: #FFFFFF; border: 0.5px solid #E5E5EA; box-shadow: 0 6px 18px rgba(0,0,0,0.06); border-radius: 18px; padding: 0 14px; flex: none">
+<sc-for list="{{sugg}}" as="g" hint-placeholder-count="3">
+<button role="option" onClick="{{g.pick}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 700; font-size: 15px; color: #000000">{{g.name}}</span><span style="font-size: 12px; color: #6E6E73">{{g.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Lugares populares</span>
 <div style="display: flex; flex-direction: column; background: #F2F2F7; border-radius: 18px; padding: 0 14px; flex: none">
 <sc-for list="{{places}}" as="p" hint-placeholder-count="3">
 <button onClick="{{p.pickDest}}" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0; border: none; border-bottom: 1px solid #E5E5EA; background: none; text-align: left">
@@ -350,7 +361,7 @@ a{color:#000}a:hover{color:#444}
 <button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <div style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #6E6E73">{{chooseSub}}</span></div>
 </div>
-<div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF6E5; color: #6B4A00; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Demanda alta en Miraflores: precios cerrados igual</div>
+<sc-if value="{{showDemand}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF6E5; color: #6B4A00; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Demanda alta en Miraflores: precios cerrados igual</div></sc-if>
 <sc-for list="{{rideGroups}}" as="g" hint-placeholder-count="2">
 <span style="font-weight: 700; font-size: 16px; margin-top: 4px">{{g.title}}</span>
 <sc-for list="{{g.items}}" as="r" hint-placeholder-count="2">
@@ -663,7 +674,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, dq: '', sugg: [], suggMsg: ''
     };
     this._promo = '';
     this._nombre = ''; this._apellido = '';
@@ -686,6 +697,33 @@ class Component extends DCLogic {
   prefillName() {
     const n = (ANV.profile && ANV.profile.nombre) || ANV.googleName();
     if (n && !this._nombre) { const parts = n.trim().split(/\s+/); this._nombre = parts.shift() || ''; this._apellido = parts.join(' '); }
+  }
+  // Buscador de direcciones real (OpenStreetMap vía Photon): calles, lugares y negocios de todo el Perú.
+  searchDest(text) {
+    this.setState({ dq: text });
+    clearTimeout(this._sq);
+    const q = text.trim();
+    if (q.length < 3) return this.setState({ sugg: [], suggMsg: '' });
+    this._sq = setTimeout(() => {
+      const st = this.state;
+      const ct = CITIES.find((c) => c.name === st.city) || CITIES[0];
+      const near = st.here ? st.here.ll : ct.c;
+      const url = 'https://photon.komoot.io/api/?limit=8&bbox=-81.4,-18.4,-68.6,-0.03&lat=' + near[0] + '&lon=' + near[1] + '&q=' + encodeURIComponent(q);
+      const seq = (this._sqn = (this._sqn || 0) + 1);
+      this.setState({ suggMsg: 'Buscando…' });
+      fetch(url).then((r) => r.json()).then((j) => {
+        if (seq !== this._sqn) return;
+        const seen = {};
+        const sugg = (j.features || []).map((f) => {
+          const p = f.properties || {};
+          const street = [p.street, p.housenumber].filter(Boolean).join(' ');
+          const name = p.name || street || p.district || p.city || '';
+          const sub = [p.name && street && p.name !== street ? street : '', p.district || p.locality, p.city || p.county, p.state].filter((x, i, a) => x && a.indexOf(x) === i && x !== name).join(', ');
+          return { name, sub, ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]] };
+        }).filter((x) => x.name && !seen[x.name + x.sub] && (seen[x.name + x.sub] = 1));
+        this.setState({ sugg, suggMsg: sugg.length ? '' : 'No encontramos esa dirección. Prueba con la calle y el distrito.' });
+      }).catch(() => seq === this._sqn && this.setState({ suggMsg: 'Sin conexión con el buscador. Revisa tu internet.' }));
+    }, 350);
   }
   // Al llegar al inicio por primera vez, buscamos la ubicación del pasajero (pide el permiso).
   setState(p, cb) {
@@ -950,15 +988,25 @@ class Component extends DCLogic {
     const list = all.filter((r) => r.id !== 'acceso' || s.acc);
     const ride = list.find((r) => r.id === s.ride) || list[1] || list[0];
     const money = (n) => 'S/ ' + n.toFixed(2);
-    const priceOf = (r) => (r.base + 3 * s.stops.length) * (s.coupon ? 0.9 : 1);
-    const clock = (m) => { const t = 15 * 60 + m; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    // Tarifa según la distancia real: de tu ubicación (o el punto de tu ciudad) al destino elegido.
+    const cityNow = CITIES.find((c) => c.name === s.city) || CITIES[0];
+    const fromLL = s.here ? s.here.ll : cityNow.pickup;
+    const hav = (a, b) => { const R0 = 6371, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLo = (b[1] - a[1]) * rad; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLo / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(x)); };
+    const tripKm = Math.max(0.5, hav(fromLL, s.destLL) * 1.3); // 1.3: las calles no van en línea recta
+    const tripMin = Math.max(3, Math.round(tripKm * (tripKm > 25 ? 1.1 : 2.4)));
+    const priceOf = (r) => {
+      const k = r.base / 14.5; // Go es la referencia; los demás cuestan proporcionalmente más o menos
+      const fare = Math.max(6 * k, (3.5 + 1.45 * tripKm + 0.25 * tripMin) * k) + 3 * s.stops.length;
+      return Math.round(fare * (s.coupon ? 0.9 : 1) * 10) / 10;
+    };
+    const clock = (m) => { const d = new Date(Date.now() + m * 60000); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const groupsOrder = ['Accesibilidad', 'Recomendados', 'Popular', 'Premium', 'Más asientos', 'Dos y tres ruedas', 'Envíos'];
     let groups = groupsOrder.map((g) => ({ title: g, items: list.filter((r) => r.g === g) })).filter((g) => g.items.length);
     const showMoreBtn = !s.showAll && groups.length > 2 && groups.slice(0, 2).some((g) => g.items.some((r) => r.id === s.ride));
     if (showMoreBtn) groups = groups.slice(0, 2);
     const rideGroups = groups.map((g) => ({ title: g.title, items: g.items.map((r) => ({
       ...r, price: money(priceOf(r)),
-      eta: (r.range || r.min + ' min') + ' · llegas ' + clock(r.min + 14 + 4 * s.stops.length),
+      eta: (r.range || r.min + ' min') + ' · llegas ' + clock(r.min + tripMin + 4 * s.stops.length),
       tag: r.tag || '', border: r.id === ride.id ? '#000000' : 'transparent', bg: r.id === ride.id ? '#F6F6F6' : '#FFFFFF',
       pick: () => this.setState({ ride: r.id })
     })) }));
@@ -985,7 +1033,7 @@ class Component extends DCLogic {
     const payName = (payDefs.find((p) => p.id === s.pay) || payDefs[1]).label;
 
     const city = CITIES.find((c) => c.name === s.city) || CITIES[0];
-    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'plan', dest: p.name, destLL: p.ll }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll }) }));
+    const places = city.places.map((p) => ({ name: p.name, sub: p.sub, icon: I[p.icon] || I.clock, go: () => this.setState({ screen: 'plan', dest: p.name, destLL: p.ll, dq: p.name, sugg: [], suggMsg: '' }), pickDest: () => this.setState({ dest: p.name, destLL: p.ll, dq: p.name, sugg: [], suggMsg: '' }) }));
     const pickCity = (ct) => (R && ANV.setCity(ct.name), this.setState({ city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll, screen: 'home', locMsg: '' }));
     const useMyLocation = () => {
       if (!navigator.geolocation) { this.setState({ locMsg: 'Tu navegador no permite ubicar.' }); return; }
@@ -1255,7 +1303,14 @@ class Component extends DCLogic {
       acctInit: R ? (((ANV.profile && ANV.profile.nombre) || ANV.googleName() || 'A').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()) : 'JR',
       acctStars: R ? ((ANV.pub && ANV.pub.comoPasajero) ? '★ ' + ANV.pub.comoPasajero.promedio.toFixed(2) : '★ Nuevo') : '★ 4.48',
       goPlan: set({ screen: 'plan' }), goServices: () => this.setState({ screen: 'services' }), goPlanLater: set({ screen: 'plan', when: 'later' }), goAcctClub: openDetail('club'),
-      goChoose: set({ screen: 'choose' }), goEmerg: set({ screen: 'emerg' }),
+      goChoose: () => {
+        const q = s.dq.trim();
+        if (q && q === s.dest) return this.setState({ screen: 'choose', sugg: [] });
+        if (q && s.sugg.length) return this.setState({ dest: s.sugg[0].name, destLL: s.sugg[0].ll, dq: s.sugg[0].name, sugg: [], suggMsg: '', screen: 'choose' });
+        this.setState({ suggMsg: q ? 'Elige tu destino de la lista de resultados.' : 'Escribe tu destino o elige uno de la lista.' });
+      },
+      showDemand: !R, dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); },
+      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => this.setState({ dest: g.name, destLL: g.ll, dq: g.name, sugg: [], suggMsg: '' }) })), goEmerg: set({ screen: 'emerg' }),
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
       toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
       slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
@@ -1263,7 +1318,7 @@ class Component extends DCLogic {
       toggleForWho: () => this.setState({ forOther: !s.forOther }),
       stops: s.stops.map((name, i) => ({ n: i + 1, name, remove: () => this.setState({ stops: s.stops.filter((_, j) => j !== i) }) })),
       addStop: () => { if (s.stops.length < 3) this.setState({ stops: s.stops.concat([['Óvalo Gutiérrez', 'Parque Kennedy', 'Wong Benavides'][s.stops.length]]) }); },
-      chooseSub: (later ? 'Programado hoy ' + s.slot : 'Precio cerrado, no sube con el tráfico') + (s.stops.length ? ' · ' + s.stops.length + ' parada(s)' : ''),
+      chooseSub: '≈ ' + tripKm.toFixed(1) + ' km · ' + tripMin + ' min de viaje · ' + (later ? 'Programado hoy ' + s.slot : 'Precio cerrado, no sube con el tráfico') + (s.stops.length ? ' · ' + s.stops.length + ' parada(s)' : ''),
       rideGroups, showMoreBtn, showMore: set({ showAll: true }),
       paxLabel: s.pax === 1 ? '1 pasajero' : s.pax + ' pasajeros',
       paxMinus: () => this.setState({ pax: Math.max(1, s.pax - 1) }), paxPlus: () => this.setState({ pax: Math.min(6, s.pax + 1), ride: s.pax + 1 > 4 ? 'xl' : s.ride }),
