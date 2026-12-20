@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220211531"></script>
-<script src="vendor/anv-backend.js?v=20261220211531"></script>
+<script src="config.js?v=20261220212242"></script>
+<script src="vendor/anv-backend.js?v=20261220212242"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -474,8 +474,8 @@ button{font:inherit;cursor:pointer}
 <span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Planifica tu viaje</span>
 </div>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
-<button onClick="{{toggleWhen}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>{{whenLabel}}</button>
-<sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleForWho}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>{{forWhoLabel}}</button></sc-if>
+<button onClick="{{toggleWhen}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>{{whenLabel}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true" style="margin-left: 2px"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleForWho}}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>{{forWhoLabel}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true" style="margin-left: 2px"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
 </div>
 <sc-if value="{{whenLater}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 6px; flex-wrap: wrap">
@@ -499,12 +499,9 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><button onClick="{{addStop}}" aria-label="Agregar parada" style="align-self: center; width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; font-size: 22px; font-weight: 700; color: #000000; flex: none">+</button></sc-if>
 </div>
 <sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span>{{hereMsg}}</span></div></sc-if>
-<div style="display: flex; gap: 8px; flex: none">
-<button onClick="{{goPickMap}}" style="color: #000000; display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 44px; border: none; border-radius: 999px; background: #F2F2F7; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4"></path></svg>Elegir en el mapa</button>
-<button onClick="{{searchGmaps}}" style="color: #000000; display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 44px; border: none; border-radius: 999px; background: #F2F2F7; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg>Buscar en Google Maps</button>
+<div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; flex: none">
+<sc-for list="{{saveChips}}" as="k" hint-placeholder-count="3"><button onClick="{{k.go}}" style="flex: none; display: flex; align-items: center; gap: 8px; min-height: 42px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px 0 12px; font-size: 14px; font-weight: 600; color: #000000; max-width: 210px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.label}}</span></button></sc-for>
 </div>
-<span style="font-size: 12px; color: #6E6E73; line-height: 1.35; flex: none">¿Encontraste el lugar en Google Maps? Toca Compartir › Copiar y pégalo arriba: tomamos el punto exacto.</span>
-<sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6E6E73">Hasta 3 paradas. El precio se ajusta con cada parada.</span></sc-if>
 <sc-if value="{{suggMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E6E73; flex: none">{{suggMsg}}</span></sc-if>
 <sc-if value="{{hasSugg}}" hint-placeholder-val="{{ false }}">
 <div role="listbox" aria-label="Resultados" style="display: flex; flex-direction: column; background: #FFFFFF; border: 0.5px solid #E5E5EA; box-shadow: 0 6px 18px rgba(0,0,0,0.06); border-radius: 18px; padding: 0 14px; flex: none">
@@ -516,14 +513,24 @@ button{font:inherit;cursor:pointer}
 </sc-for>
 </div>
 </sc-if>
-<span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Lugares populares</span>
-<div style="display: flex; flex-direction: column; background: #F2F2F7; border-radius: 18px; padding: 0 14px; flex: none">
-<sc-for list="{{places}}" as="p" hint-placeholder-count="3">
-<button onClick="{{p.pickDest}}" style="display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0; border: none; border-bottom: 1px solid #E5E5EA; background: none; text-align: left">
-<sc-if value="{{p.img}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="" loading="lazy" style="width: 40px; height: 40px; border-radius: 11px; object-fit: cover; flex: none"></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{ true }}"><span style="width: 40px; height: 40px; border-radius: 11px; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span></sc-if>
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; color: #000000">{{p.name}}</span><span style="font-size: 12px; color: #6E6E73">{{p.sub}}</span></span>
+<sc-if value="{{showPlanList}}" hint-placeholder-val="{{ true }}">
+<span style="font-weight: 600; font-size: 13px; color: #6E6E73; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; flex: none">{{planListTitle}}</span>
+<div style="display: flex; flex-direction: column; flex: none">
+<sc-for list="{{planList}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; border-bottom: 0.5px solid #E5E5EA">
+<button onClick="{{p.go}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 6px 0; border: none; background: none; text-align: left; color: #000000">
+<span style="width: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none"><sc-if value="{{p.img}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="" loading="lazy" style="width: 30px; height: 30px; border-radius: 8px; object-fit: cover"></sc-if><sc-if value="{{p.noImg}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg></sc-if><span style="font-size: 11px; font-weight: 500; color: #6E6E73; white-space: nowrap">{{p.km}}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span><span style="font-size: 13px; color: #6E6E73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.sub}}</span></span>
 </button>
+<button onClick="{{p.star}}" aria-label="{{p.starLabel}}" aria-pressed="{{p.saved}}" style="width: 40px; height: 40px; border: none; background: none; display: flex; align-items: center; justify-content: center; flex: none; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{p.starFill}}" stroke="#000000" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"></path></svg></button>
+</div>
 </sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; flex: none">
+<button onClick="{{goCity}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left; color: #000000; width: 100%"><span style="width: 40px; height: 40px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"></path></svg></span><span style="font-weight: 600; font-size: 15px">Buscar en otra ciudad</span></button>
+<button onClick="{{goPickMapField}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left; color: #000000; width: 100%"><span style="width: 40px; height: 40px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Establece la ubicación en el mapa</span><span style="font-size: 12px; color: #6E6E73">{{mapFieldSub}}</span></span></button>
+<button onClick="{{searchGmaps}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left; color: #000000; width: 100%; border-bottom: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Buscar en Google Maps</span><span style="font-size: 12px; color: #6E6E73">Copia el enlace del lugar y pégalo arriba</span></span></button>
 </div>
 <button onClick="{{goChoose}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none; margin-top: auto">Ver opciones de viaje</button>
 </sc-if>
@@ -541,14 +548,15 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <div style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 18px; letter-spacing: -0.02em">A {{dest}}</span><span style="font-size: 12px; color: #6E6E73">{{chooseSub}}</span></div>
 </div>
-<button onClick="{{openGmaps}}" style="align-self: flex-start; display: flex; align-items: center; gap: 6px; min-height: 36px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg>Ver ruta en Google Maps</button>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: none"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0A84FF; box-shadow: 0 0 0 3px rgba(10,132,255,0.2); flex: none"></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Desde {{pickupLabel}}</span></span>
+<button onClick="{{openGmaps}}" style="display: flex; align-items: center; gap: 6px; min-height: 36px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg>Ver ruta en Google Maps</button></div>
 <sc-if value="{{showDemand}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF6E5; color: #6B4A00; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Demanda alta en Miraflores: precios cerrados igual</div></sc-if>
 <sc-for list="{{rideGroups}}" as="g" hint-placeholder-count="2">
 <span style="font-weight: 600; font-size: 16px; margin-top: 4px">{{g.title}}</span>
 <sc-for list="{{g.items}}" as="r" hint-placeholder-count="2">
-<button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 12px; border-radius: 18px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
-<svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true"><path d="{{r.shape}}" fill="{{r.car}}"></path><circle cx="14" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle><circle cx="39" cy="22" r="4.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"></circle></svg>
-<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 16px">{{r.name}} <span style="font-weight: 600; font-size: 12px; color: #6E6E73">· {{r.seats}}</span></span><span style="font-size: 12px; color: #000000">{{r.eta}}</span><span style="font-size: 12px; color: #6E6E73">{{r.desc}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #E3F2E8; color: #1B5E20; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600">{{r.tag}}</span></sc-if></span>
+<button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 8px 14px 8px 8px; border-radius: 18px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
+<img src="{{r.img}}" alt="" width="72" height="48" style="width: 72px; height: 48px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.18))">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em">{{r.name}}<span style="display: inline-flex; align-items: center; gap: 2px; font-weight: 500; font-size: 13px; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="#3A3A3C" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7z"></path></svg>{{r.seats}}</span></span><span style="font-size: 14px; color: #3A3A3C">{{r.eta}}</span><span style="font-size: 12px; color: #6E6E73">{{r.desc}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #E3F2E8; color: #1B5E20; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600">{{r.tag}}</span></sc-if></span>
 <span style="font-weight: 600; font-size: 16px">{{r.price}}</span>
 </button>
 </sc-for>
@@ -1236,7 +1244,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -1301,6 +1309,15 @@ class Component extends DCLogic {
   // Al llegar al inicio por primera vez, buscamos la ubicación del pasajero (pide el permiso).
   setState(p, cb) {
     super.setState(p, cb);
+    // Recientes: cada destino con el que ves opciones de viaje se guarda en este equipo.
+    if (p && typeof p === 'object' && p.screen === 'choose') {
+      const st = this.state, ll = st.destLL;
+      if (ll && st.dest && st.dest !== 'Punto en el mapa') {
+        const rec = [{ name: st.dest, sub: st.destSub || '', ll, city: st.city }].concat((st.recientes || []).filter((r) => r.name !== st.dest)).slice(0, 8);
+        try { localStorage.setItem('anv-recientes', JSON.stringify(rec)); } catch (e) {}
+        super.setState({ recientes: rec });
+      }
+    }
     if (p && typeof p === 'object' && p.screen === 'activity' && window.ANV && ANV.real) ANV.myTrips('pasajero').then((l) => super.setState({ myTrips: l }));
     if (p && typeof p === 'object' && p.screen === 'home' && !this._autoLoc) { this._autoLoc = true; setTimeout(() => this.locate(false), 0); }
   }
@@ -1586,7 +1603,8 @@ class Component extends DCLogic {
     if (showMoreBtn) groups = groups.slice(0, 2);
     const rideGroups = groups.map((g) => ({ title: g.title, items: g.items.map((r) => ({
       ...r, price: money(priceOf(r)),
-      eta: (r.range || r.min + ' min') + ' · llegas ' + clock(r.min + tripMin + 4 * s.stops.length),
+      eta: clock(r.min + tripMin + 4 * s.stops.length) + ' · ' + (r.range || r.min + ' min'),
+      img: 'icons/servicios/' + ({ black: 'black', xl: 'xl', moto: 'moto', envio_moto: 'moto', mototaxi: 'mototaxi', pet: 'pet', ella: 'ella', acceso: 'acceso', envio_auto: 'envios' }[r.id] || 'viaje') + '.webp',
       tag: r.tag || '', border: r.id === ride.id ? '#000000' : 'transparent', bg: r.id === ride.id ? '#F6F6F6' : '#FFFFFF',
       pick: () => this.setState({ ride: r.id })
     })) }));
@@ -1904,17 +1922,51 @@ class Component extends DCLogic {
       },
       // Elegir destino moviendo el mapa, y abrir la ruta en Google Maps.
       goPickMap: () => this.setState({ screen: 'pickmap', pickFor: 'dest', destPick: s.dq && s.dq === s.dest ? s.destLL : (s.here ? s.here.ll : null), pickSeed: Date.now(), sugg: [], suggMsg: '' }),
+      ...(() => {
+        const L0 = s.lugares || {}, favs = L0.favs || [];
+        const saveL = (nl) => { try { localStorage.setItem('anv-lugares', JSON.stringify(nl)); } catch (e) {} this.setState({ lugares: nl }); };
+        const setDestTo = (p) => this.setState({ dest: p.name, destLL: p.ll, destSub: p.sub || '', dq: p.name, sugg: [], suggMsg: '', showSaved: false });
+        const isFav = (p) => favs.some((f) => f.name === p.name);
+        const kmTo = (ll) => { const d = hav(fromLL, ll) * 1.3; return d < 10 ? d.toFixed(1) + ' km' : Math.round(d) + ' km'; };
+        const toRow = (p, icon) => { const f = isFav(p); return { name: p.name, sub: p.sub || '', img: p.img || '', noImg: !p.img, icon, km: kmTo(p.ll), saved: f ? 'true' : 'false', starFill: f ? '#000000' : 'none', starLabel: f ? 'Quitar ' + p.name + ' de guardados' : 'Guardar ' + p.name, go: () => setDestTo(p), star: () => saveL({ ...L0, favs: f ? favs.filter((x) => x.name !== p.name) : favs.concat([{ name: p.name, sub: p.sub || '', ll: p.ll }]).slice(-20) }) }; };
+        const recents = (s.recientes || []).filter((r) => !r.city || r.city === city.name);
+        const CLK = 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z';
+        const rows = s.showSaved ? favs.map((p) => toRow(p, I.star)) : (recents.length ? recents.map((p) => toRow(p, CLK)) : city.places.map((p) => toRow(p, CLK)));
+        const goPlace = (k) => () => this.setState({ screen: 'pickmap', pickFor: k, destPick: L0[k] ? L0[k].ll : fromLL, pickSeed: Date.now(), sugg: [], suggMsg: '' });
+        return {
+          saveChips: [
+            { icon: I.home, label: L0.casa ? (s.showSaved ? 'Cambiar casa' : 'Casa') : 'Añadir casa', go: L0.casa && !s.showSaved ? () => setDestTo(L0.casa) : goPlace('casa') },
+            { icon: I.brief, label: L0.trabajo ? (s.showSaved ? 'Cambiar trabajo' : 'Trabajo') : 'Añadir trabajo', go: L0.trabajo && !s.showSaved ? () => setDestTo(L0.trabajo) : goPlace('trabajo') },
+            { icon: I.star, label: s.showSaved ? 'Ver recientes' : 'Guardados' + (favs.length ? ' (' + favs.length + ')' : ''), go: () => this.setState({ showSaved: !s.showSaved }) }
+          ],
+          planList: rows, showPlanList: !s.sugg.length && rows.length > 0,
+          planListTitle: s.showSaved ? 'Guardados' : (recents.length ? 'Recientes' : 'Lugares populares'),
+          goPickMapField: () => this.setState({ screen: 'pickmap', pickFor: s.field === 'pickup' ? 'pickup' : 'dest', destPick: s.field === 'pickup' ? (s.here ? s.here.ll : city.pickup) : (s.dq && s.dq === s.dest ? s.destLL : fromLL), pickSeed: Date.now(), sugg: [], suggMsg: '' }),
+          mapFieldSub: s.field === 'pickup' ? 'Para el punto de partida' : 'Para tu destino'
+        };
+      })(),
       goPickMapPickup: () => this.setState({ screen: 'pickmap', pickFor: 'pickup', destPick: s.here ? s.here.ll : city.pickup, pickSeed: Date.now(), sugg: [], suggMsg: '' }),
-      pickCta: s.pickBusy ? 'Ubicando…' : (s.pickFor === 'pickup' ? 'Confirmar recogida' : 'Confirmar destino'),
-      pickTitle: s.pickFor === 'pickup' ? 'Elige dónde te recogemos' : 'Elige tu destino en el mapa',
-      pickHint: s.pickFor === 'pickup' ? 'Mueve el mapa hasta que el punto quede donde te recogen.' : 'Mueve el mapa hasta que el punto quede donde vas.',
-      pinLabel: s.pickFor === 'pickup' ? 'Recogida' : 'Tu destino',
+      pickCta: s.pickBusy ? 'Ubicando…' : ({ pickup: 'Confirmar recogida', casa: 'Guardar casa', trabajo: 'Guardar trabajo' }[s.pickFor] || 'Confirmar destino'),
+      pickTitle: ({ pickup: 'Elige dónde te recogemos', casa: 'Ubica tu casa', trabajo: 'Ubica tu trabajo' }[s.pickFor] || 'Elige tu destino en el mapa'),
+      pickHint: ({ pickup: 'Mueve el mapa hasta que el punto quede donde te recogen.', casa: 'Mueve el mapa hasta que el punto quede en tu casa.', trabajo: 'Mueve el mapa hasta que el punto quede en tu trabajo.' }[s.pickFor] || 'Mueve el mapa hasta que el punto quede donde vas.'),
+      pinLabel: ({ pickup: 'Recogida', casa: 'Casa', trabajo: 'Trabajo' }[s.pickFor] || 'Tu destino'),
       pq: s.pq === null || s.pq === undefined ? (s.here ? s.here.label : city.pickupLabel) : s.pq,
       typePickup: (e) => this.searchDest(e.target.value, 'pickup'),
-      focusPickup: (e) => { if (s.pq === null || s.pq === undefined) e.target.select(); },
+      focusPickup: (e) => { if (s.pq === null || s.pq === undefined) e.target.select(); if (s.field !== 'pickup') this.setState({ field: 'pickup' }); },
       confirmPick: () => {
         const c = window.ANV_mapCenter && ANV_mapCenter('pasajero');
         if (!c) return;
+        if (s.pickFor === 'casa' || s.pickFor === 'trabajo') {
+          const k = s.pickFor, nm = k === 'casa' ? 'Casa' : 'Trabajo';
+          const save = (sub) => { const nl = { ...(this.state.lugares || {}), [k]: { name: nm, sub, ll: c } }; try { localStorage.setItem('anv-lugares', JSON.stringify(nl)); } catch (e) {} return nl; };
+          this.setState({ lugares: save('Punto en el mapa'), dest: nm, destLL: c, destSub: '', dq: nm, screen: 'plan', pickFor: 'dest', showSaved: false });
+          fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + c[0] + '&lon=' + c[1]).then((r) => r.json()).then((j) => {
+            const a = (j && j.address) || {};
+            const label = [[a.road || a.pedestrian || j.name, a.house_number].filter(Boolean).join(' '), a.suburb || a.city_district || a.district].filter(Boolean).join(', ');
+            if (label) this.setState({ lugares: save(label.slice(0, 110)) });
+          }).catch(() => {});
+          return;
+        }
         if (s.pickFor === 'pickup') {
           // Recogida elegida a mano: reemplaza al GPS hasta que toques "Usar GPS".
           this.setState({ here: { ll: c, label: 'Punto en el mapa', manual: true }, pq: null, screen: 'plan', pickFor: 'dest' });
@@ -1941,8 +1993,8 @@ class Component extends DCLogic {
       openGmaps: () => window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + fromLL[0].toFixed(6) + ',' + fromLL[1].toFixed(6) + '&destination=' + s.destLL[0].toFixed(6) + ',' + s.destLL[1].toFixed(6), '_blank', 'noopener'),
       searchGmaps: () => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.dq || '').trim() || (CITIES.find((c) => c.name === s.city) || CITIES[0]).name + ', Perú'), '_blank', 'noopener'),
       hasDest: !!(s.dq && s.dq === s.dest),
-      showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); },
-      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, dq: g.name, sugg: [], suggMsg: '' })) })), goEmerg: set({ screen: 'emerg' }),
+      showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); if (s.field !== 'dest') this.setState({ field: 'dest' }); },
+      hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '' })) })), goEmerg: set({ screen: 'emerg' }),
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
       toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
       slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
@@ -2793,7 +2845,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220211531';
+  const CURRENT = '20261220212242';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
