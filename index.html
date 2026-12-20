@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220210427"></script>
-<script src="vendor/anv-backend.js?v=20261220210427"></script>
+<script src="config.js?v=20261220211037"></script>
+<script src="vendor/anv-backend.js?v=20261220211037"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -420,7 +420,7 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; flex: none"><span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Sugerencias</span><button onClick="{{goServices}}" style="border: none; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: #000000">Ver todo</button></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px">
 <sc-for list="{{homeShortcuts}}" as="c" hint-placeholder-count="4">
-<button class="svc3d svc3d-in" onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000; letter-spacing: -0.01em"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 22px; background: {{c.home}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center"><img src="{{c.img}}" alt="" width="50" height="50" style="width: 68%; height: auto; display: block"></span>{{c.label}}</button>
+<button class="svc3d svc3d-in" onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000; letter-spacing: -0.01em"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 22px; background: {{c.home}}; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center"><img src="{{c.img}}" alt="" width="50" height="50" style="width: 88%; height: auto; display: block"></span>{{c.label}}</button>
 </sc-for>
 </div>
 <span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin-top: 6px; flex: none">Lugares populares</span>
@@ -705,7 +705,7 @@ button{font:inherit;cursor:pointer}
 <span style="font-weight: 600; font-size: 16px">Muévete por Lima</span>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{services}}" as="c" hint-placeholder-count="6">
-<button class="svc3d svc3d-in" onClick="{{c.go}}" style="position: relative; border: 0.5px solid {{c.edge}}; border-radius: 22px; background: {{c.card}}; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); min-height: 124px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: {{c.text}}; padding: 20px 6px 12px"><sc-if value="{{c.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; background: {{c.badgeBg}}; color: {{c.badgeFg}}; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 600; letter-spacing: 0.01em; box-shadow: 0 0 0 2px #FFFFFF">{{c.badge}}</span></sc-if><img src="{{c.img}}" alt="" width="72" height="72" style="display: block; width: 72px; height: 72px">{{c.label}}</button>
+<button class="svc3d svc3d-in {{c.cls}}" onClick="{{c.go}}" style="position: relative; border: 0.5px solid {{c.edge}}; border-radius: 22px; background: {{c.card}}; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.05); min-height: 124px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: {{c.text}}; padding: 20px 6px 12px"><sc-if value="{{c.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; background: {{c.badgeBg}}; color: {{c.badgeFg}}; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 600; letter-spacing: 0.01em; box-shadow: 0 0 0 2px #FFFFFF">{{c.badge}}</span></sc-if><img src="{{c.img}}" alt="" width="108" height="72" style="display: block; width: 108px; height: 72px; object-fit: contain">{{c.label}}</button>
 </sc-for>
 </div>
 <span style="font-weight: 600; font-size: 16px">Para ti y los tuyos</span>
@@ -1634,7 +1634,7 @@ class Component extends DCLogic {
     };
     const GOLD = '#D9B97E';
     const LIGHT = 'radial-gradient(120% 90% at 50% 28%, #FFFFFF 0%, #F4F4F7 62%, #ECECF1 100%)';
-    const tile = (c) => ({ card: LIGHT, home: LIGHT, edge: '#E9E9EE', text: '#000000', badge: '', badgeBg: '#F2F2F7', badgeFg: '#6E6E73', ...c });
+    const tile = (c) => ({ cls: '', card: LIGHT, home: LIGHT, edge: '#E9E9EE', text: '#000000', badge: '', badgeBg: '#F2F2F7', badgeFg: '#6E6E73', ...c });
     const SALUD = { home: 'radial-gradient(120% 90% at 50% 28%, #FFFFFF 0%, #FFF0F0 62%, #FFE2E2 100%)' };
     const homeShortcuts = [
       { label: 'Viaje', img: 'icons/servicios/viaje.webp', go: preset('go') },
@@ -1655,7 +1655,7 @@ class Component extends DCLogic {
       { label: 'Ella', img: 'icons/servicios/ella.webp', go: preset('ella') },
       { label: 'Pet', img: 'icons/servicios/pet.webp', go: preset('pet') },
       { label: 'XL', img: 'icons/servicios/xl.webp', go: preset('xl') },
-      { label: 'Black', img: 'icons/servicios/black.webp', go: preset('black'), card: 'radial-gradient(120% 90% at 50% 28%, #3A3A3C 0%, #1C1C1E 55%, #000000 100%)', edge: '#6B5A3A', text: GOLD },
+      { label: 'Black', img: 'icons/servicios/black.webp', go: preset('black'), cls: 'noinv', card: 'radial-gradient(120% 90% at 50% 28%, #3A3A3C 0%, #1C1C1E 55%, #000000 100%)', edge: '#6B5A3A', text: GOLD },
       { label: 'Acceso', img: 'icons/servicios/acceso.webp', go: preset('acceso') },
       { label: 'Salud', img: 'icons/servicios/salud.webp', go: set({ screen: 'emerg' }), ...SALUD, badge: '24 h', badgeBg: '#FF3B30', badgeFg: '#FFFFFF' },
       { label: 'Renta', img: 'icons/servicios/renta.webp', go: openDetail('renta'), badge: 'Pronto' }
@@ -2762,7 +2762,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220210427';
+  const CURRENT = '20261220211037';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
