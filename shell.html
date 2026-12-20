@@ -74,6 +74,19 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .adm-gate code{background:#000;border-radius:6px;padding:2px 6px;font-size:13px;user-select:all}
 .adm-gate button{min-height:44px;border:none;border-radius:999px;padding:0 18px;background:#fff;color:#000;font-weight:800}
 .adm-err{color:#F4B4B4;font-size:13px;font-weight:700}
+.adm-table .vf{background:#fff;color:#000}
+#adm-ficha{border:none;border-radius:20px;background:#151516;color:#fff;max-width:880px;width:calc(100% - 32px);padding:22px}
+#adm-ficha::backdrop{background:rgba(0,0,0,.7)}
+#adm-ficha h3{margin:0 0 4px;font-size:22px}
+.fi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.fi-doc{background:#1F1F21;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fi-doc b{font-size:13px}
+.fi-doc img{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#000;cursor:zoom-in}
+.fi-doc button,.fi-actions button{min-height:40px;border:none;border-radius:10px;font-weight:700;padding:0 12px}
+.fi-miss{color:#F4B4B4;font-size:13px;font-weight:700}
+.fi-data{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:12px;font-size:14px}
+.fi-data span{color:#A8A8A8;font-size:12px;display:block}
+.fi-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html.en-app footer,html.en-app .phone h2,html.en-app .brand small,html.en-app [data-show="ambas"]{display:none}
 html.en-app header{padding:8px 10px;flex-wrap:nowrap;gap:8px}
@@ -112,6 +125,7 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 </div>
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
 <p class="adm-err" id="adm-err" role="alert"></p>
+<dialog id="adm-ficha" aria-labelledby="fi-title"><h3 id="fi-title"></h3><p id="fi-sub" style="margin:0;color:#A8A8A8;font-size:14px"></p><div class="fi-data" id="fi-data"></div><div class="fi-grid" id="fi-docs"></div><p class="adm-err" id="fi-err"></p><div class="fi-actions" id="fi-actions"></div></dialog>
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
 </div>
 </section>
@@ -593,9 +607,52 @@ const REG = {
     document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
     const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
     const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
-    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (REAL && r.tipo === 'Conductor' ? '<button type="button" class="vf" data-ficha="' + esc(r.id) + '">Ver ficha</button>' : '') + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
   }
-  document.getElementById('adm-rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e); });
+  document.getElementById('adm-rows').addEventListener('click', (e) => {
+    const f = e.target.closest('button[data-ficha]'); if (f) return openFicha(f.dataset.ficha);
+    const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e);
+  });
+  // Ficha del conductor: datos, fotos y documentos para revisar antes de aprobar.
+  const fiDlg = document.getElementById('adm-ficha');
+  async function openFicha(uid) {
+    const r = realRows.find((x) => x.id === uid); if (!r) return;
+    const fi = r.ficha || { docs: [] };
+    const today = new Date().toISOString().slice(0, 10);
+    const miss = '<span class="fi-miss">Falta</span>';
+    const venc = (v) => v ? esc(v) + (v < today ? ' <b style="color:#F4B4B4">VENCIDO</b>' : '') : miss;
+    document.getElementById('fi-title').textContent = r.nombre;
+    document.getElementById('fi-sub').textContent = r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
+    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)]]
+      .map((x) => '<div><span>' + x[0] + '</span>' + x[1] + '</div>').join('');
+    const grid = document.getElementById('fi-docs');
+    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
+    document.getElementById('fi-err').textContent = '';
+    document.getElementById('fi-actions').innerHTML = (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
+      + (r.estado !== 'Rechazado' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="Rechazado">Rechazar</button>' : '')
+      + (r.estado !== 'En revisión' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="En revisión">Pedir que corrija</button>' : '')
+      + '<button type="button" style="background:#fff;color:#000" data-close="1">Cerrar</button>';
+    fiDlg.dataset.uid = uid;
+    fiDlg._docs = null;
+    if (!fiDlg.open) fiDlg.showModal();
+    let docs = {};
+    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
+    fiDlg._docs = docs;
+    grid.innerHTML = ANV.DRIVER_DOCS.map((x) => {
+      const d = docs[x.key];
+      if (!d) return '<div class="fi-doc"><b>' + esc(x.label) + '</b><span class="fi-miss">No lo subió</span></div>';
+      const view = d.tipo === 'application/pdf'
+        ? '<button type="button" style="background:#2A2A2A;color:#fff" data-open="' + x.key + '">Abrir PDF</button>'
+        : '<img alt="' + esc(x.label) + '" src="' + esc(d.data) + '" data-open="' + x.key + '">';
+      return '<div class="fi-doc"><b>' + esc(x.label) + '</b>' + view + '</div>';
+    }).join('');
+  }
+  fiDlg.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) return fiDlg.close();
+    const o = e.target.closest('[data-open]'); if (o && fiDlg._docs) return ANV.openDataUrl(fiDlg._docs[o.dataset.open].data);
+    const b = e.target.closest('button[data-e]');
+    if (b) ANV.setDriverEstado(fiDlg.dataset.uid, b.dataset.e).then((res) => { if (!res.ok) { document.getElementById('fi-err').textContent = res.error; return; } fiDlg.close(); loadReal(); });
+  });
   document.querySelectorAll('#adm-type button').forEach((b) => b.addEventListener('click', () => { admType = b.dataset.t; document.querySelectorAll('#adm-type button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAdmin(); }));
   citySel.addEventListener('change', renderAdmin);
   window.addEventListener('anv-reg', renderAdmin);

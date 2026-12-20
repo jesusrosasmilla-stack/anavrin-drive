@@ -48,6 +48,59 @@ const ERR = {
 };
 ANV.errorText = (e) => ERR[e && e.code] || 'Algo salió mal. Inténtalo de nuevo.';
 
+// Documentos que pide ANAVRIN al conductor (como las apps grandes de viajes en el Perú).
+// foto: true = se toma con la cámara frontal (selfie). pdf: true = también acepta PDF.
+ANV.DRIVER_DOCS = [
+  { key: 'perfil', label: 'Foto de perfil', hint: 'Selfie de frente, con buena luz, sin lentes oscuros ni gorra', foto: true },
+  { key: 'dniFrente', label: 'DNI (frente)', hint: 'Foto clara del frente de tu DNI' },
+  { key: 'dniReverso', label: 'DNI (reverso)', hint: 'Foto clara del reverso de tu DNI' },
+  { key: 'licenciaFrente', label: 'Licencia de conducir (frente)', hint: 'Licencia vigente, categoría A-I o superior' },
+  { key: 'licenciaReverso', label: 'Licencia de conducir (reverso)', hint: 'Reverso de tu licencia' },
+  { key: 'soat', label: 'SOAT vigente', hint: 'Certificado o constancia del SOAT del vehículo', pdf: true },
+  { key: 'tarjetaPropiedad', label: 'Tarjeta de propiedad', hint: 'Tarjeta de identificación vehicular (TIVE), frente', pdf: true },
+  { key: 'antecedentes', label: 'Certificado de antecedentes policiales', hint: 'Emitido en los últimos 3 meses', pdf: true },
+  { key: 'autoFrente', label: 'Foto del auto: frente', hint: 'Que se vea la placa' },
+  { key: 'autoAtras', label: 'Foto del auto: atrás', hint: 'Que se vea la placa' },
+  { key: 'autoLado', label: 'Foto del auto: costado', hint: 'Todo el lado del auto' },
+  { key: 'autoInterior', label: 'Foto del auto: interior', hint: 'Asientos de adelante y atrás' }
+];
+ANV.LICENCIAS = ['A-I', 'A-IIa', 'A-IIb', 'A-IIIa', 'A-IIIb', 'A-IIIc'];
+
+// Achica una foto a JPEG (máx. 1280 px) para guardarla en la base de datos sin pasar el límite de 1 MB.
+// Los PDF se guardan tal cual si pesan menos de 700 KB.
+ANV.prepareFile = (file, max = 1280) => new Promise((resolve) => {
+  if (!file) return resolve({ ok: false, error: 'No elegiste ningún archivo.' });
+  const read = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  if (file.type === 'application/pdf') {
+    if (file.size > 700 * 1024) return resolve({ ok: false, error: 'El PDF pesa más de 700 KB. Mándalo como foto.' });
+    return read(file).then((data) => resolve({ ok: true, data, tipo: 'application/pdf' }), () => resolve({ ok: false, error: 'No pudimos leer el archivo.' }));
+  }
+  if (!/^image\//.test(file.type)) return resolve({ ok: false, error: 'Sube una foto (JPG o PNG) o un PDF.' });
+  read(file).then((src) => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.75, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 650000 && q > 0.35) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+      if (data.length > 650000) return resolve({ ok: false, error: 'La foto es demasiado pesada. Tómala de nuevo.' });
+      resolve({ ok: true, data, tipo: 'image/jpeg' });
+    };
+    img.onerror = () => resolve({ ok: false, error: 'No pudimos abrir esa foto. Prueba con otra.' });
+    img.src = src;
+  }, () => resolve({ ok: false, error: 'No pudimos leer el archivo.' }));
+});
+// Abre un documento guardado (data URL) en una pestaña nueva.
+ANV.openDataUrl = (data) => {
+  const [head, b64] = String(data).split(',');
+  const type = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  window.open(URL.createObjectURL(new Blob([arr], { type })), '_blank', 'noopener');
+};
+
 const hasGoogle = (u) => !!u && u.providerData.some((p) => p.providerId === 'google.com');
 ANV.hasGoogle = () => hasGoogle(ANV.user);
 
@@ -187,17 +240,33 @@ if (ANV.real) {
     if (!ANV.profile || ANV.profile.ciudad === ciudad) return;
     try { await updateDoc(doc(db, 'users', ANV.user.uid), { ...identity(ANV.profile.nombre, ciudad), actualizado: serverTimestamp() }); await loadAccount(); } catch (e) { console.warn(e); }
   };
-  ANV.saveDriver = async ({ nombre, ciudad, vehiculo, placa }) => {
+  const clean = (v, n) => String(v || '').trim().slice(0, n);
+  ANV.saveDriver = async ({ nombre, ciudad, vehiculo, placa, color, dni, licenciaCategoria, licenciaVence, soatVence, docs }) => {
     try {
       const u = auth.currentUser;
       await u.getIdToken(true);
       const ref = doc(db, 'drivers', u.uid);
-      const data = { ...identity(nombre, ciudad), vehiculo: String(vehiculo).trim().slice(0, 60), placa: String(placa).trim().toUpperCase().slice(0, 10) };
+      const data = {
+        ...identity(nombre, ciudad), vehiculo: clean(vehiculo, 60), placa: clean(placa, 10).toUpperCase(), color: clean(color, 20),
+        dni: clean(dni, 8), licenciaCategoria, licenciaVence, soatVence, docs: [...docs]
+      };
       if (ANV.driver) await updateDoc(ref, { ...data, estado: 'En revisión', actualizado: serverTimestamp() });
       else await setDoc(ref, { ...data, estado: 'En revisión', creado: serverTimestamp(), actualizado: serverTimestamp() });
       await loadAccount(); emit();
       return { ok: true };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
+  };
+  // Cada documento va en drivers/{uid}/docs/{clave}, aparte de la ficha, para que la lista del administrador cargue rápido.
+  ANV.uploadDriverDoc = async (key, prepared) => {
+    try {
+      await setDoc(doc(db, 'drivers', ANV.user.uid, 'docs', key), { data: prepared.data, tipo: prepared.tipo, subido: serverTimestamp() });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
+  };
+  ANV.driverDocs = async (uid) => {
+    const out = {};
+    (await getDocs(collection(db, 'drivers', uid, 'docs'))).forEach((d) => { out[d.id] = d.data(); });
+    return out;
   };
   ANV.watchDriver = (cb) => {
     if (!ANV.user) return () => {};
@@ -306,7 +375,8 @@ if (ANV.real) {
     const iso = (t) => (t && t.toDate ? t.toDate().toISOString() : new Date().toISOString());
     const rows = [];
     us.forEach((d) => { const v = d.data(); rows.push({ id: d.id, tipo: 'Pasajero', nombre: v.nombre, celular: v.celular, google: v.google, email: v.email || '', ciudad: v.ciudad, fecha: iso(v.creado), estado: 'Activo' }); });
-    ds.forEach((d) => { const v = d.data(); rows.push({ id: d.id, tipo: 'Conductor', nombre: v.nombre, celular: v.celular, google: v.google, email: v.email || '', ciudad: v.ciudad, fecha: iso(v.creado), estado: v.estado, vehiculo: v.vehiculo + ' · ' + v.placa }); });
+    ds.forEach((d) => { const v = d.data(); rows.push({ id: d.id, tipo: 'Conductor', nombre: v.nombre, celular: v.celular, google: v.google, email: v.email || '', ciudad: v.ciudad, fecha: iso(v.creado), estado: v.estado, vehiculo: v.vehiculo + ' · ' + v.placa + (v.color ? ' · ' + v.color : ''),
+      ficha: { dni: v.dni || '', licenciaCategoria: v.licenciaCategoria || '', licenciaVence: v.licenciaVence || '', soatVence: v.soatVence || '', docs: v.docs || [] } }); });
     rows.sort((a, b) => b.fecha.localeCompare(a.fecha));
     return rows;
   };

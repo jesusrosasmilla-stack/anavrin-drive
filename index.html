@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261220062625"></script>
-<script src="vendor/anv-backend.js?v=20261220062625"></script>
+<script src="config.js?v=20261220065737"></script>
+<script src="vendor/anv-backend.js?v=20261220065737"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 *{box-sizing:border-box}
@@ -74,6 +74,19 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:16px 12
 .adm-gate code{background:#000;border-radius:6px;padding:2px 6px;font-size:13px;user-select:all}
 .adm-gate button{min-height:44px;border:none;border-radius:999px;padding:0 18px;background:#fff;color:#000;font-weight:800}
 .adm-err{color:#F4B4B4;font-size:13px;font-weight:700}
+.adm-table .vf{background:#fff;color:#000}
+#adm-ficha{border:none;border-radius:20px;background:#151516;color:#fff;max-width:880px;width:calc(100% - 32px);padding:22px}
+#adm-ficha::backdrop{background:rgba(0,0,0,.7)}
+#adm-ficha h3{margin:0 0 4px;font-size:22px}
+.fi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.fi-doc{background:#1F1F21;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fi-doc b{font-size:13px}
+.fi-doc img{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#000;cursor:zoom-in}
+.fi-doc button,.fi-actions button{min-height:40px;border:none;border-radius:10px;font-weight:700;padding:0 12px}
+.fi-miss{color:#F4B4B4;font-size:13px;font-weight:700}
+.fi-data{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:12px;font-size:14px}
+.fi-data span{color:#A8A8A8;font-size:12px;display:block}
+.fi-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html.en-app footer,html.en-app .phone h2,html.en-app .brand small,html.en-app [data-show="ambas"]{display:none}
 html.en-app header{padding:8px 10px;flex-wrap:nowrap;gap:8px}
@@ -112,6 +125,7 @@ footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 </div>
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
 <p class="adm-err" id="adm-err" role="alert"></p>
+<dialog id="adm-ficha" aria-labelledby="fi-title"><h3 id="fi-title"></h3><p id="fi-sub" style="margin:0;color:#A8A8A8;font-size:14px"></p><div class="fi-data" id="fi-data"></div><div class="fi-grid" id="fi-docs"></div><p class="adm-err" id="fi-err"></p><div class="fi-actions" id="fi-actions"></div></dialog>
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
 </div>
 </section>
@@ -789,7 +803,16 @@ button{font:inherit;cursor:pointer}
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Nombre y apellidos<input onInput="{{typeNombre}}" value="{{nombreDraft}}" autocomplete="name" maxlength="80" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Vehículo (marca, modelo y año)<input onInput="{{typeVehiculo}}" value="{{vehiculoDraft}}" maxlength="60" placeholder="Toyota Yaris 2021" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Placa<input onInput="{{typePlaca}}" value="{{placaDraft}}" maxlength="10" placeholder="ABC-123" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
-<span style="font-size: 12px; color: #A8A8A8">El equipo de ANAVRIN te pedirá tu DNI, licencia y SOAT antes de aprobarte.</span>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Color del vehículo<input onInput="{{typeColor}}" value="{{colorDraft}}" maxlength="20" placeholder="Gris" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Número de DNI<input onInput="{{typeDni}}" value="{{dniDraft}}" inputmode="numeric" maxlength="8" placeholder="8 dígitos" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<button onClick="{{regCycleLic}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF; flex: none"><span style="font-weight: 700; font-size: 14px">Categoría de tu licencia</span><span style="font-weight: 800; color: #D9B97E">{{regLic}} ▾</span></button>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">Tu licencia vence el<input type="date" onInput="{{typeLicVence}}" value="{{licVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A8A8A8">El SOAT vence el<input type="date" onInput="{{typeSoatVence}}" value="{{soatVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #444444; background: #141414; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; flex: none"><span style="font-weight: 800; font-size: 17px">Fotos y documentos</span><span style="font-size: 13px; font-weight: 700; color: #D9B97E">{{regDocsCount}}</span></div>
+<span style="font-size: 12px; color: #A8A8A8">Toma fotos nítidas, sin reflejos y con los cuatro bordes visibles. Solo las ve el equipo de ANAVRIN.</span>
+<sc-for list="{{regUploads}}" as="u" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 8px 14px; border-radius: 12px; background: #141414; cursor: pointer; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 14px">{{u.label}}</span><span style="font-size: 12px; color: #A8A8A8">{{u.hint}}</span></span><span style="font-weight: 800; font-size: 13px; color: {{u.color}}; white-space: nowrap">{{u.status}}</span><input type="file" accept="{{u.accept}}" onChange="{{u.pick}}" aria-label="{{u.label}}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+</sc-for>
 </sc-if>
 <button onClick="{{regCycleCity}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 12px; background: #141414; color: #FFFFFF"><span style="font-weight: 700; font-size: 14px">Ciudad donde manejarás</span><span style="font-weight: 800; color: #D9B97E">{{regCity}} ▾</span></button>
 <button onClick="{{regLinkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: 1px solid #444444; border-radius: 12px; background: none; color: #FFFFFF; padding: 0 14px; font-weight: 700; font-size: 14px; text-align: left"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">G</span>{{regGoogleLabel}}</button>
@@ -1737,8 +1760,8 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false, reg: 'start', rgGoogle: false, rgCity: 0, rgId: null,
-      regErr: '', busy: false, codeSent: false, onlineErr: '', trip: null, pos: null, paxAvg: null };
-    this._f = { phone: '', code: '', nombre: '', vehiculo: '', placa: '' };
+      regErr: '', busy: false, codeSent: false, onlineErr: '', trip: null, pos: null, paxAvg: null, licCat: 0, up: {} };
+    this._f = { phone: '', code: '', nombre: '', vehiculo: '', placa: '', color: '', dni: '', licVence: '', soatVence: '' };
     if (window.ANV && ANV.real) {
       this.state.earned = 0; this.state.trips = 0;
       ANV.ready.then(() => this.syncReal());
@@ -1751,9 +1774,13 @@ class Component extends DCLogic {
     if (!ANV.user) return this.setState({ reg: 'start', busy: false });
     const f = this._f;
     if (!f.nombre) f.nombre = (d && d.nombre) || (ANV.profile && ANV.profile.nombre) || ANV.googleName();
-    if (d) { f.vehiculo = f.vehiculo || d.vehiculo; f.placa = f.placa || d.placa; }
+    if (d) {
+      f.vehiculo = f.vehiculo || d.vehiculo; f.placa = f.placa || d.placa; f.color = f.color || d.color || ''; f.dni = f.dni || d.dni || '';
+      f.licVence = f.licVence || d.licenciaVence || ''; f.soatVence = f.soatVence || d.soatVence || '';
+    }
     const ci = Math.max(0, CITIES.findIndex((c) => c.name === ((d && d.ciudad) || (ANV.profile && ANV.profile.ciudad))));
     const patch = { busy: false, regErr: '', rgGoogle: ANV.hasGoogle(), rgCity: ci };
+    if (d && d.licenciaCategoria) patch.licCat = Math.max(0, ANV.LICENCIAS.indexOf(d.licenciaCategoria));
     if (!ANV.phone()) patch.reg = 'phone';
     else if (!d) patch.reg = 'docs';
     else if (d.estado === 'Aprobado') patch.reg = 'done';
@@ -1806,7 +1833,10 @@ class Component extends DCLogic {
     const realReg = {
       typePhone: (e) => { f.phone = e.target.value.replace(/\D/g, ''); }, typeCode: (e) => { f.code = e.target.value.replace(/\D/g, ''); },
       typeNombre: (e) => { f.nombre = e.target.value; }, typeVehiculo: (e) => { f.vehiculo = e.target.value; }, typePlaca: (e) => { f.placa = e.target.value; },
+      typeColor: (e) => { f.color = e.target.value; }, typeDni: (e) => { f.dni = e.target.value.replace(/\D/g, ''); },
+      typeLicVence: (e) => { f.licVence = e.target.value; }, typeSoatVence: (e) => { f.soatVence = e.target.value; },
       phoneDraft: f.phone, codeDraft: f.code, nombreDraft: f.nombre, vehiculoDraft: f.vehiculo, placaDraft: f.placa,
+      colorDraft: f.color, dniDraft: f.dni, licVenceDraft: f.licVence, soatVenceDraft: f.soatVence,
       codeSent: s.codeSent,
       regPhoneLabel: s.busy ? 'Un momento…' : (s.codeSent ? 'Verificar y continuar' : 'Enviarme el código por SMS'),
       regPhoneCta: () => {
@@ -1824,7 +1854,29 @@ class Component extends DCLogic {
     };
     const googleReal = () => { this.setState({ busy: true, regErr: '' }); ANV.google().then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error })); };
     const d = R ? ANV.driver : null;
+    const DOCS = (window.ANV && ANV.DRIVER_DOCS) || [];
+    const LIC = (window.ANV && ANV.LICENCIAS) || ['A-I'];
+    const have = (k) => s.up[k] === 'ok' || (!s.up[k] && !!(d && d.docs && d.docs.includes(k)));
+    const nHave = DOCS.filter((x) => have(x.key)).length;
+    const pickDoc = (x) => (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      this.setState({ up: { ...this.state.up, [x.key]: 'subiendo' }, regErr: '' });
+      ANV.prepareFile(file, x.foto ? 720 : 1280)
+        .then((p) => (p.ok ? ANV.uploadDriverDoc(x.key, p) : p))
+        .then((r) => this.setState(r.ok ? { up: { ...this.state.up, [x.key]: 'ok' } } : { up: { ...this.state.up, [x.key]: 'error' }, regErr: x.label + ': ' + r.error }));
+    };
+    const statusOf = (x) => {
+      const st = s.up[x.key];
+      if (st === 'subiendo') return { status: 'Subiendo…', color: '#D9B97E' };
+      if (st === 'error') return { status: 'Reintentar', color: '#F4B4B4' };
+      return have(x.key) ? { status: 'Subido ✓ · Cambiar', color: '#7BD88F' } : { status: 'Subir', color: '#D9B97E' };
+    };
     return {
+      regUploads: DOCS.map((x) => ({ label: x.label, hint: x.hint, accept: x.pdf ? 'image/*,application/pdf' : 'image/*', pick: pickDoc(x), ...statusOf(x) })),
+      regDocsCount: nHave + ' de ' + DOCS.length,
+      regLic: LIC[s.licCat] || LIC[0], regCycleLic: () => this.setState({ licCat: (s.licCat + 1) % LIC.length }),
       real: R, demo: !R, regErr: s.regErr, onlineErr: s.onlineErr, ...realReg,
       regGoogleWho: R ? (ANV.googleName() ? ': ' + ANV.googleName() : '') : ': Luis Ramírez',
       regSendLabel: s.busy ? 'Enviando…' : 'Enviar solicitud',
@@ -1846,7 +1898,7 @@ class Component extends DCLogic {
       regSub: { start: 'Regístrate en minutos. Para conducir verificamos tu celular por SMS (obligatorio); también puedes unir tu cuenta de Google.', google: 'para continuar en ANAVRIN Driver', phone: 'Te enviamos un código por SMS para confirmar que es tuyo.', docs: 'Revisamos todo en menos de 24 horas.', pending: 'El equipo de ANAVRIN está revisando tus documentos. Te avisaremos por SMS.' }[s.reg] || '',
       regPhone: () => this.setState({ reg: 'phone' }), regGoogle: () => this.setState({ reg: 'google' }), regPickGoogle: () => this.setState({ rgGoogle: true, reg: 'phone' }),
       regSkip: () => this.setState({ reg: 'done' }), regOtp: ['2', '4', '6', '8'], regVerify: () => this.setState({ reg: 'docs' }),
-      regDocs: [{ label: 'DNI', value: '•••• 5678' }, { label: 'Licencia de conducir', value: 'A-IIb · vence 2029' }, { label: 'SOAT', value: 'Vigente hasta 08/2027' }, { label: 'Vehículo', value: 'Toyota Yaris 2021 · Placa ANV-482' }, { label: 'Antecedentes', value: 'Sin observaciones' }],
+      regDocs: [{ label: 'Foto de perfil', value: 'Selfie verificada' }, { label: 'DNI (frente y reverso)', value: '•••• 5678' }, { label: 'Licencia de conducir', value: 'A-IIb · vence 2029' }, { label: 'SOAT', value: 'Vigente hasta 08/2027' }, { label: 'Tarjeta de propiedad', value: 'Toyota Yaris 2021 · Placa ANV-482' }, { label: 'Antecedentes policiales', value: 'Sin antecedentes' }, { label: 'Fotos del auto', value: 'Frente, atrás, costado e interior' }],
       regCity: CITIES[s.rgCity].name, regCycleCity: () => this.setState({ rgCity: (s.rgCity + 1) % CITIES.length }),
       regGoogleLabel: s.rgGoogle ? 'Google vinculado ✓' : 'Vincular también con Google', regGoogleShort: s.rgGoogle ? 'vinculado' : 'no vinculado',
       regLinkGoogle: () => this.setState({ rgGoogle: !s.rgGoogle }),
@@ -1878,8 +1930,16 @@ class Component extends DCLogic {
           if (f.nombre.trim().split(/\s+/).length < 2) return this.setState({ regErr: 'Escribe tu nombre y apellidos.' });
           if (f.vehiculo.trim().length < 4) return this.setState({ regErr: 'Escribe la marca, modelo y año de tu vehículo.' });
           if (!/^[A-Za-z0-9-]{5,8}$/.test(f.placa.trim())) return this.setState({ regErr: 'Escribe la placa, por ejemplo ABC-123.' });
+          if (f.color.trim().length < 3) return this.setState({ regErr: 'Escribe el color de tu vehículo.' });
+          if (!/^\d{8}$/.test(f.dni)) return this.setState({ regErr: 'Escribe tu número de DNI de 8 dígitos.' });
+          const today = new Date().toISOString().slice(0, 10);
+          if (!/^20\d\d-\d\d-\d\d$/.test(f.licVence) || f.licVence < today) return this.setState({ regErr: 'Pon la fecha de vencimiento de tu licencia. Debe estar vigente.' });
+          if (!/^20\d\d-\d\d-\d\d$/.test(f.soatVence) || f.soatVence < today) return this.setState({ regErr: 'Pon la fecha de vencimiento del SOAT. Debe estar vigente.' });
+          const falta = DOCS.find((x) => !have(x.key));
+          if (falta) return this.setState({ regErr: 'Falta subir: ' + falta.label + '.' });
           this.setState({ busy: true, regErr: '' });
-          ANV.saveDriver({ nombre: f.nombre, ciudad: CITIES[s.rgCity].name, vehiculo: f.vehiculo, placa: f.placa }).then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error }));
+          ANV.saveDriver({ nombre: f.nombre, ciudad: CITIES[s.rgCity].name, vehiculo: f.vehiculo, placa: f.placa, color: f.color, dni: f.dni,
+            licenciaCategoria: LIC[s.licCat] || LIC[0], licenciaVence: f.licVence, soatVence: f.soatVence, docs: DOCS.map((x) => x.key) }).then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error }));
         },
         regCheck: () => this.syncReal(),
         goOnline: () => this.goOnlineReal(),
@@ -2327,9 +2387,52 @@ class Component extends DCLogic {
     document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
     const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
     const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
-    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (REAL && r.tipo === 'Conductor' ? '<button type="button" class="vf" data-ficha="' + esc(r.id) + '">Ver ficha</button>' : '') + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
   }
-  document.getElementById('adm-rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e); });
+  document.getElementById('adm-rows').addEventListener('click', (e) => {
+    const f = e.target.closest('button[data-ficha]'); if (f) return openFicha(f.dataset.ficha);
+    const b = e.target.closest('button[data-id]'); if (b) setEstado(b.dataset.id, b.dataset.e);
+  });
+  // Ficha del conductor: datos, fotos y documentos para revisar antes de aprobar.
+  const fiDlg = document.getElementById('adm-ficha');
+  async function openFicha(uid) {
+    const r = realRows.find((x) => x.id === uid); if (!r) return;
+    const fi = r.ficha || { docs: [] };
+    const today = new Date().toISOString().slice(0, 10);
+    const miss = '<span class="fi-miss">Falta</span>';
+    const venc = (v) => v ? esc(v) + (v < today ? ' <b style="color:#F4B4B4">VENCIDO</b>' : '') : miss;
+    document.getElementById('fi-title').textContent = r.nombre;
+    document.getElementById('fi-sub').textContent = r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
+    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)]]
+      .map((x) => '<div><span>' + x[0] + '</span>' + x[1] + '</div>').join('');
+    const grid = document.getElementById('fi-docs');
+    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
+    document.getElementById('fi-err').textContent = '';
+    document.getElementById('fi-actions').innerHTML = (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
+      + (r.estado !== 'Rechazado' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="Rechazado">Rechazar</button>' : '')
+      + (r.estado !== 'En revisión' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="En revisión">Pedir que corrija</button>' : '')
+      + '<button type="button" style="background:#fff;color:#000" data-close="1">Cerrar</button>';
+    fiDlg.dataset.uid = uid;
+    fiDlg._docs = null;
+    if (!fiDlg.open) fiDlg.showModal();
+    let docs = {};
+    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
+    fiDlg._docs = docs;
+    grid.innerHTML = ANV.DRIVER_DOCS.map((x) => {
+      const d = docs[x.key];
+      if (!d) return '<div class="fi-doc"><b>' + esc(x.label) + '</b><span class="fi-miss">No lo subió</span></div>';
+      const view = d.tipo === 'application/pdf'
+        ? '<button type="button" style="background:#2A2A2A;color:#fff" data-open="' + x.key + '">Abrir PDF</button>'
+        : '<img alt="' + esc(x.label) + '" src="' + esc(d.data) + '" data-open="' + x.key + '">';
+      return '<div class="fi-doc"><b>' + esc(x.label) + '</b>' + view + '</div>';
+    }).join('');
+  }
+  fiDlg.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) return fiDlg.close();
+    const o = e.target.closest('[data-open]'); if (o && fiDlg._docs) return ANV.openDataUrl(fiDlg._docs[o.dataset.open].data);
+    const b = e.target.closest('button[data-e]');
+    if (b) ANV.setDriverEstado(fiDlg.dataset.uid, b.dataset.e).then((res) => { if (!res.ok) { document.getElementById('fi-err').textContent = res.error; return; } fiDlg.close(); loadReal(); });
+  });
   document.querySelectorAll('#adm-type button').forEach((b) => b.addEventListener('click', () => { admType = b.dataset.t; document.querySelectorAll('#adm-type button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderAdmin(); }));
   citySel.addEventListener('change', renderAdmin);
   window.addEventListener('anv-reg', renderAdmin);
@@ -2356,7 +2459,7 @@ class Component extends DCLogic {
   if (window.innerWidth < 900) show('pasajero');
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261220062625';
+  const CURRENT = '20261220065737';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
