@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, getDocs, serverTimestamp, Timestamp
+  onSnapshot, getDocs, serverTimestamp, Timestamp, limit
 } from 'firebase/firestore';
 
 const params = new URLSearchParams(location.search);
@@ -338,6 +338,15 @@ if (ANV.real) {
   };
   ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => s.exists() && cb({ id, ...s.data() }), () => {});
   ANV.cancelTrip = (id) => updateDoc(doc(db, 'trips', id), { estado: 'cancelado', actualizado: serverTimestamp() }).catch(() => {});
+  // Mis viajes (historial real): como pasajero o como conductor, del más nuevo al más antiguo.
+  ANV.myTrips = async (rol = 'pasajero') => {
+    if (!ANV.user) return [];
+    try {
+      const qs = await getDocs(query(collection(db, 'trips'), where(rol === 'conductor' ? 'conductor' : 'pasajero', '==', ANV.user.uid), limit(100)));
+      const l = []; qs.forEach((d) => l.push({ id: d.id, ...d.data() }));
+      return l.sort((a, b) => (b.creado?.toMillis?.() || 0) - (a.creado?.toMillis?.() || 0));
+    } catch (e) { return []; }
+  };
   // Pedidos libres en la ciudad del conductor (solo los ve un conductor aprobado).
   ANV.watchOpenTrips = (ciudad, cb) => onSnapshot(
     query(collection(db, 'trips'), where('ciudad', '==', ciudad), where('estado', '==', 'buscando')),
