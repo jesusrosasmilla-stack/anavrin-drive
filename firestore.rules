@@ -12,6 +12,7 @@ rules_version = '2';
 // - Código de viaje: solo lo lee el pasajero. El conductor lo escribe en el viaje (máximo 5 intentos) y sin
 //   el código correcto no puede iniciarlo. La señal de encuentro la ven los dos.
 // - Chat del viaje: solo pasajero y conductor, y solo se escribe mientras el viaje está activo.
+// - Llamadas: solo entre los dos del viaje; se guarda quién llamó y cuánto duró, no el audio.
 // - El celular del pasajero nunca se guarda en el viaje. El del conductor, solo si él acepta WhatsApp.
 // - Calificaciones: solo los dos participantes de un viaje terminado, una vez cada uno.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
@@ -267,6 +268,29 @@ service cloud.firestore {
         allow read: if signedIn() && (esPasajero() || esConductor() || isAdmin());
         allow create: if signedIn() && activo() && (esPasajero() || esConductor()) && validMsg(request.resource.data);
         allow update, delete: if false;
+      }
+
+      // Llamadas: aviso y datos de conexión. La voz no pasa por aquí ni se guarda.
+      match /llamadas/{callId} {
+        function sdp(v) { return v is string && v.size() > 0 && v.size() < 30000; }
+        allow read: if signedIn() && (esPasajero() || esConductor());
+        allow create: if signedIn() && activo() && (esPasajero() || esConductor())
+          && request.resource.data.keys().hasOnly(['de', 'estado', 'oferta', 'creado'])
+          && request.resource.data.de == me() && request.resource.data.estado == 'sonando'
+          && sdp(request.resource.data.oferta) && request.resource.data.creado == request.time;
+        // Contesta solo la otra persona.
+        allow update: if signedIn() && activo() && (esPasajero() || esConductor())
+          && resource.data.de != me() && resource.data.estado == 'sonando'
+          && changed().hasOnly(['estado', 'respuesta', 'contestado'])
+          && request.resource.data.estado == 'en_curso' && sdp(request.resource.data.respuesta)
+          && request.resource.data.contestado == request.time;
+        // Cualquiera de los dos cuelga.
+        allow update: if signedIn() && (esPasajero() || esConductor())
+          && resource.data.estado != 'fin'
+          && changed().hasOnly(['estado', 'motivo', 'terminado'])
+          && request.resource.data.estado == 'fin'
+          && request.resource.data.motivo in ['colgada', 'rechazada', 'perdida', 'cortada']
+          && request.resource.data.terminado == request.time;
       }
 
       // Entregado, leído y "escribiendo…" de cada participante.

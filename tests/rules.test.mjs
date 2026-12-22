@@ -192,3 +192,22 @@ test('un viaje de una versión anterior, sin código, se inicia como antes', asy
   await seed((d) => Promise.all([setDoc(doc(d, 'drivers/luis'), { estado: 'Aprobado' }), setDoc(doc(d, 'trips/v'), { ...VIAJE, estado: 'aceptado', conductor: 'luis' })]));
   await assertSucceeds(updateDoc(doc(db('luis'), 'trips/v'), { estado: 'en_curso', ...ya() }));
 });
+
+test('llamadas: solo los dos del viaje; contesta solo quien recibe', async () => {
+  await conCodigo('aceptado');
+  const col = (u) => collection(db(u), 'trips/t1/llamadas'), L = (de, x = {}) => ({ de, estado: 'sonando', oferta: 'v=0', creado: serverTimestamp(), ...x });
+  await assertFails(addDoc(col('otro'), L('otro')));
+  await assertFails(addDoc(col('luis'), L('ana')));
+  await assertFails(addDoc(col('ana'), L('ana', { oferta: 'x'.repeat(30001) })));
+  const c = await assertSucceeds(addDoc(col('ana'), L('ana'))), d = (u) => doc(db(u), c.path);
+  await assertFails(getDoc(d('otro')));
+  const si = { estado: 'en_curso', respuesta: 'v=0', contestado: serverTimestamp() }, fin = { estado: 'fin', motivo: 'colgada', terminado: serverTimestamp() };
+  await assertFails(updateDoc(d('ana'), si));
+  await assertSucceeds(updateDoc(d('luis'), si));
+  await assertFails(updateDoc(d('luis'), { oferta: 'v=1' }));
+  await assertFails(updateDoc(d('otro'), fin));
+  await assertSucceeds(updateDoc(d('ana'), fin));
+  await assertFails(updateDoc(d('luis'), fin));
+  await seed((s) => updateDoc(doc(s, 'trips/t1'), { estado: 'terminado' }));
+  await assertFails(addDoc(col('luis'), L('luis')));
+});
