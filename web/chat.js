@@ -392,7 +392,12 @@ window.ANV_chat = {
   start(app, o) { if (chats[app] && chats[app].id === o.id) return; this.stop(app); chats[app] = new Chat(app, o); },
   stop(app) { const c = chats[app]; if (c) { delete chats[app]; c.stop(); } const s = document.querySelector('#phone-' + app + ' .cv-sh'); if (s) s.remove(); },
   open(app) { if (chats[app]) chats[app].abrir(); },
-  setWhatsapp(app, tel) { if (chats[app]) chats[app].wa = tel; },
+  setWhatsapp(app, tel) {
+    const c = chats[app]; if (!c || c.wa === tel) return;
+    c.wa = tel;
+    // Si el aviso ya está abierto, se actualiza con la respuesta del conductor.
+    const o = frameOf(app).querySelector('.cv-sh'); if (o) { o.remove(); this.whatsapp(app); }
+  },
   // WhatsApp siempre muestra el número de quien escribe: se avisa antes de salir de la app.
   whatsapp(app) {
     const c = chats[app]; if (!c) return;
