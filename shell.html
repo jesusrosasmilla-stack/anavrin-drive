@@ -329,7 +329,7 @@ const REG = {
         case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true, noBadge: true };
         case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
         case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
-        case 'pickmap': return { id: 'pick' + gk + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: 16.5 };
+        case 'pickmap': return { id: 'pick' + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: s.destPick || s.here ? 16.5 : 12 };
         case 'emerg': return { id: 'emerg' + ct.name + gk, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
         default: return { id: 'home' + ct.name + gk, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
       }
@@ -440,9 +440,14 @@ const REG = {
       const streets = dark
         ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
         : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
+      // Satélite: fotos con sus colores reales también en modo oscuro (noinv) y al doble de detalle en pantallas finas.
+      const fine = L.Browser.retina;
+      const photo = L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', detectRetina: true, maxZoom: fine ? 21 : 20, maxNativeZoom: fine ? 18 : 19, attribution: 'Imágenes © Esri, Maxar' });
+      // Un píxel extra por mosaico tapa las líneas que quedan entre ellos con zoom fraccionado.
+      photo.on('tileloadstart', (e) => { const n = photo.getTileSize().x + 1 + 'px'; e.tile.style.width = n; e.tile.style.height = n; });
       const sat = L.layerGroup([
-        L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
-        L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19 })
+        photo,
+        L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', maxZoom: 20, maxNativeZoom: 19 })
       ]);
       streets.addTo(map);
       map.attributionControl.setPrefix('');
@@ -466,7 +471,8 @@ const REG = {
       mk(g1, SV('<path d="M12 6v12M6 12h12"/>'), 'Acercar mapa', () => map.zoomIn());
       mk(g1, SV('<path d="M6 12h12"/>'), 'Alejar mapa', () => map.zoomOut());
       const g2 = grp();
-      mk(g2, SV('<path d="M20 4 4 10.5l6.5 2.5L13 19.5z"/>'), 'Volver a centrar', () => { M.scene = null; draw(); });
+      mk(g2, SV('<path d="M20 4 4 10.5l6.5 2.5L13 19.5z"/>'), 'Ir a mi ubicación', () => { M.scene = null; draw(); if (comp.goToMe) comp.goToMe(); });
+      map.on('dragstart', () => { comp._onGps = null; }); // si mueve el mapa a mano, no se lo cambiamos
       const tog = mk(g2, SV('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'), 'Cambiar entre satélite y calles', (b) => {
         M.isSat = !M.isSat; b.setAttribute('aria-pressed', M.isSat ? 'true' : 'false');
         if (M.isSat) { map.removeLayer(streets); sat.addTo(map); } else { map.removeLayer(sat); streets.addTo(map); }

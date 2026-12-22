@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo mientras la app busca la ubicación al abrir: negro con el logo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/negro" />
+    <item android:width="200dp" android:height="200dp" android:gravity="center" android:drawable="@drawable/splash" />
+</layer-list>
