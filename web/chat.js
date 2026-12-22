@@ -13,6 +13,7 @@ const IC = {
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), send: svg('<path d="M4 12l16-8-5 16-3.5-6.5z"/>', 22),
   trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', 22), play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
   pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  tel: svg('<path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"/>', 22),
   wa: svg('<path d="M4 20l1.3-4A8 8 0 1 1 8.300 19z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1-1.600-2-1-.9.8a4.500 4.500 0 0 1-1.800-1.800l.8-.9-1-2z"/>', 22),
   one: '<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l3 3 6-7.500"/></svg>',
   two: '<svg width="18" height="11" viewBox="0 0 18 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3 3 6-7.500M8 8l1 1 6.500-7.500"/></svg>',
@@ -51,6 +52,7 @@ position:absolute;left:0;top:0;width:100%;height:100%;z-index:3000;display:flex;
 .dk .cv-au button{background:#d9b97e;color:#000}
 .cv-au div{flex:1;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}.cv-au div i{display:block;height:100%;width:0;background:var(--gold)}
 .cv-au span{font-size:12px;color:var(--mut);min-width:30px}
+.cv .cv-ca{align-self:center;flex:none;margin:9px 0 5px;min-height:38px;padding:0 14px;gap:8px;border-radius:999px;background:var(--in);font-size:13.500px;font-weight:600;box-shadow:0 1px 1px rgba(0,0,0,.08)}.cv-ca svg{width:16px;height:16px}.cv-ca small{color:var(--mut);font-weight:400;font-size:11.500px}.cv .cv-ca.no{color:#d32f2f}.cv.dk .cv-ca.no{color:#ff8a80}
 .cv-q{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}
 .cv-q button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;background:var(--in);font-size:13.5px;font-weight:550;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 .cv-b{flex:none;display:flex;align-items:flex-end;gap:6px;padding:4px 8px 12px}
@@ -172,7 +174,7 @@ const chats = {};
 class Chat {
   constructor(app, o) {
     Object.assign(this, { app, id: o.id, peer: o.peer, nombre: o.nombre, sub: o.sub, getPos: o.getPos, onUnread: o.onUnread, wa: '' });
-    this.msgs = []; this.nodes = new Map(); this.p = { recibido: 0, leido: 0, escribiendo: 0 }; this.leido = 0; this.vistos = null; this.unread = 0;
+    this.msgs = []; this.calls = []; this.nodes = new Map(); this.p = { recibido: 0, leido: 0, escribiendo: 0 }; this.leido = 0; this.vistos = null; this.unread = 0;
     const A = window.ANV;
     this.subs = [
       A.watchMessages(this.id, (l) => this.recibir(l)),
@@ -227,6 +229,7 @@ class Chat {
     const h = el('div', 'cv-h'), n = el('div', 'cv-n'); this.st = el('span');
     n.append(el('b', '', this.nombre), this.st);
     h.append(btn('', 'Volver', IC.back, () => history.back()), el('span', 'cv-av', (this.nombre || '·')[0]), n);
+    h.append(btn('', 'Llamar', IC.tel, () => window.ANV_call.call(this.app)));
     if (this.app === 'pasajero') h.append(btn('', 'Escribir por WhatsApp', IC.wa, () => window.ANV_chat.whatsapp(this.app)));
     this.list = el('div', 'cv-l');
     this.list.append(el('div', 'cv-nt', this.app === 'pasajero' ? '🔒 Tu conductor no ve tu número. Este chat se cierra al terminar el viaje.' : '🔒 El número de tu pasajero es privado: escríbele por aquí. Este chat se cierra al terminar el viaje.'));
@@ -267,7 +270,9 @@ class Chat {
     const l = this.list, pegado = inicio || l.scrollHeight - l.scrollTop - l.clientHeight < 90;
     let mio = null, propio = false, i = 1; // el primero es el aviso de privacidad
     const vivos = new Set();
-    this.msgs.forEach((m) => {
+    // Las llamadas terminadas aparecen en la conversación, en su hora.
+    const todo = this.calls.length ? this.msgs.concat(this.calls).sort((a, b) => a.hora - b.hora) : this.msgs;
+    todo.forEach((m) => {
       vivos.add(m.id);
       let n = this.nodes.get(m.id);
       if (!n) { n = this.burbuja(m); this.nodes.set(m.id, n); if (m.mio) propio = true; }
@@ -280,6 +285,13 @@ class Chat {
     if (pegado || propio) this.abajo();
   }
   burbuja(m) {
+    if (m.tipo === 'llamada') {
+      const n = el('button', 'cv-ca' + (m.dur || m.mio ? '' : ' no')); n.type = 'button'; n.innerHTML = IC.tel;
+      const d = Math.round(m.dur), t = d ? 'Llamada · ' + mmss(d) : m.mio ? (m.motivo === 'rechazada' ? 'Llamada rechazada' : 'Llamada sin respuesta') : 'Llamada perdida';
+      n.append(el('span', '', t), el('small', '', hhmm(m.hora))); n.setAttribute('aria-label', t + '. Volver a llamar');
+      n.addEventListener('click', () => window.ANV_call.call(this.app));
+      return n;
+    }
     const n = el('div', 'cv-m' + (m.mio ? ' me' : ''));
     if (m.tipo === 'foto' && /^data:image\/jpeg;base64,/.test(m.data)) {
       const i = el('img', 'ph'); i.alt = m.texto || 'Foto'; i.src = m.data; i.onload = () => { if (this.root) this.abajo(); };
@@ -389,9 +401,10 @@ class Chat {
 }
 
 window.ANV_chat = {
-  start(app, o) { if (chats[app] && chats[app].id === o.id) return; this.stop(app); chats[app] = new Chat(app, o); },
-  stop(app) { const c = chats[app]; if (c) { delete chats[app]; c.stop(); } const s = document.querySelector('#phone-' + app + ' .cv-sh'); if (s) s.remove(); },
+  start(app, o) { if (chats[app] && chats[app].id === o.id) return; this.stop(app); chats[app] = new Chat(app, o); window.ANV_call.start(app, o); },
+  stop(app) { window.ANV_call.stop(app); const c = chats[app]; if (c) { delete chats[app]; c.stop(); } const s = document.querySelector('#phone-' + app + ' .cv-sh'); if (s) s.remove(); },
   open(app) { if (chats[app]) chats[app].abrir(); },
+  setCalls(app, l) { const c = chats[app]; if (!c) return; c.calls = l.filter((x) => x.estado === 'fin').map((x) => ({ ...x, tipo: 'llamada' })); c.pintar(); },
   setWhatsapp(app, tel) {
     const c = chats[app]; if (!c || c.wa === tel) return;
     c.wa = tel;

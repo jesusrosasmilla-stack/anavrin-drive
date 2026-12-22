@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261222213622"></script>
-<script src="vendor/anv-backend.js?v=20261222213622"></script>
+<script src="config.js?v=20261222221038"></script>
+<script src="vendor/anv-backend.js?v=20261222221038"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -636,9 +636,10 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 600; font-size: 18px; letter-spacing: 0.04em">{{ridePlaca}}</span><span style="font-size: 12px; color: #6E6E73">Placa</span></div>
 </div>
 <sc-if value="{{showChat}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
-<button onClick="{{openChat}}" style="min-height: 52px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span class="noinv" aria-label="{{unread}} sin leer" style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #E53935; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button>
-<button onClick="{{openWhatsapp}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600">WhatsApp</button>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px">
+<button onClick="{{openCall}}" style="min-height: 52px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg>Llamar</button>
+<button onClick="{{openChat}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span class="noinv" aria-label="{{unread}} sin leer" style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #E53935; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button>
+<button onClick="{{openWhatsapp}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 15px; font-weight: 600; padding: 0">WhatsApp</button>
 </div>
 </sc-if>
 <sc-if value="{{showCode}}" hint-placeholder-val="{{ true }}">
@@ -1158,9 +1159,10 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{isTrip}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 700">{{tripTitle}}</span><span style="font-size: 14px; color: #98989F">{{tripSub}}</span></div>
 <div style="display: flex; gap: 8px">
-<sc-if value="{{showChat}}" hint-placeholder-val="{{ true }}"><button onClick="{{openChat}}" style="flex: 1; min-height: 52px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFFFFF; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none">Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span aria-label="{{unread}} sin leer" style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #E53935; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button></sc-if>
-<sc-if value="{{showSenal}}" hint-placeholder-val="{{ true }}"><button onClick="{{openSenal}}" style="flex: 1.3; min-height: 52px; border: none; border-radius: 14px; background: {{senalHex}}; color: #FFFFFF; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none"><span aria-hidden="true" style="font-size: 22px">{{senalEmoji}}</span>Mostrar señal</button></sc-if>
-<a href="tel:105" aria-label="Llamar a la Policía, 105" style="flex: 0.8; min-height: 52px; border: none; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none">SOS 105</a>
+<sc-if value="{{showChat}}" hint-placeholder-val="{{ true }}"><button onClick="{{openCall}}" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: #1C1C1E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg>Llamar</button>
+<button onClick="{{openChat}}" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: #1C1C1E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span aria-label="{{unread}} sin leer" style="position: absolute; right: 10px; top: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #E53935; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button></sc-if>
+<sc-if value="{{showSenal}}" hint-placeholder-val="{{ true }}"><button onClick="{{openSenal}}" aria-label="Mostrar señal" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: {{senalHex}}"><span aria-hidden="true" style="font-size: 20px; line-height: 1">{{senalEmoji}}</span>Mi señal</button></sc-if>
+<a href="tel:105" aria-label="Llamar a la Policía, 105" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: #D32F2F"><b style="font-size: 17px; line-height: 20px">105</b>SOS</a>
 </div>
 <sc-if value="{{askCode}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
@@ -1531,7 +1533,7 @@ class Component extends DCLogic {
     ANV.tripSignal(t.id).then((senal) => {
       if (!senal || !mine() || !this._link) return;
       ANV_chat.start('pasajero', {
-        id: t.id, peer: t.conductor, nombre: t.conductorNombre, sub: [t.vehiculo, t.placa].filter(Boolean).join(' · '),
+        id: t.id, senal, peer: t.conductor, nombre: t.conductorNombre, sub: [t.vehiculo, t.placa].filter(Boolean).join(' · '),
         getPos: () => { const h = this.state.here; return h && { lat: h.ll[0], lng: h.ll[1], texto: h.label }; },
         onUnread: (unread) => this.setState({ unread })
       });
@@ -2218,7 +2220,7 @@ class Component extends DCLogic {
         const n = (t && t.intentos) || 0, malo = aceptado && n > 0 && t.codigoProbado !== code;
         return {
           showChat: R && !!s.senal && !!t && ['aceptado', 'en_curso'].includes(t.estado), unread: s.unread || '',
-          openChat: () => ANV_chat.open('pasajero'), openWhatsapp: () => ANV_chat.whatsapp('pasajero'),
+          openChat: () => ANV_chat.open('pasajero'), openCall: () => ANV_call.call('pasajero'), openWhatsapp: () => ANV_chat.whatsapp('pasajero'),
           showCode: aceptado && !!code, tripCode: code.split('').join(' '), codeDigits: code.split('').map((x) => ({ n: x })),
           codeDone: R && !!code && !!t && t.estado === 'en_curso',
           codeLocked: malo && n >= 5,
@@ -2358,7 +2360,7 @@ class Component extends DCLogic {
     ANV.tripSignal(id).then((senal) => {
       if (!senal || !mine()) return;
       ANV_chat.start('conductor', {
-        id, peer: trip.pasajero, nombre: trip.pasajeroNombre, sub: 'Tu pasajero · a ' + String(trip.destino.nombre).split(',')[0],
+        id, senal, peer: trip.pasajero, nombre: trip.pasajeroNombre, sub: 'Tu pasajero · a ' + String(trip.destino.nombre).split(',')[0],
         getPos: () => { const p = ANV.lastPosition(); return p && { lat: p.lat, lng: p.lng, texto: 'Ubicación de tu conductor' }; },
         onUnread: (unread) => this.setState({ unread })
       });
@@ -2503,7 +2505,7 @@ class Component extends DCLogic {
           if (c.length < 4) { if (c.length === 3) probar(c + k); else this.setState({ code: c + k, codeMsg: '' }); }
         };
         return {
-          showChat: R && !!s.senal, unread: s.unread || '', openChat: () => ANV_chat.open('conductor'),
+          showChat: R && !!s.senal, unread: s.unread || '', openChat: () => ANV_chat.open('conductor'), openCall: () => ANV_call.call('conductor'),
           showSenal: !!sen && s.leg < 2, senalHex: sen ? sen.hex : '', senalEmoji: sen ? sen.emoji : '',
           openSenal: () => ANV_senal.show('conductor', R ? s.senal : { animal: 0, color: 0 }, { titulo: 'Busco a ' + (R && t ? t.pasajeroNombre : 'Andrea'), texto: 'Tu app debe mostrar esta misma señal: ' + sen.nombre + '.' }),
           askCode: s.leg === 1 && (!R || !!s.senal), showTripCta: s.leg !== 1 || (R && !s.senal), codeOpen: !bloqueado, tripErr: s.onlineErr,
@@ -3115,7 +3117,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261222213622';
+  const CURRENT = '20261222221038';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

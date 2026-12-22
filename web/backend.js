@@ -5,6 +5,7 @@
 // - Con ?emulador=1 en la dirección usa los emuladores locales de Firebase (para probar sin costo).
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
 import './chat.js';
+import './llamada.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
@@ -474,6 +475,20 @@ if (ANV.real) {
     try { await addDoc(collection(db, 'trips', id, 'mensajes'), { ...m, de: ANV.user.uid, creado: serverTimestamp() }); return { ok: true }; }
     catch (e) { return { ok: false, error: e && e.code === 'permission-denied' ? 'El viaje terminó y el chat ya se cerró.' : 'No se pudo enviar. Inténtalo otra vez.' }; }
   };
+  // ---------- Llamadas: aquí solo se avisa y se acuerda la conexión; la voz va directa entre los celulares ----------
+  const call = (id, c) => doc(db, 'trips', id, 'llamadas', c);
+  ANV.watchCalls = (id, cb) => onSnapshot(collection(db, 'trips', id, 'llamadas'), (qs) => {
+    const l = [];
+    qs.forEach((d) => { const v = d.data({ serverTimestamps: 'estimate' }); l.push({ ...v, id: d.id, mio: v.de === ANV.user?.uid, hora: tms(v.creado), dur: v.contestado && v.terminado ? Math.max(0, (tms(v.terminado) - tms(v.contestado)) / 1000) : 0 }); });
+    cb(l.sort((a, b) => a.hora - b.hora));
+  }, (e) => console.warn('llamadas', e));
+  ANV.newCall = async (id, oferta) => {
+    try { const r = await addDoc(collection(db, 'trips', id, 'llamadas'), { de: ANV.user.uid, estado: 'sonando', oferta, creado: serverTimestamp() }); return { ok: true, id: r.id }; }
+    catch (e) { return { ok: false, error: e && e.code === 'permission-denied' ? 'Las llamadas no están disponibles en este viaje. Usa el chat.' : 'No se pudo llamar. Revisa tu internet.' }; }
+  };
+  ANV.answerCall = (id, c, respuesta) => updateDoc(call(id, c), { estado: 'en_curso', respuesta, contestado: serverTimestamp() }).then(() => ({ ok: true }), () => ({ ok: false }));
+  ANV.endCall = (id, c, motivo) => updateDoc(call(id, c), { estado: 'fin', motivo, terminado: serverTimestamp() }).catch(() => {});
+
   // campos: recibido, leido, escribiendo
   ANV.markChat = (id, campos) => setDoc(doc(db, 'trips', id, 'chat', ANV.user.uid), Object.fromEntries(campos.map((c) => [c, serverTimestamp()])), { merge: true }).catch(() => {});
   ANV.watchPeer = (id, uid, cb) => onSnapshot(doc(db, 'trips', id, 'chat', uid), (s) => { const v = s.data({ serverTimestamps: 'estimate' }) || {}; cb({ recibido: tms(v.recibido), leido: tms(v.leido), escribiendo: tms(v.escribiendo) }); }, () => {});
