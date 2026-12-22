@@ -9,5 +9,7 @@ window.ANAVRIN_FIREBASE = {
   projectId: 'anavrin-drive',
   storageBucket: 'anavrin-drive.firebasestorage.app',
   messagingSenderId: '916322667500',
-  appId: '1:916322667500:web:892ca12ead2f0ce6544ec9'
+  appId: '1:916322667500:web:892ca12ead2f0ce6544ec9',
+  // ID de cliente OAuth (público) para entrar con Google en iPhone sin perder el estado.
+  googleClientId: '916322667500-ceeak4c34deuofrn5t1sgbds401q01qv.apps.googleusercontent.com'
 };
