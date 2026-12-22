@@ -4,6 +4,7 @@
 //   viajes, calificaciones y panel de administrador.
 // - Con ?emulador=1 en la dirección usa los emuladores locales de Firebase (para probar sin costo).
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
+import './chat.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
@@ -11,7 +12,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, getDocs, serverTimestamp, Timestamp, limit
+  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, writeBatch
 } from 'firebase/firestore';
 
 const params = new URLSearchParams(location.search);
@@ -365,13 +366,26 @@ if (ANV.real) {
   ANV.lastPosition = () => lastPos;
 
   // ---------- Viajes ----------
+  // Número al azar de 0 a n-1, difícil de adivinar.
+  const azar = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  const nuevoCodigo = () => String(azar(10000)).padStart(4, '0');
   ANV.requestTrip = async (t) => {
     try {
       const nombre = (ANV.profile && ANV.profile.nombre || '').split(/\s+/)[0] || 'Pasajero';
-      const r = await addDoc(collection(db, 'trips'), {
+      // El viaje nace con su código (solo lo ve el pasajero) y su señal de encuentro (la ven los dos).
+      const r = doc(collection(db, 'trips')), b = writeBatch(db);
+      const datos = {
         pasajero: ANV.user.uid, pasajeroNombre: nombre, ciudad: t.ciudad, origen: t.origen, destino: t.destino,
         servicio: t.servicio, precio: t.precio, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp()
-      });
+      };
+      b.set(r, datos);
+      b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
+      b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
+      try { await b.commit(); } catch (e) {
+        // Si el servidor aún no tiene las reglas del código de viaje, el viaje se pide como antes, sin código ni chat.
+        if (e.code !== 'permission-denied') throw e;
+        await setDoc(r, datos);
+      }
       return { ok: true, id: r.id };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
   };
@@ -402,6 +416,62 @@ if (ANV.real) {
       return { ok: true };
     } catch (e) { return { ok: false, error: 'Otro conductor tomó este viaje.' }; }
   };
+  // Viaje sin terminar, para retomarlo si la app se cerró (por ejemplo, al ir a WhatsApp o a la cámara).
+  ANV.activeTrip = async (rol) => {
+    const max = { buscando: 15 * 60000, aceptado: 3 * 3600000, en_curso: 12 * 3600000 };
+    return (await ANV.myTrips(rol)).find((t) => max[t.estado] && Date.now() - (t.actualizado?.toMillis?.() || 0) < max[t.estado]) || null;
+  };
+
+  // ---------- Código de viaje y señal de encuentro ----------
+  const priv = (id, k) => doc(db, 'trips', id, 'privado', k);
+  const dataOf = (s) => (s.exists() ? s.data() : null);
+  ANV.watchCode = (id, cb) => onSnapshot(priv(id, 'codigo'), (s) => cb((dataOf(s) || {}).codigo || ''), () => cb(''));
+  ANV.tripSignal = async (id) => { try { return dataOf(await getDoc(priv(id, 'senal'))); } catch (e) { return null; } };
+  ANV.newCode = async (id) => {
+    try {
+      const b = writeBatch(db);
+      b.set(priv(id, 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
+      b.update(doc(db, 'trips', id), { intentos: 0, codigoProbado: '', actualizado: serverTimestamp() });
+      await b.commit();
+      return { ok: true };
+    } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
+  };
+  ANV.arrived = (id) => updateDoc(doc(db, 'trips', id), { llego: true, actualizado: serverTimestamp() }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
+  // El conductor escribe el código: primero queda contado el intento y luego el servidor decide si inicia el viaje.
+  ANV.startTrip = async (trip, codigo) => {
+    const ref = doc(db, 'trips', trip.id), n = (trip.intentos || 0) + 1;
+    if (n > 5) return { ok: false, locked: true };
+    try {
+      await updateDoc(ref, { intentos: n, codigoProbado: codigo, actualizado: serverTimestamp() });
+    } catch (e) { return { ok: false, error: 'No se pudo comprobar el código. Revisa tu internet e inténtalo otra vez.' }; }
+    try {
+      await updateDoc(ref, { estado: 'en_curso', actualizado: serverTimestamp() });
+      return { ok: true };
+    } catch (e) {
+      if (e && e.code !== 'permission-denied') return { ok: false, error: 'No se pudo iniciar el viaje. Revisa tu internet e inténtalo otra vez.' };
+      return n >= 5 ? { ok: false, locked: true } : { ok: false, error: 'Código incorrecto. Te quedan ' + (5 - n) + (n === 4 ? ' intento.' : ' intentos.') };
+    }
+  };
+
+  // ---------- WhatsApp del conductor (solo si él lo acepta) ----------
+  ANV.shareWhatsapp = (id, on) => (on ? setDoc(priv(id, 'contacto'), { whatsapp: ANV.phone() }) : deleteDoc(priv(id, 'contacto'))).catch((e) => console.warn('whatsapp', e));
+  ANV.watchContact = (id, cb) => onSnapshot(priv(id, 'contacto'), (s) => cb((dataOf(s) || {}).whatsapp || ''), () => cb(''));
+
+  // ---------- Chat del viaje ----------
+  const tms = (t) => (t && t.toMillis ? t.toMillis() : 0);
+  ANV.watchMessages = (id, cb) => onSnapshot(query(collection(db, 'trips', id, 'mensajes')), { includeMetadataChanges: true }, (qs) => {
+    const l = [];
+    qs.forEach((d) => { const v = d.data({ serverTimestamps: 'estimate' }); l.push({ ...v, id: d.id, mio: v.de === ANV.user?.uid, hora: tms(v.creado), enviando: d.metadata.hasPendingWrites }); });
+    cb(l.sort((a, b) => a.hora - b.hora));
+  }, (e) => console.warn('chat', e));
+  ANV.sendMessage = async (id, m) => {
+    try { await addDoc(collection(db, 'trips', id, 'mensajes'), { ...m, de: ANV.user.uid, creado: serverTimestamp() }); return { ok: true }; }
+    catch (e) { return { ok: false, error: e && e.code === 'permission-denied' ? 'El viaje terminó y el chat ya se cerró.' : 'No se pudo enviar. Inténtalo otra vez.' }; }
+  };
+  // campos: recibido, leido, escribiendo
+  ANV.markChat = (id, campos) => setDoc(doc(db, 'trips', id, 'chat', ANV.user.uid), Object.fromEntries(campos.map((c) => [c, serverTimestamp()])), { merge: true }).catch(() => {});
+  ANV.watchPeer = (id, uid, cb) => onSnapshot(doc(db, 'trips', id, 'chat', uid), (s) => { const v = s.data({ serverTimestamps: 'estimate' }) || {}; cb({ recibido: tms(v.recibido), leido: tms(v.leido), escribiendo: tms(v.escribiendo) }); }, () => {});
+
   ANV.setTripState = (id, estado) => updateDoc(doc(db, 'trips', id), { estado, actualizado: serverTimestamp() }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.publicOf = async (uid) => { try { const s = await getDoc(doc(db, 'public', uid)); return s.exists() ? s.data() : null; } catch (e) { return null; } };
 

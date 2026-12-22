@@ -9,6 +9,10 @@ rules_version = '2';
 // - "google" refleja si Google está vinculado de verdad.
 // - Un conductor nunca puede aprobarse a sí mismo: solo un administrador (admins/{uid}) cambia el estado.
 // - Solo conductores aprobados publican su ubicación y ven pedidos de viaje.
+// - Código de viaje: solo lo lee el pasajero. El conductor lo escribe en el viaje (máximo 5 intentos) y sin
+//   el código correcto no puede iniciarlo. La señal de encuentro la ven los dos.
+// - Chat del viaje: solo pasajero y conductor, y solo se escribe mientras el viaje está activo.
+// - El celular del pasajero nunca se guarda en el viaje. El del conductor, solo si él acepta WhatsApp.
 // - Calificaciones: solo los dos participantes de un viaje terminado, una vez cada uno.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
 service cloud.firestore {
@@ -164,10 +168,39 @@ service cloud.firestore {
         && shortText(request.resource.data.placa, 10)
         && request.resource.data.actualizado == request.time;
 
-      // El conductor del viaje avanza: aceptado → en_curso → terminado.
+      // El conductor avisa que llegó al punto de recogida.
+      allow update: if signedIn() && resource.data.get('conductor', null) == me()
+        && resource.data.estado == 'aceptado'
+        && changed().hasOnly(['llego', 'actualizado'])
+        && request.resource.data.llego == true
+        && request.resource.data.actualizado == request.time;
+
+      // El conductor escribe el código que le dice el pasajero. Cada intento queda contado: máximo 5.
+      allow update: if signedIn() && resource.data.get('conductor', null) == me()
+        && resource.data.estado == 'aceptado'
+        && changed().hasOnly(['intentos', 'codigoProbado', 'actualizado'])
+        && request.resource.data.intentos == resource.data.get('intentos', 0) + 1
+        && request.resource.data.intentos <= 5
+        && request.resource.data.codigoProbado is string && request.resource.data.codigoProbado.matches('^[0-9]{4}$')
+        && request.resource.data.actualizado == request.time;
+
+      // El pasajero vuelve a habilitar los intentos (la app cambia el código al mismo tiempo).
+      allow update: if signedIn() && resource.data.pasajero == me()
+        && resource.data.estado == 'aceptado'
+        && changed().hasOnly(['intentos', 'codigoProbado', 'actualizado'])
+        && request.resource.data.intentos == 0
+        && request.resource.data.codigoProbado == ''
+        && request.resource.data.actualizado == request.time;
+
+      // El conductor del viaje avanza: aceptado → en_curso (con el código correcto) → terminado.
+      // Un viaje sin código guardado viene de una versión anterior de la app y se inicia como antes.
+      function codigoPath() { return /databases/$(database)/documents/trips/$(tripId)/privado/codigo; }
+      function codigoOk() {
+        return !exists(codigoPath()) || get(codigoPath()).data.codigo == resource.data.get('codigoProbado', '');
+      }
       allow update: if signedIn() && resource.data.get('conductor', null) == me()
         && changed().hasOnly(['estado', 'actualizado'])
-        && ((resource.data.estado == 'aceptado' && request.resource.data.estado == 'en_curso')
+        && ((resource.data.estado == 'aceptado' && request.resource.data.estado == 'en_curso' && codigoOk())
             || (resource.data.estado == 'en_curso' && request.resource.data.estado == 'terminado'))
         && request.resource.data.actualizado == request.time;
 
@@ -179,6 +212,72 @@ service cloud.firestore {
         && request.resource.data.actualizado == request.time;
 
       allow delete: if isAdmin();
+
+      function viaje() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+      function esPasajero() { return viaje().pasajero == me(); }
+      function esConductor() { return viaje().get('conductor', null) == me(); }
+      function activo() { return viaje().estado in ['aceptado', 'en_curso']; }
+
+      // Código de viaje: el conductor nunca lo puede leer.
+      match /privado/codigo {
+        allow read: if signedIn() && esPasajero();
+        allow create, update: if signedIn()
+          && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.pasajero == me()
+          && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.estado in ['buscando', 'aceptado']
+          && request.resource.data.keys().hasOnly(['codigo', 'creado'])
+          && request.resource.data.codigo is string && request.resource.data.codigo.matches('^[0-9]{4}$')
+          && request.resource.data.creado == request.time;
+      }
+
+      // Señal de encuentro (animal y color): la ven los dos para reconocerse.
+      match /privado/senal {
+        allow read: if signedIn() && (esPasajero() || esConductor());
+        allow create: if signedIn()
+          && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.pasajero == me()
+          && request.resource.data.keys().hasOnly(['animal', 'color'])
+          && request.resource.data.animal is int && request.resource.data.animal >= 0 && request.resource.data.animal < 12
+          && request.resource.data.color is int && request.resource.data.color >= 0 && request.resource.data.color < 6;
+      }
+
+      // WhatsApp del conductor: lo comparte solo si quiere y el pasajero lo ve solo durante el viaje.
+      match /privado/contacto {
+        allow read: if signedIn() && (esConductor() || (esPasajero() && activo()));
+        allow create, update: if signedIn() && esConductor() && activo()
+          && phone() != null
+          && request.resource.data.keys().hasOnly(['whatsapp'])
+          && request.resource.data.whatsapp == phone();
+        allow delete: if signedIn() && esConductor();
+      }
+
+      // Mensajes del chat. No se editan ni se borran. El administrador los lee si hay un reclamo.
+      match /mensajes/{msgId} {
+        function validMsg(d) {
+          return d.keys().hasOnly(['de', 'tipo', 'texto', 'data', 'dur', 'lat', 'lng', 'creado'])
+            && d.de == me() && d.creado == request.time
+            && (!('texto' in d) || shortText(d.texto, 1000))
+            && ((d.tipo == 'texto' && d.keys().hasOnly(['de', 'tipo', 'texto', 'creado']) && 'texto' in d)
+              || (d.tipo == 'foto' && d.keys().hasOnly(['de', 'tipo', 'texto', 'data', 'creado'])
+                  && d.data is string && d.data.size() < 900000 && d.data.matches('^data:image/jpeg;base64,.*'))
+              || (d.tipo == 'audio' && d.keys().hasOnly(['de', 'tipo', 'data', 'dur', 'creado'])
+                  && d.data is string && d.data.size() < 900000 && d.data.matches('^data:audio/.*')
+                  && d.dur is number && d.dur > 0 && d.dur <= 61)
+              || (d.tipo == 'ubicacion' && d.keys().hasOnly(['de', 'tipo', 'texto', 'lat', 'lng', 'creado'])
+                  && d.lat is number && d.lat >= -90 && d.lat <= 90 && d.lng is number && d.lng >= -180 && d.lng <= 180));
+        }
+        allow read: if signedIn() && (esPasajero() || esConductor() || isAdmin());
+        allow create: if signedIn() && activo() && (esPasajero() || esConductor()) && validMsg(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      // Entregado, leído y "escribiendo…" de cada participante.
+      match /chat/{uid} {
+        allow read: if signedIn() && (esPasajero() || esConductor());
+        allow create, update: if signedIn() && uid == me() && activo() && (esPasajero() || esConductor())
+          && request.resource.data.keys().hasOnly(['recibido', 'leido', 'escribiendo'])
+          && (!('recibido' in request.resource.data) || request.resource.data.recibido is timestamp)
+          && (!('leido' in request.resource.data) || request.resource.data.leido is timestamp)
+          && (!('escribiendo' in request.resource.data) || request.resource.data.escribiendo is timestamp);
+      }
 
       // Calificaciones en ambos sentidos: el documento se llama como quien califica.
       match /ratings/{raterId} {
