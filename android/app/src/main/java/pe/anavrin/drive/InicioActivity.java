@@ -16,7 +16,8 @@ public class InicioActivity extends LauncherActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Si Android recreó la pantalla, el aviso anterior sigue abierto y su respuesta llegará igual.
-        if (isFinishing() || savedInstanceState != null || shouldLaunchImmediately()) return;
+        if (isFinishing() || savedInstanceState != null) return;
+        if (shouldLaunchImmediately()) { SenalGps.buscar(this, null); return; }
         startActivityForResult(new Intent(this, ActivarUbicacionActivity.class), PEDIR_UBICACION);
     }
 
