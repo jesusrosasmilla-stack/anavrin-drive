@@ -35,7 +35,7 @@ const CSS = `
 .ll-b button[aria-pressed=true]{background:#fff;color:#111}.ll-b .r{background:#e5322d}.ll-b .v{background:#1e9e4a}
 .ll-b.in{gap:44px}.ll-b.in button{width:74px;height:74px}
 .ll-tx{position:relative;z-index:2;min-height:44px;padding:0 18px!important;border-radius:999px;background:rgba(255,255,255,.14);font-size:14.500px!important;margin-bottom:10px}
-.ll-pi{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3050;border:none;border-radius:999px;background:#1e9e4a;color:#fff;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;font-size:15px;font-weight:650;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.ll-pi{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:3050;border:none;border-radius:999px;background:#1e9e4a;color:#fff;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;font-size:15px;font-weight:650;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .ll-av2{position:absolute;left:16px;right:16px;top:14px;z-index:3350;background:#1c1c1e;color:#fff;border-radius:16px;padding:13px 16px;font-size:14.500px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){.ll.sona .ll-av{animation:none}}
 `;
