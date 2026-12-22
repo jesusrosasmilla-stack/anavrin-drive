@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, writeBatch } from 'firebase/firestore';
 
 let env;
 const PHONE = { ana: '+51987654321', luis: '+51912345678' };
@@ -107,4 +107,88 @@ test('conductor: ficha completa y documentos privados', async () => {
   // Ya aprobado, no puede cambiar sus documentos.
   await assertSucceeds(updateDoc(doc(db('jefe'), 'drivers/luis'), { estado: 'Aprobado', revisado: serverTimestamp(), revisadoPor: 'jefe' }));
   await assertFails(setDoc(doc(luis, 'drivers/luis/docs/dniFrente'), FOTO()));
+});
+
+// ---------- Código de viaje, señal y chat ----------
+const VIAJE = { pasajero: 'ana', pasajeroNombre: 'Ana', ciudad: 'Lima', origen: { lat: -12.1, lng: -77, nombre: 'Pardo' }, destino: { lat: -12.2, lng: -77.1, nombre: 'Larcomar' }, servicio: 'Go', precio: 14, estado: 'buscando' };
+const conCodigo = (estado, extra = {}) => seed((d) => Promise.all([
+  setDoc(doc(d, 'drivers/luis'), { estado: 'Aprobado' }), setDoc(doc(d, 'drivers/otro'), { estado: 'Aprobado' }), setDoc(doc(d, 'users/ana'), { nombre: 'Ana' }),
+  setDoc(doc(d, 'trips/t1'), { ...VIAJE, estado, ...(estado === 'buscando' ? {} : { conductor: 'luis' }), ...extra }),
+  setDoc(doc(d, 'trips/t1/privado/codigo'), { codigo: '6849' }), setDoc(doc(d, 'trips/t1/privado/senal'), { animal: 1, color: 2 })
+]));
+const ya = () => ({ actualizado: serverTimestamp() });
+
+test('el viaje nace con su código y su señal en un solo paso', async () => {
+  await seed((d) => setDoc(doc(d, 'users/ana'), { nombre: 'Ana' }));
+  const crear = (uid, codigo) => { const d = db(uid), b = writeBatch(d); b.set(doc(d, 'trips/n1'), { ...VIAJE, creado: serverTimestamp(), ...ya() }); b.set(doc(d, 'trips/n1/privado/codigo'), { codigo, creado: serverTimestamp() }); b.set(doc(d, 'trips/n1/privado/senal'), { animal: 3, color: 1 }); return b.commit(); };
+  await assertFails(crear('ana', '12'));
+  await assertFails(crear('luis', '1234'));
+  await assertSucceeds(crear('ana', '1234'));
+});
+
+test('código: el conductor no lo lee ni inicia sin él; máximo 5 intentos', async () => {
+  await conCodigo('aceptado');
+  const luis = db('luis'), t = (d) => doc(d, 'trips/t1');
+  await assertSucceeds(getDoc(doc(db('ana'), 'trips/t1/privado/codigo')));
+  for (const u of ['luis', 'otro']) await assertFails(getDoc(doc(db(u), 'trips/t1/privado/codigo')));
+  await assertFails(setDoc(doc(luis, 'trips/t1/privado/codigo'), { codigo: '1111', creado: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(luis, 'trips/t1/privado/senal')));
+  await assertFails(getDoc(doc(db('otro'), 'trips/t1/privado/senal')));
+  await assertFails(updateDoc(t(luis), { estado: 'en_curso', ...ya() }));
+  await assertFails(updateDoc(t(luis), { estado: 'en_curso', codigoProbado: '6849', ...ya() }));
+  await assertSucceeds(updateDoc(t(luis), { intentos: 1, codigoProbado: '0000', ...ya() }));
+  await assertFails(updateDoc(t(luis), { estado: 'en_curso', ...ya() }));
+  await assertFails(updateDoc(t(luis), { intentos: 1, codigoProbado: '0001', ...ya() })); // cada intento cuenta
+  await assertFails(updateDoc(t(luis), { intentos: 0, codigoProbado: '', ...ya() })); // no puede reiniciarlos
+  for (let n = 2; n <= 5; n++) await assertSucceeds(updateDoc(t(luis), { intentos: n, codigoProbado: '000' + n, ...ya() }));
+  await assertFails(updateDoc(t(luis), { intentos: 6, codigoProbado: '6849', ...ya() }));
+  const ana = db('ana'), b = writeBatch(ana);
+  b.set(doc(ana, 'trips/t1/privado/codigo'), { codigo: '7070', creado: serverTimestamp() }); b.update(t(ana), { intentos: 0, codigoProbado: '', ...ya() });
+  await assertSucceeds(b.commit());
+  await assertSucceeds(updateDoc(t(luis), { llego: true, ...ya() }));
+  await assertSucceeds(updateDoc(t(luis), { intentos: 1, codigoProbado: '7070', ...ya() }));
+  await assertFails(updateDoc(t(db('otro')), { estado: 'en_curso', ...ya() }));
+  await assertSucceeds(updateDoc(t(luis), { estado: 'en_curso', ...ya() }));
+});
+
+test('chat: solo los dos del viaje, solo mientras está activo, y nadie edita', async () => {
+  await conCodigo('buscando');
+  const M = (de, m) => ({ de, creado: serverTimestamp(), ...m }), hola = { tipo: 'texto', texto: 'Hola' };
+  const env1 = (uid, m, de = uid) => addDoc(collection(db(uid), 'trips/t1/mensajes'), M(de, m));
+  await assertFails(env1('ana', hola)); // todavía no hay conductor
+  await assertFails(getDocs(collection(db('luis'), 'trips/t1/mensajes')));
+  await seed((d) => updateDoc(doc(d, 'trips/t1'), { estado: 'aceptado', conductor: 'luis' }));
+  await assertSucceeds(env1('ana', hola)); await assertSucceeds(env1('luis', hola));
+  await assertFails(env1('otro', hola)); await assertFails(env1('luis', hola, 'ana'));
+  await assertFails(env1('ana', { tipo: 'texto', texto: 'x'.repeat(1001) }));
+  await assertSucceeds(env1('ana', { tipo: 'foto', data: 'data:image/jpeg;base64,' + 'A'.repeat(400000), texto: 'Mi puerta' }));
+  await assertFails(env1('ana', { tipo: 'foto', data: 'data:text/html;base64,PGgxPg==' }));
+  await assertSucceeds(env1('luis', { tipo: 'audio', data: 'data:audio/webm;base64,AAAA', dur: 3.2 }));
+  await assertFails(env1('luis', { tipo: 'audio', data: 'data:audio/webm;base64,AAAA', dur: 300 }));
+  await assertSucceeds(env1('ana', { tipo: 'ubicacion', lat: -12.1, lng: -77, texto: 'Mi ubicación' }));
+  await assertFails(env1('ana', { tipo: 'ubicacion', lat: 'a', lng: -77 }));
+  await assertSucceeds(getDocs(collection(db('ana'), 'trips/t1/mensajes')));
+  await assertFails(getDocs(collection(db('otro'), 'trips/t1/mensajes')));
+  const m = await env1('ana', hola);
+  await assertFails(updateDoc(doc(db('ana'), m.path), { texto: 'otro' }));
+  await assertSucceeds(setDoc(doc(db('ana'), 'trips/t1/chat/ana'), { leido: serverTimestamp() }, { merge: true }));
+  await assertFails(setDoc(doc(db('luis'), 'trips/t1/chat/ana'), { leido: serverTimestamp() }, { merge: true }));
+  await seed((d) => updateDoc(doc(d, 'trips/t1'), { estado: 'terminado' }));
+  await assertFails(env1('luis', hola));
+});
+
+test('WhatsApp: solo el número verificado del conductor, si él lo comparte y durante el viaje', async () => {
+  await conCodigo('aceptado');
+  const c = (u) => doc(db(u), 'trips/t1/privado/contacto');
+  await assertFails(setDoc(c('luis'), { whatsapp: '+51900000000' }));
+  await assertFails(setDoc(c('ana'), { whatsapp: PHONE.ana }));
+  await assertSucceeds(setDoc(c('luis'), { whatsapp: PHONE.luis }));
+  await assertSucceeds(getDoc(c('ana'))); await assertFails(getDoc(c('otro')));
+  await seed((d) => updateDoc(doc(d, 'trips/t1'), { estado: 'terminado' }));
+  await assertFails(getDoc(c('ana')));
+});
+
+test('un viaje de una versión anterior, sin código, se inicia como antes', async () => {
+  await seed((d) => Promise.all([setDoc(doc(d, 'drivers/luis'), { estado: 'Aprobado' }), setDoc(doc(d, 'trips/v'), { ...VIAJE, estado: 'aceptado', conductor: 'luis' })]));
+  await assertSucceeds(updateDoc(doc(db('luis'), 'trips/v'), { estado: 'en_curso', ...ya() }));
 });
