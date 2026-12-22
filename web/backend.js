@@ -454,7 +454,13 @@ if (ANV.real) {
   };
 
   // ---------- WhatsApp del conductor (solo si él lo acepta) ----------
-  ANV.shareWhatsapp = (id, on) => (on ? setDoc(priv(id, 'contacto'), { whatsapp: ANV.phone() }) : deleteDoc(priv(id, 'contacto'))).catch((e) => console.warn('whatsapp', e));
+  ANV.shareWhatsapp = async (id, on) => {
+    const guardar = () => (on ? setDoc(priv(id, 'contacto'), { whatsapp: ANV.phone() }) : deleteDoc(priv(id, 'contacto')));
+    try {
+      // Si la sesión es de antes de vincular el celular, el servidor aún no lo reconoce: se renueva y se repite una vez.
+      await guardar().catch(async (e) => { if (e.code !== 'permission-denied') throw e; await auth.currentUser.getIdToken(true); await guardar(); });
+    } catch (e) { console.warn('whatsapp', e); }
+  };
   ANV.watchContact = (id, cb) => onSnapshot(priv(id, 'contacto'), (s) => cb((dataOf(s) || {}).whatsapp || ''), () => cb(''));
 
   // ---------- Chat del viaje ----------
