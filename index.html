@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261222161003"></script>
-<script src="vendor/anv-backend.js?v=20261222161003"></script>
+<script src="config.js?v=20261222192810"></script>
+<script src="vendor/anv-backend.js?v=20261222192810"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -424,7 +424,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{goPlan}}" style="flex: 1; display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; background: none; color: #000000; font-size: 17px; font-weight: 600; text-align: left; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>¿A dónde vas?</button>
 <button onClick="{{goPlanLater}}" style="display: flex; align-items: center; gap: 6px; min-height: 42px; border: none; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Más tarde</button>
 </div>
-<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span>{{hereMsg}}</span></div></sc-if>
+<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><button onClick="{{locateMe}}" style="width: 100%; border: none; text-align: left; display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span role="status">{{hereMsg}}</span></button></sc-if>
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; flex: none"><span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Sugerencias</span><button onClick="{{goServices}}" style="border: none; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: #000000">Ver todo</button></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px">
 <sc-for list="{{homeShortcuts}}" as="c" hint-placeholder-count="4">
@@ -445,7 +445,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{useMyLocationHome}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; font-size: 13px; font-weight: 600; color: #000000">{{homeLocLabel}}</button>
 <button onClick="{{openInbox}}" style="flex: 1; min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; font-size: 13px; font-weight: 600; color: #000000">✉ Bandeja de entrada</button>
 </div>
-<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span>{{hereMsg}}</span></div></sc-if>
+<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><button onClick="{{locateMe}}" style="width: 100%; border: none; text-align: left; display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span role="status">{{hereMsg}}</span></button></sc-if>
 <div role="tablist" style="display: flex; gap: 6px; flex: none">
 <sc-for list="{{homeKinds}}" as="c" hint-placeholder-count="2"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="flex: 1; min-height: 42px; border: none; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 600">{{c.label}}</button></sc-for>
 </div>
@@ -506,7 +506,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <sc-if value="{{showDemo}}" hint-placeholder-val="{{ true }}"><button onClick="{{addStop}}" aria-label="Agregar parada" style="align-self: center; width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; font-size: 22px; font-weight: 700; color: #000000; flex: none">+</button></sc-if>
 </div>
-<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span>{{hereMsg}}</span></div></sc-if>
+<sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><button onClick="{{locateMe}}" style="width: 100%; border: none; text-align: left; display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span role="status">{{hereMsg}}</span></button></sc-if>
 <div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; flex: none">
 <sc-for list="{{saveChips}}" as="k" hint-placeholder-count="3"><button onClick="{{k.go}}" style="flex: none; display: flex; align-items: center; gap: 8px; min-height: 42px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 14px 0 12px; font-size: 14px; font-weight: 600; color: #000000; max-width: 210px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.label}}</span></button></sc-for>
 </div>
@@ -860,6 +860,19 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{t.go}}" aria-current="{{t.current}}" style="flex: 1; min-height: 50px; border: none; background: none; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: {{t.weight}}; letter-spacing: 0.01em"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{t.sw}}" aria-hidden="true"><path d="{{t.icon}}"></path></svg>{{t.label}}</button>
 </sc-for>
 </nav>
+</sc-if>
+<!-- ================= ACTIVAR UBICACIÓN ================= -->
+<sc-if value="{{gpsAsk}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 2000; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end">
+<div role="dialog" aria-modal="true" aria-labelledby="gps-title" style="width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 26px 20px 22px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: #E8F0FA; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F5FAD" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.6"></circle></svg></span>
+<h2 id="gps-title" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em">{{gpsTitle}}</h2>
+<span style="font-size: 15px; line-height: 1.4; color: #6E6E73">La usamos para que tu conductor llegue justo a donde estás.</span>
+<span role="status" style="width: 100%; box-sizing: border-box; background: #F2F2F7; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.4; text-align: left">{{gpsHelp}}</span>
+<button onClick="{{gpsGo}}" style="width: 100%; min-height: 54px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-size: 17px; font-weight: 600; margin-top: 4px">{{gpsBtn}}</button>
+<button onClick="{{gpsClose}}" style="width: 100%; min-height: 44px; border: none; background: none; color: #000000; font-size: 15px; font-weight: 600">Ahora no</button>
+</div>
+</div>
 </sc-if>
 </div></template>
 <style>
@@ -1249,11 +1262,12 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
     this._nombre = ''; this._apellido = '';
+    this.watchGps();
     // Versión real: si ya hay sesión con cuenta de pasajero, entra directo al inicio.
     if (window.ANV && ANV.real) {
       ANV.ready.then(() => {
@@ -1326,6 +1340,39 @@ class Component extends DCLogic {
     if (p && typeof p === 'object' && p.screen === 'activity' && window.ANV && ANV.real) ANV.myTrips('pasajero').then((l) => super.setState({ myTrips: l }));
     if (p && typeof p === 'object' && p.screen === 'home' && !this._autoLoc) { this._autoLoc = true; setTimeout(() => this.locate(false), 0); }
   }
+  // Cada vez que la persona vuelve a la app revisamos la ubicación; si está apagada, se la volvemos a pedir.
+  watchGps() {
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      const s = this.state;
+      if (s.screen !== 'home' && !s.gpsAsk) return;
+      if (s.here && !s.gpsAsk && Date.now() - hiddenAt < 30000) return;
+      this._gpsRetries = 0;
+      this.locate(false);
+    });
+    // Dentro de la app, encender el GPS desde la barra de Android no oculta la página: solo le devuelve el foco.
+    // Con tope de intentos, para no repetir avisos del sistema sin fin.
+    window.addEventListener('focus', () => {
+      const tapped = this._gpsTap; this._gpsTap = false;
+      if (!this.state.gpsAsk || !this.inApp()) return;
+      if (!tapped && (this.state.gpsAsk !== 'off' || (this._gpsRetries || 0) >= 5)) return;
+      this._gpsRetries = (this._gpsRetries || 0) + 1;
+      this.locate(false);
+    });
+  }
+  inApp() { return new URLSearchParams(location.search).get('fuente') === 'app'; }
+  // La app de Android desde la 1.1.0 abre la web con gps=1: sabe mostrar el aviso del sistema para encender el GPS.
+  nativeGps() { return this.inApp() && new URLSearchParams(location.search).get('gps') === '1'; }
+  askGps() {
+    this._gpsRetries = 0;
+    if (this.nativeGps()) {
+      this._gpsTap = true;
+      location.href = 'intent://ubicacion#Intent;scheme=anavrindrive;package=pe.anavrin.drive;end';
+      return;
+    }
+    this.locate(true);
+  }
   // Ubicación real del pasajero para el punto de recogida (GPS del celular).
   // manual = true cuando la persona toca "Usar mi ubicación": entonces sí mostramos los avisos.
   locate(manual) {
@@ -1335,16 +1382,17 @@ class Component extends DCLogic {
     this.setState({ hereBusy: true, hereMsg: manual ? 'Buscando tu ubicación…' : '' });
     const fail = (e) => {
       const denied = e && e.code === 1;
-      this.setState({ hereBusy: false, hereMsg: denied
-        ? 'ANAVRIN no tiene permiso de ubicación. Actívalo en Ajustes › Aplicaciones › ANAVRIN DRIVE › Permisos › Ubicación (o en el candado de la barra del navegador) y toca "Ubicarme".'
-        : 'No pudimos ubicarte. Enciende el GPS (Ubicación) del celular y toca "Ubicarme".' });
+      const ask = manual || this.state.gpsAsk || this.state.screen === 'home';
+      this.setState({ hereBusy: false, gpsAsk: ask ? (denied ? 'denied' : 'off') : '', hereMsg: denied
+        ? 'ANAVRIN no tiene permiso de ubicación. Toca aquí para activarlo.'
+        : 'No pudimos ubicarte. Toca aquí para activar tu ubicación.' });
     };
-    navigator.geolocation.getCurrentPosition((pos) => {
+    const found = (pos) => {
       const ll = [pos.coords.latitude, pos.coords.longitude];
       const ct = nearestCity(ll[0], ll[1]);
       const cityChange = ct.name !== this.state.city ? { city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll } : {};
       if (cityChange.city && window.ANV && ANV.real) ANV.setCity(ct.name);
-      this.setState({ hereBusy: false, hereMsg: '', here: { ll, label: 'Tu ubicación actual', acc: Math.round(pos.coords.accuracy || 0) }, pq: null, ...cityChange });
+      this.setState({ hereBusy: false, hereMsg: '', gpsAsk: '', here: { ll, label: 'Tu ubicación actual', acc: Math.round(pos.coords.accuracy || 0) }, pq: null, ...cityChange });
       // Nombre de la calle (OpenStreetMap). Si falla, queda "Tu ubicación actual".
       fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + ll[0] + '&lon=' + ll[1])
         .then((r) => r.json()).then((j) => {
@@ -1355,7 +1403,12 @@ class Component extends DCLogic {
           const h = this.state.here;
           if (label && h && h.ll === ll) this.setState({ here: { ...h, label } });
         }).catch(() => {});
-    }, fail, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    };
+    // Bajo techo el GPS puede tardar: antes de decir que está apagado, probamos con wifi y antenas.
+    navigator.geolocation.getCurrentPosition(found, (e) => {
+      if (e && e.code === 1) return fail(e);
+      navigator.geolocation.getCurrentPosition(found, fail, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   }
   // Después de entrar (SMS o Google), decide a qué pantalla ir.
   afterLogin() {
@@ -1904,7 +1957,16 @@ class Component extends DCLogic {
       themeNote: s.theme === 'auto' ? (darkOn ? 'Ahora oscuro, como tu celular' : 'Ahora claro, como tu celular') : (darkOn ? 'Siempre oscuro' : 'Siempre claro'),
       cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
       cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
-      pickupLabel: s.here ? s.here.label : city.pickupLabel, pickupSub: s.here ? (s.here.manual ? 'Recogida elegida por ti' : 'Recogida en tu ubicación (GPS)') : 'Punto de referencia: aún no tenemos tu ubicación', hereOk: !!s.here, hereNo: !s.here, hereMsg: s.hereMsg, homeLocLabel: s.hereBusy ? 'Buscando…' : (s.here ? '✓ Ubicación activada' : '◎ Usar mi ubicación'), hereBtn: s.hereBusy ? 'Buscando…' : (s.here ? (s.here.manual ? 'Usar GPS' : 'Actualizar') : 'Ubicarme'), locateMe: () => this.locate(true), hospitalName: city.hospital.name,
+      pickupLabel: s.here ? s.here.label : city.pickupLabel, pickupSub: s.here ? (s.here.manual ? 'Recogida elegida por ti' : 'Recogida en tu ubicación (GPS)') : 'Punto de referencia: aún no tenemos tu ubicación', hereOk: !!s.here, hereNo: !s.here, hereMsg: s.hereMsg, homeLocLabel: s.hereBusy ? 'Buscando…' : (s.here ? '✓ Ubicación activada' : '◎ Usar mi ubicación'), hereBtn: s.hereBusy ? 'Buscando…' : (s.here ? (s.here.manual ? 'Usar GPS' : 'Actualizar') : 'Ubicarme'), locateMe: () => this.locate(true),
+      gpsAsk: s.gpsAsk, gpsGo: () => this.askGps(), gpsClose: () => this.setState({ gpsAsk: '' }),
+      gpsTitle: s.gpsAsk === 'denied' ? 'Permite tu ubicación' : 'Activa tu ubicación',
+      gpsHelp: s.gpsAsk === 'denied'
+        ? (this.nativeGps() ? 'ANAVRIN no tiene permiso para ver tu ubicación. Toca el botón y elige "Permitir".'
+          : this.inApp() ? 'En tu celular entra a Ajustes › Aplicaciones › ANAVRIN DRIVE › Permisos › Ubicación y elige "Permitir". Luego vuelve aquí.'
+            : 'Toca el candado junto a la dirección de la página, permite la Ubicación y vuelve a intentar.')
+        : (this.nativeGps() ? 'El GPS de tu celular parece apagado. Toca el botón para encenderlo.'
+          : 'Desliza hacia abajo la barra superior de tu celular, enciende "Ubicación" y vuelve a intentar.'),
+      gpsBtn: s.hereBusy ? 'Buscando tu ubicación…' : (this.nativeGps() ? 'Activar ubicación' : 'Ya la activé, ubicarme'), hospitalName: city.hospital.name,
       loginPhone: s.phone ? '+51 ' + fmtPhone(s.phone) + ' ✓' : (R ? 'Vincular (opcional)' : 'Sin número'),
       linkPhoneAcct: () => { if (!R || (window.ANV && ANV.phone())) return; this.setState({ screen: 'welcome', phoneMode: true, linkingPhone: true, phone: '', otp: '', authErr: '' }); }, loginGoogle: (R ? ANV.hasGoogle() : s.google) ? 'Vinculado' : 'Vincular', toggleGoogleAcct: () => { if (R) { if (!ANV.hasGoogle()) ANV.google().then((r) => this.setState({ google: ANV.hasGoogle(), authErr: r.ok ? '' : r.error })); return; } this.setState({ google: !s.google }); if (s.regId) REG.upsert({ id: s.regId, google: !s.google }); },
       detailBack: () => {
@@ -2853,7 +2915,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261222161003';
+  const CURRENT = '20261222192810';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

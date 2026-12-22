@@ -4,7 +4,7 @@
 plugins { id 'com.android.application' }
 
 def host = 'jesusrosasmilla-stack.github.io'
-def startPath = '/anavrin-drive/?fuente=app'
+def startPath = '/anavrin-drive/?fuente=app&gps=1'
 def vCode = (System.getenv('VERSION_CODE') ?: '1') as int
 def vName = System.getenv('VERSION_NAME') ?: '1.0.0'
 
@@ -48,4 +48,5 @@ android {
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
     implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.1'
+    implementation 'com.google.android.gms:play-services-location:21.3.0' // aviso para encender el GPS
 }
