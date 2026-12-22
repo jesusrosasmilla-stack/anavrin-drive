@@ -39,3 +39,10 @@ Como esta web vive en `/anavrin-drive/`, ese archivo va en un repositorio llamad
 1. Reemplaza `icons/logo.png` (cuadrado, fondo negro) y publica.
 2. Ejecuta el flujo **App Android (Play Store)** con una versión nueva (por ejemplo 1.0.1).
 3. Sube el `.aab` nuevo a Play. Los teléfonos se actualizan solos.
+
+## Aviso para activar el GPS
+
+Desde la versión 1.1.0, al abrir la app se piden el permiso de ubicación y encender el GPS con el aviso de Android
+(`InicioActivity` y `ActivarUbicacionActivity`). La app abre la web con `gps=1`, y así la web sabe que su botón
+"Activar ubicación" puede mostrar ese mismo aviso (`anavrindrive://ubicacion`). Las versiones anteriores muestran solo
+el aviso de la web, con los pasos para encenderlo a mano.

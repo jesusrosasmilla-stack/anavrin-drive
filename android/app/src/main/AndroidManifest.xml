@@ -18,7 +18,7 @@
         <meta-data android:name="asset_statements" android:resource="@string/assetStatements" />
 
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:name=".InicioActivity"
             android:exported="true"
             android:label="${launcherName}">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="${defaultUrl}" />
@@ -40,6 +40,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${hostName}" android:pathPrefix="/anavrin-drive" />
+            </intent-filter>
+        </activity>
+
+        <!-- Avisos de permiso y de encender el GPS: al abrir la app y desde el botón "Activar ubicación" de la web. -->
+        <activity
+            android:name=".ActivarUbicacionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="anavrindrive" android:host="ubicacion" />
             </intent-filter>
         </activity>
 
