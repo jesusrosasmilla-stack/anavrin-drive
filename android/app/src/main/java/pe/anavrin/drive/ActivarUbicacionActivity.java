@@ -11,6 +11,8 @@ import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -30,6 +32,7 @@ public class ActivarUbicacionActivity extends Activity {
     private static final int PERMISO = 1;
     private static final int ENCENDER = 2;
     private static final String PEDIDO = "pedido";
+    private static final long ESPERA_SENAL_MS = 6000;
     private long pedidoEn;
 
     /** Hay permiso (preciso o aproximado) y la ubicación del teléfono está encendida. */
@@ -85,11 +88,11 @@ public class ActivarUbicacionActivity extends Activity {
     }
 
     private void encender() {
-        if (encendida(this)) { finish(); return; }
+        if (encendida(this)) { terminar(); return; }
         LocationRequest pedido = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000).build();
         LocationSettingsRequest ajustes = new LocationSettingsRequest.Builder().addLocationRequest(pedido).setAlwaysShow(true).build();
         LocationServices.getSettingsClient(this).checkLocationSettings(ajustes)
-                .addOnSuccessListener(this, r -> finish())
+                .addOnSuccessListener(this, r -> terminar())
                 .addOnFailureListener(this, e -> {
                     if (e instanceof ResolvableApiException) {
                         try {
@@ -103,6 +106,13 @@ public class ActivarUbicacionActivity extends Activity {
                 });
     }
 
+    /** Con el GPS encendido, espera un momento la primera señal mientras la app está al frente. */
+    private void terminar() {
+        if (!lista(this)) { finish(); return; }
+        SenalGps.buscar(this, this::finish);
+        new Handler(Looper.getMainLooper()).postDelayed(this::finish, ESPERA_SENAL_MS);
+    }
+
     private void abrir(Intent ajustes) {
         try { startActivity(ajustes); } catch (ActivityNotFoundException ignored) { }
     }
@@ -110,6 +120,6 @@ public class ActivarUbicacionActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == ENCENDER) finish();
+        if (requestCode == ENCENDER) terminar();
     }
 }

@@ -718,6 +718,7 @@ a{color:#000}a:hover{color:#444}
 <span style="font-size: 15px; line-height: 1.4; color: #6E6E73">La usamos para que tu conductor llegue justo a donde estás.</span>
 <span role="status" style="width: 100%; box-sizing: border-box; background: #F2F2F7; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.4; text-align: left">{{gpsHelp}}</span>
 <button onClick="{{gpsGo}}" style="width: 100%; min-height: 54px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-size: 17px; font-weight: 600; margin-top: 4px">{{gpsBtn}}</button>
+<button onClick="{{gpsMap}}" style="width: 100%; min-height: 50px; border: none; border-radius: 999px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600">Marcar mi punto en el mapa</button>
 <button onClick="{{gpsClose}}" style="width: 100%; min-height: 44px; border: none; background: none; color: #000000; font-size: 15px; font-weight: 600">Ahora no</button>
 </div>
 </div>
@@ -736,7 +737,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, pin: false }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -853,15 +854,19 @@ class Component extends DCLogic {
     if (!navigator.geolocation) { if (manual) this.setState({ hereMsg: 'Este navegador no permite compartir la ubicación.' }); return; }
     if (this.state.hereBusy) return;
     if (!manual && this.state.here && this.state.here.manual) return; // no pisar una recogida elegida a mano
-    this.setState({ hereBusy: true, hereMsg: manual ? 'Buscando tu ubicación…' : '' });
+    const run = this._gpsRun = { t0: Date.now() }; // una búsqueda nueva reemplaza a la anterior
+    const live = () => this._gpsRun === run;
+    this.setState({ hereBusy: true, hereMsg: manual ? 'Buscando tu ubicación…' : '', gpsTried: '' });
     const fail = (e) => {
       const denied = e && e.code === 1;
       const ask = manual || this.state.gpsAsk || this.state.screen === 'home';
-      this.setState({ hereBusy: false, gpsAsk: ask ? (denied ? 'denied' : 'off') : '', hereMsg: denied
+      this.setState({ hereBusy: false, gpsTried: (manual || this.state.gpsAsk) && !denied ? 'E' + ((e && e.code) || 0) : '', gpsAsk: ask ? (denied ? 'denied' : 'off') : '', hereMsg: denied
         ? 'ANAVRIN no tiene permiso de ubicación. Toca aquí para activarlo.'
         : 'No pudimos ubicarte. Toca aquí para activar tu ubicación.' });
     };
     const found = (pos) => {
+      if (!live()) return;
+      this._gpsRun = null;
       const ll = [pos.coords.latitude, pos.coords.longitude];
       const ct = nearestCity(ll[0], ll[1]);
       const cityChange = ct.name !== this.state.city ? { city: ct.name, dest: ct.places[0].name, destLL: ct.places[0].ll } : {};
@@ -878,11 +883,29 @@ class Component extends DCLogic {
           if (label && h && h.ll === ll) this.setState({ here: { ...h, label } });
         }).catch(() => {});
     };
-    // Bajo techo el GPS puede tardar: antes de decir que está apagado, probamos con wifi y antenas.
-    navigator.geolocation.getCurrentPosition(found, (e) => {
-      if (e && e.code === 1) return fail(e);
-      navigator.geolocation.getCurrentPosition(found, fail, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
-    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    // Con el GPS recién encendido, Android responde "no disponible" al instante hasta captar la primera señal.
+    // Dentro de la app insistimos durante un minuto, alternando GPS y wifi/antenas. En un navegador probamos
+    // solo una vez con cada uno, porque cada intento puede volver a abrir el aviso del sistema.
+    const limit = 60000;
+    const attempt = (n) => {
+      navigator.geolocation.getCurrentPosition(found, (e) => {
+        if (!live()) return;
+        if (e && e.code === 1) { this._gpsRun = null; return fail(e); }
+        const more = this.inApp() ? Date.now() - run.t0 < limit : n < 1;
+        // Al abrir la app, el aviso sale enseguida y seguimos buscando por detrás: si aparece la señal, se cierra solo.
+        if (more && !manual && this.state.hereBusy && this.inApp()) fail(e);
+        if (more) return setTimeout(() => live() && attempt(n + 1), this.inApp() ? 1200 : 0);
+        this._gpsRun = null;
+        if (manual || this.state.hereBusy) fail(e);
+      }, { enableHighAccuracy: n % 2 === 0, timeout: n % 2 === 0 ? 15000 : 6000, maximumAge: 60000 });
+    };
+    attempt(0);
+  }
+  // Si no hay señal, la persona puede marcar su punto de recogida en el mapa.
+  gpsToMap() {
+    this._gpsRun = null;
+    const ct = CITIES.find((c) => c.name === this.state.city) || CITIES[0];
+    this.setState({ gpsAsk: '', gpsTried: '', hereBusy: false, hereMsg: '', screen: 'pickmap', pickFor: 'pickup', destPick: this.state.here ? this.state.here.ll : ct.pickup, pickSeed: Date.now(), sugg: [], suggMsg: '' });
   }
   // Después de entrar (SMS o Google), decide a qué pantalla ir.
   afterLogin() {
@@ -1432,12 +1455,14 @@ class Component extends DCLogic {
       cityName: city.name, goCity: set({ screen: 'city' }), isCity: sc === 'city', locMsg: s.locMsg, useMyLocation,
       cities: CITIES.map((ct) => ({ name: ct.name, region: ct.region, check: ct.name === s.city ? '✓' : '', pick: () => pickCity(ct) })),
       pickupLabel: s.here ? s.here.label : city.pickupLabel, pickupSub: s.here ? (s.here.manual ? 'Recogida elegida por ti' : 'Recogida en tu ubicación (GPS)') : 'Punto de referencia: aún no tenemos tu ubicación', hereOk: !!s.here, hereNo: !s.here, hereMsg: s.hereMsg, homeLocLabel: s.hereBusy ? 'Buscando…' : (s.here ? '✓ Ubicación activada' : '◎ Usar mi ubicación'), hereBtn: s.hereBusy ? 'Buscando…' : (s.here ? (s.here.manual ? 'Usar GPS' : 'Actualizar') : 'Ubicarme'), locateMe: () => this.locate(true),
-      gpsAsk: s.gpsAsk, gpsGo: () => this.askGps(), gpsClose: () => this.setState({ gpsAsk: '' }),
+      gpsAsk: s.gpsAsk, gpsGo: () => this.askGps(), gpsClose: () => { this._gpsRun = null; this.setState({ gpsAsk: '', hereBusy: false, hereMsg: s.hereBusy ? '' : s.hereMsg }); }, gpsMap: () => this.gpsToMap(),
       gpsTitle: s.gpsAsk === 'denied' ? 'Permite tu ubicación' : 'Activa tu ubicación',
       gpsHelp: s.gpsAsk === 'denied'
         ? (this.nativeGps() ? 'ANAVRIN no tiene permiso para ver tu ubicación. Toca el botón y elige "Permitir".'
           : this.inApp() ? 'En tu celular entra a Ajustes › Aplicaciones › ANAVRIN DRIVE › Permisos › Ubicación y elige "Permitir". Luego vuelve aquí.'
             : 'Toca el candado junto a la dirección de la página, permite la Ubicación y vuelve a intentar.')
+        : s.hereBusy ? 'Buscando la señal. Con el GPS recién encendido puede tardar hasta un minuto. Ayuda acercarte a una ventana y tener el wifi encendido.'
+        : s.gpsTried ? 'Todavía no llega la señal de ubicación (' + s.gpsTried + '). Revisa que la Ubicación y el wifi estén encendidos, o marca tu punto en el mapa.'
         : (this.nativeGps() ? 'El GPS de tu celular parece apagado. Toca el botón para encenderlo.'
           : 'Desliza hacia abajo la barra superior de tu celular, enciende "Ubicación" y vuelve a intentar.'),
       gpsBtn: s.hereBusy ? 'Buscando tu ubicación…' : (this.nativeGps() ? 'Activar ubicación' : 'Ya la activé, ubicarme'), hospitalName: city.hospital.name,
