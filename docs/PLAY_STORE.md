@@ -46,3 +46,6 @@ Desde la versión 1.1.0, al abrir la app se piden el permiso de ubicación y enc
 (`InicioActivity` y `ActivarUbicacionActivity`). La app abre la web con `gps=1`, y así la web sabe que su botón
 "Activar ubicación" puede mostrar ese mismo aviso (`anavrindrive://ubicacion`). Las versiones anteriores muestran solo
 el aviso de la web, con los pasos para encenderlo a mano.
+
+Desde la 1.1.2, la app toma la posición mientras está al frente (hasta 5 segundos al abrir) y se la entrega a la web en
+el fragmento de la dirección (`#gps=lat,lng,precisión,hora`). La web la usa y la borra de la dirección enseguida.

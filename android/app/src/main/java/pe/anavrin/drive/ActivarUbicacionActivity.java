@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.widget.Toast;
 
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.LocationRequest;
@@ -32,7 +33,7 @@ public class ActivarUbicacionActivity extends Activity {
     private static final int PERMISO = 1;
     private static final int ENCENDER = 2;
     private static final String PEDIDO = "pedido";
-    private static final long ESPERA_SENAL_MS = 6000;
+    private static final long ESPERA_SENAL_MS = 20000;
     private long pedidoEn;
 
     /** Hay permiso (preciso o aproximado) y la ubicación del teléfono está encendida. */
@@ -106,11 +107,22 @@ public class ActivarUbicacionActivity extends Activity {
                 });
     }
 
-    /** Con el GPS encendido, espera un momento la primera señal mientras la app está al frente. */
+    /**
+     * Al entrar, InicioActivity se encarga del resto. Desde el botón de la web buscamos aquí la posición
+     * (la app está al frente) y volvemos a abrir ANAVRIN con ella.
+     */
     private void terminar() {
-        if (!lista(this)) { finish(); return; }
-        SenalGps.buscar(this, this::finish);
+        if (!desdeBoton() || !lista(this)) { finish(); return; }
+        Toast.makeText(this, "Buscando tu ubicación…", Toast.LENGTH_LONG).show();
         new Handler(Looper.getMainLooper()).postDelayed(this::finish, ESPERA_SENAL_MS);
+        SenalGps.buscar(this, () -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (SenalGps.hayReciente()) {
+                startActivity(new Intent(this, InicioActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            }
+            finish();
+        });
     }
 
     private void abrir(Intent ajustes) {

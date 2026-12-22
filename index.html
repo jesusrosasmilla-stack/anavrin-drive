@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261222194150"></script>
-<script src="vendor/anv-backend.js?v=20261222194150"></script>
+<script src="config.js?v=20261222195026"></script>
+<script src="vendor/anv-backend.js?v=20261222195026"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -1344,6 +1344,13 @@ class Component extends DCLogic {
   // Cada vez que la persona vuelve a la app revisamos la ubicación; si está apagada, se la volvemos a pedir.
   watchGps() {
     let hiddenAt = 0;
+    // La app de Android (1.1.2 o posterior) entrega la posición en la dirección: #gps=lat,lng,precisión,hora.
+    // La guardamos y la quitamos de la dirección para que no quede en enlaces ni al recargar.
+    const m = /^#gps=(-?\d+\.\d+),(-?\d+\.\d+),(\d+),(\d+)$/.exec(location.hash);
+    if (m) {
+      if (this.inApp()) this._gpsFix = { timestamp: +m[4], coords: { latitude: +m[1], longitude: +m[2], accuracy: +m[3] } };
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
       const s = this.state;
@@ -1412,6 +1419,8 @@ class Component extends DCLogic {
     // Con el GPS recién encendido, Android responde "no disponible" al instante hasta captar la primera señal.
     // Dentro de la app insistimos durante un minuto, alternando GPS y wifi/antenas. En un navegador probamos
     // solo una vez con cada uno, porque cada intento puede volver a abrir el aviso del sistema.
+    const fix = this._gpsFix; this._gpsFix = null;
+    if (fix && Date.now() - fix.timestamp < 300000) return found(fix);
     const limit = 60000;
     const attempt = (n) => {
       navigator.geolocation.getCurrentPosition(found, (e) => {
@@ -2940,7 +2949,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261222194150';
+  const CURRENT = '20261222195026';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

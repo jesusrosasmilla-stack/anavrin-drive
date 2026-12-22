@@ -818,6 +818,13 @@ class Component extends DCLogic {
   // Cada vez que la persona vuelve a la app revisamos la ubicación; si está apagada, se la volvemos a pedir.
   watchGps() {
     let hiddenAt = 0;
+    // La app de Android (1.1.2 o posterior) entrega la posición en la dirección: #gps=lat,lng,precisión,hora.
+    // La guardamos y la quitamos de la dirección para que no quede en enlaces ni al recargar.
+    const m = /^#gps=(-?\d+\.\d+),(-?\d+\.\d+),(\d+),(\d+)$/.exec(location.hash);
+    if (m) {
+      if (this.inApp()) this._gpsFix = { timestamp: +m[4], coords: { latitude: +m[1], longitude: +m[2], accuracy: +m[3] } };
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
       const s = this.state;
@@ -886,6 +893,8 @@ class Component extends DCLogic {
     // Con el GPS recién encendido, Android responde "no disponible" al instante hasta captar la primera señal.
     // Dentro de la app insistimos durante un minuto, alternando GPS y wifi/antenas. En un navegador probamos
     // solo una vez con cada uno, porque cada intento puede volver a abrir el aviso del sistema.
+    const fix = this._gpsFix; this._gpsFix = null;
+    if (fix && Date.now() - fix.timestamp < 300000) return found(fix);
     const limit = 60000;
     const attempt = (n) => {
       navigator.geolocation.getCurrentPosition(found, (e) => {
