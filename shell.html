@@ -440,9 +440,14 @@ const REG = {
       const streets = dark
         ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
         : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
+      // Satélite: fotos con sus colores reales también en modo oscuro (noinv) y al doble de detalle en pantallas finas.
+      const fine = L.Browser.retina;
+      const photo = L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', detectRetina: true, maxZoom: fine ? 21 : 20, maxNativeZoom: fine ? 18 : 19, attribution: 'Imágenes © Esri, Maxar' });
+      // Un píxel extra por mosaico tapa las líneas que quedan entre ellos con zoom fraccionado.
+      photo.on('tileloadstart', (e) => { const n = photo.getTileSize().x + 1 + 'px'; e.tile.style.width = n; e.tile.style.height = n; });
       const sat = L.layerGroup([
-        L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imágenes © Esri, Maxar' }),
-        L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19 })
+        photo,
+        L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', maxZoom: 20, maxNativeZoom: 19 })
       ]);
       streets.addTo(map);
       map.attributionControl.setPrefix('');
