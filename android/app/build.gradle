@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId 'pe.anavrin.drive'
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionCode vCode
         versionName vName
