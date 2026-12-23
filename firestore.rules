@@ -18,6 +18,7 @@ rules_version = '2';
 // - Juego "Ruta del Perú": el pasajero responde solo con el viaje en curso. Cada 5 aciertos suman 50 puntos, con tope
 //   de 30 preguntas por viaje y 600 puntos por día. Los puntos solo cambian junto con la respuesta que los gana.
 // - Viaje gratis: se piden 5000 puntos y cubre hasta S/ 15. Si se cancela, los puntos vuelven.
+// - Cancelar: el pasajero o el conductor, antes de iniciar el viaje. El motivo es opcional y solo lo lee el administrador.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -175,9 +176,26 @@ service cloud.firestore {
         && changed().hasOnly(['puntos', 'canje', 'actualizado'])
         && resource.data.canje != '' && request.resource.data.canje == ''
         && request.resource.data.puntos == resource.data.puntos + 5000
-        && get(viajeDoc(resource.data.canje)).data.estado in ['buscando', 'aceptado']
+        && get(viajeDoc(resource.data.canje)).data.estado in ['buscando', 'aceptado', 'cancelado'] // cancelado: lo canceló el conductor
         && getAfter(viajeDoc(resource.data.canje)).data.estado == 'cancelado'
         && request.resource.data.actualizado == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Motivo de cada cancelación. Se guarda en el mismo paso que cancela el viaje y no se puede cambiar.
+    match /cancelaciones/{tripId} {
+      function antes() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+      function despues() { return getAfter(/databases/$(database)/documents/trips/$(tripId)).data; }
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['por', 'uid', 'motivo', 'detalle', 'creado'])
+        && request.resource.data.uid == me()
+        && ((request.resource.data.por == 'pasajero' && antes().pasajero == me())
+            || (request.resource.data.por == 'conductor' && antes().get('conductor', null) == me()))
+        && antes().estado in ['buscando', 'aceptado'] && despues().estado == 'cancelado'
+        && shortText(request.resource.data.motivo, 60)
+        && (!('detalle' in request.resource.data) || shortText(request.resource.data.detalle, 200))
+        && request.resource.data.creado == request.time;
       allow delete: if isAdmin();
     }
 
@@ -200,7 +218,8 @@ service cloud.firestore {
 
       allow create: if signedIn() && (phone() != null || hasGoogle())
         && exists(/databases/$(database)/documents/users/$(me()))
-        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'descuento', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'descuento', 'evita', 'estado', 'creado', 'actualizado'])
+        && (!('evita' in request.resource.data) || shortText(request.resource.data.evita, 128))
         && (!('descuento' in request.resource.data) || descuentoOk(request.resource.data))
         && request.resource.data.pasajero == me()
         && shortText(request.resource.data.pasajeroNombre, 40)
@@ -217,6 +236,7 @@ service cloud.firestore {
       allow update: if signedIn() && isApproved(me())
         && resource.data.estado == 'buscando'
         && resource.data.pasajero != me()
+        && resource.data.get('evita', '') != me()
         && changed().hasOnly(['estado', 'conductor', 'conductorNombre', 'vehiculo', 'placa', 'actualizado'])
         && request.resource.data.estado == 'aceptado'
         && request.resource.data.conductor == me()
@@ -267,6 +287,14 @@ service cloud.firestore {
         && resource.data.estado in ['buscando', 'aceptado']
         && request.resource.data.estado == 'cancelado'
         && (!('descuento' in resource.data) || getAfter(puntosDoc()).data.canje == '')
+        && request.resource.data.actualizado == request.time;
+
+      // El conductor cancela antes de iniciar.
+      allow update: if signedIn() && resource.data.get('conductor', null) == me()
+        && changed().hasOnly(['estado', 'canceladoPor', 'actualizado'])
+        && resource.data.estado == 'aceptado'
+        && request.resource.data.estado == 'cancelado'
+        && request.resource.data.canceladoPor == 'conductor'
         && request.resource.data.actualizado == request.time;
 
       // El administrador anota que ya le pagó al conductor lo que cubrió un viaje gratis.
