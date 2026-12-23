@@ -288,6 +288,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 </sc-if>
 <sc-if value="{{tripErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{tripErr}}</span></sc-if>
 <sc-if value="{{showTripCta}}" hint-placeholder-val="{{ true }}"><button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 14px; background: {{tripBg}}; color: #000000; font-weight: 600; font-size: 17px; margin-top: auto">{{tripCta}}</button></sc-if>
+<sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{cancelRide}}" style="min-height: 48px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFB4AB; font-weight: 600; font-size: 15px; flex: none">Cancelar viaje</button></sc-if>
 </sc-if>
 
 <sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
@@ -385,7 +386,7 @@ class Component extends DCLogic {
     this.setState({ step: 3, trip, leg: trip.estado === 'en_curso' ? 2 : trip.llego ? 1 : 0, onlineErr: '', code: '', codeMsg: '', codeBusy: false, senal: null, unread: 0 });
     this._tripUnsub = ANV.watchTrip(id, (t) => {
       if (!mine()) return;
-      if (t.estado === 'cancelado') { this.unfollow(); return this.setState({ step: 1, trip: null, onlineErr: 'El pasajero canceló el viaje.' }); }
+      if (t.estado === 'cancelado') { this.unfollow(); return this.setState({ step: 1, trip: null, onlineErr: t.canceladoPor === 'conductor' ? '' : 'El pasajero canceló el viaje.' }); }
       const antes = this.state.trip;
       this.setState({ trip: t, ...((antes.intentos || 0) >= 5 && !t.intentos ? { codeMsg: 'Tu pasajero creó un código nuevo. Pídeselo.', code: '' } : {}) });
     });
@@ -407,7 +408,19 @@ class Component extends DCLogic {
   }
   unfollow() {
     if (this._tripUnsub) this._tripUnsub(); this._tripUnsub = null;
-    if (window.ANV && ANV.real) { ANV_chat.stop('conductor'); ANV_senal.hide('conductor'); }
+    if (window.ANV && ANV.real) { ANV_chat.stop('conductor'); ANV_senal.hide('conductor'); ANV_cancelar.cerrar('conductor'); }
+  }
+  // Cancelar antes de iniciar: motivo y confirmación.
+  askCancel() {
+    const R = !!(window.ANV && ANV.real), t = this.state.trip;
+    ANV_cancelar.abrir('conductor', {
+      nombre: R ? t.pasajeroNombre : 'Andrea',
+      alCancelar: async (m) => {
+        const r = R ? await ANV.driverCancelTrip(t.id, m) : { ok: true };
+        if (r.ok && this.state.step === 3) { if (R) this.unfollow(); this.setState({ step: 1, trip: null, leg: 0, onlineErr: '' }); }
+        return r;
+      }
+    });
   }
   goOnlineReal() {
     const ciudad = ANV.driver.ciudad;
@@ -416,7 +429,7 @@ class Component extends DCLogic {
     if (this._tripsUnsub) this._tripsUnsub();
     this._tripsUnsub = ANV.watchOpenTrips(ciudad, (list) => {
       const st = this.state;
-      const open = list.filter((t) => !(this._skipped || {})[t.id]);
+      const open = list.filter((t) => !(this._skipped || {})[t.id] && t.evita !== ANV.user.uid);
       if (st.step === 1 && open.length) this.setState({ step: 2, trip: open[0], onlineErr: '' });
       else if (st.step === 2 && st.trip && !list.some((t) => t.id === st.trip.id)) this.setState(open.length ? { trip: open[0] } : { step: 1, trip: null });
     });
@@ -547,6 +560,7 @@ class Component extends DCLogic {
           showChat: R && !!s.senal, unread: s.unread || '', openChat: () => ANV_chat.open('conductor'), openCall: () => ANV_call.call('conductor'),
           showSenal: !!sen && s.leg < 2, senalHex: sen ? sen.hex : '', senalImg: sen ? sen.img : '', senalPos: sen ? sen.pos : '',
           openSenal: () => ANV_senal.show('conductor', R ? s.senal : { animal: 0, color: 0 }, { titulo: 'Busco a ' + (R && t ? t.pasajeroNombre : 'Andrea'), texto: 'Tu app debe mostrar esta misma señal: ' + sen.nombre + '.' }),
+          canCancel: s.leg < 2 && !!window.ANV_cancelar, cancelRide: () => this.askCancel(),
           askCode: s.leg === 1 && (!R || !!s.senal), showTripCta: s.leg !== 1 || (R && !s.senal), codeOpen: !bloqueado, tripErr: s.onlineErr,
           codeAria: s.code.split('').join(' ') || 'vacío', codeBoxes: [0, 1, 2, 3].map((i) => ({ n: s.code[i] || '', bd: i === s.code.length ? '#D9B97E' : '#333333' })),
           codeMsg: bloqueado ? 'Demasiados intentos. Pídele a tu pasajero que cree un código nuevo en su app.' : s.codeBusy ? 'Comprobando…' : s.codeMsg,

@@ -291,3 +291,43 @@ test('viaje gratis: gasta 5000 puntos, cubre hasta S/ 15, uno a la vez, y al can
   await assertFails(updateDoc(pts(ana), { puntos: 10100, canje: '', ...ya() })); // ya lo usó
   await assertSucceeds(pedir('g4', 30, 15, 100));
 });
+
+test('cancelar con motivo: en un solo paso, solo los del viaje, y el motivo lo lee solo el administrador', async () => {
+  const viaje = (estado, extra = {}) => ({ pasajero: 'ana', conductor: 'luis', estado, ...extra });
+  await seed((d) => Promise.all([setDoc(doc(d, 'admins/jefe'), {}), setDoc(doc(d, 'trips/a'), viaje('aceptado')), setDoc(doc(d, 'trips/b'), viaje('aceptado')), setDoc(doc(d, 'trips/c'), viaje('en_curso')), setDoc(doc(d, 'trips/e'), { pasajero: 'ana', estado: 'buscando' })]));
+  const cancelar = (uid, id, por, nota = {}, fin = {}) => { const x = db(uid), b = writeBatch(x); b.update(doc(x, 'trips/' + id), { estado: 'cancelado', ...(por === 'conductor' ? { canceladoPor: 'conductor' } : {}), ...ya(), ...fin }); b.set(doc(x, 'cancelaciones/' + id), { por, uid, motivo: 'Cambié de planes', creado: serverTimestamp(), ...nota }); return b.commit(); };
+  await assertFails(setDoc(doc(db('ana'), 'cancelaciones/a'), { por: 'pasajero', uid: 'ana', motivo: 'x', creado: serverTimestamp() })); // sin cancelar
+  await assertFails(cancelar('eva', 'a', 'pasajero'));
+  await assertFails(cancelar('ana', 'a', 'conductor'));
+  await assertFails(cancelar('luis', 'a', 'pasajero'));
+  await assertFails(cancelar('ana', 'a', 'pasajero', { detalle: 'x'.repeat(201) }));
+  await assertFails(cancelar('luis', 'a', 'conductor', {}, { precio: 1 }));
+  await assertFails(cancelar('luis', 'c', 'conductor')); // ya empezó
+  await assertFails(cancelar('ana', 'c', 'pasajero'));
+  await assertFails(cancelar('luis', 'e', 'conductor')); // no es su viaje
+  await assertSucceeds(cancelar('ana', 'a', 'pasajero', { detalle: 'Se hizo tarde' }));
+  await assertSucceeds(cancelar('luis', 'b', 'conductor'));
+  await assertSucceeds(cancelar('ana', 'e', 'pasajero'));
+  await assertFails(getDoc(doc(db('luis'), 'cancelaciones/a')));
+  await assertFails(getDoc(doc(db('ana'), 'cancelaciones/b')));
+  await assertFails(updateDoc(doc(db('ana'), 'cancelaciones/a'), { motivo: 'otro' }));
+  await assertSucceeds(getDocs(collection(db('jefe'), 'cancelaciones')));
+});
+
+test('si el conductor cancela un viaje gratis, el pasajero recupera sus puntos una sola vez', async () => {
+  await seed((d) => Promise.all([setDoc(pts(d), { ...saldo(100, 0), canje: 'g' }), setDoc(doc(d, 'trips/g'), { pasajero: 'ana', conductor: 'luis', estado: 'aceptado', precio: 14, descuento: 14 })]));
+  const ana = db('ana'), volver = (puntos) => updateDoc(pts(ana), { puntos, canje: '', ...ya() });
+  await assertFails(volver(5100));
+  await assertSucceeds(updateDoc(doc(db('luis'), 'trips/g'), { estado: 'cancelado', canceladoPor: 'conductor', ...ya() }));
+  await assertFails(volver(9000));
+  await assertSucceeds(volver(5100));
+  await assertFails(volver(10100));
+});
+
+test('pedir otro conductor: el anterior no puede tomarlo', async () => {
+  await seed((d) => Promise.all([setDoc(doc(d, 'users/ana'), { nombre: 'Ana' }), setDoc(doc(d, 'drivers/luis'), { estado: 'Aprobado' }), setDoc(doc(d, 'drivers/eva'), { estado: 'Aprobado' })]));
+  await assertSucceeds(setDoc(doc(db('ana'), 'trips/n'), { ...VIAJE, evita: 'luis', creado: serverTimestamp(), ...ya() }));
+  const tomar = (uid) => updateDoc(doc(db(uid), 'trips/n'), { estado: 'aceptado', conductor: uid, conductorNombre: 'X', vehiculo: 'Yaris', placa: 'ABC-123', ...ya() });
+  await assertFails(tomar('luis'));
+  await assertSucceeds(tomar('eva'));
+});

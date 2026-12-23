@@ -6,6 +6,7 @@
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
 import './chat.js';
 import './llamada.js';
+import './cancelar.js';
 import { REGLAS } from './juego.js';
 import { initializeApp } from 'firebase/app';
 import {
@@ -14,7 +15,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, writeBatch, runTransaction
+  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, orderBy, writeBatch, runTransaction
 } from 'firebase/firestore';
 
 const params = new URLSearchParams(location.search);
@@ -375,41 +376,78 @@ if (ANV.real) {
     try {
       const nombre = (ANV.profile && ANV.profile.nombre || '').split(/\s+/)[0] || 'Pasajero';
       // El viaje nace con su código (solo lo ve el pasajero) y su señal de encuentro (la ven los dos).
-      const r = doc(collection(db, 'trips')), b = writeBatch(db);
+      const r = doc(collection(db, 'trips'));
       const datos = {
         pasajero: ANV.user.uid, pasajeroNombre: nombre, ciudad: t.ciudad, origen: t.origen, destino: t.destino,
         servicio: t.servicio, precio: t.precio, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp()
       };
       // Viaje gratis: en el mismo paso se descuentan los puntos y el viaje dice cuánto cubre.
+      let quedan;
       if (t.gratis) {
         const s = await getDoc(misPuntos()), p = s.exists() ? s.data() : null;
         if (!p || p.puntos < REGLAS.meta) return { ok: false, error: 'Todavía no te alcanzan los puntos para un viaje gratis.' };
-        datos.descuento = Math.min(t.precio, REGLAS.cubre);
-        b.update(misPuntos(), { puntos: p.puntos - REGLAS.meta, canje: r.id, actualizado: serverTimestamp() });
+        datos.descuento = Math.min(t.precio, REGLAS.cubre); quedan = p.puntos - REGLAS.meta;
       }
-      b.set(r, datos);
-      b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
-      b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
-      try { await b.commit(); } catch (e) {
+      const pedir = (extra) => {
+        const b = writeBatch(db);
+        if (t.gratis) b.update(misPuntos(), { puntos: quedan, canje: r.id, actualizado: serverTimestamp() });
+        b.set(r, { ...datos, ...extra });
+        b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
+        b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
+        return b.commit();
+      };
+      const sinPermiso = (e) => { if (e.code !== 'permission-denied') throw e; };
+      let listo = false;
+      // Si acaba de cancelar con un conductor, este pedido no se le ofrece otra vez a él (si el servidor ya tiene esa regla).
+      if (t.evita) await pedir({ evita: t.evita }).then(() => { listo = true; }, sinPermiso);
+      if (!listo) try { await pedir(); } catch (e) {
         // Si el servidor aún no tiene las reglas del código de viaje, el viaje se pide como antes, sin código ni chat.
-        if (e.code !== 'permission-denied' || t.gratis) throw e;
+        if (t.gratis) throw e;
+        sinPermiso(e);
         await setDoc(r, datos);
       }
       return { ok: true, id: r.id };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
   };
-  ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => s.exists() && cb({ id, ...s.data() }), () => {});
-  ANV.cancelTrip = async (id) => {
+  // Una cancelación propia que el servidor aún no confirma no se avisa: podría rechazarla.
+  ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => { if (s.exists() && !(s.data().estado === 'cancelado' && s.metadata.hasPendingWrites)) cb({ id, ...s.data() }); }, () => {});
+  // m = { motivo, detalle }: se guarda aparte, en cancelaciones/{viaje}, y solo lo lee el administrador.
+  ANV.cancelTrip = async (id, m) => {
     const fin = { estado: 'cancelado', actualizado: serverTimestamp() }, ref = doc(db, 'trips', id);
-    try {
-      if (!(ANV.puntos && ANV.puntos.canje === id)) return await updateDoc(ref, fin);
+    const cancela = async (m) => {
+      const anota = (x) => { if (m) x.set(doc(db, 'cancelaciones', id), nota('pasajero', m)); };
+      if (!(ANV.puntos && ANV.puntos.canje === id)) { const b = writeBatch(db); b.update(ref, fin); anota(b); return b.commit(); }
       // Era un viaje gratis: los puntos vuelven en el mismo paso.
-      await runTransaction(db, async (tx) => {
+      return runTransaction(db, async (tx) => {
         const p = (await tx.get(misPuntos())).data();
-        tx.update(ref, fin); tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() });
+        tx.update(ref, fin); tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() }); anota(tx);
       });
-    } catch (e) { console.warn('cancelar', e); }
+    };
+    try {
+      // Si el servidor aún no tiene las reglas del motivo, el viaje se cancela igual, sin guardarlo.
+      try { await cancela(m); } catch (e) { if (!m || e.code !== 'permission-denied') throw e; await cancela(); }
+      return { ok: true };
+    } catch (e) {
+      console.warn('cancelar', e);
+      return { ok: false, error: e.code === 'permission-denied' ? 'Este viaje ya no se puede cancelar.' : 'No se pudo cancelar. Revisa tu internet e inténtalo otra vez.' };
+    }
   };
+  const nota = (por, m) => ({ por, uid: ANV.user.uid, motivo: m.motivo, ...(m.detalle ? { detalle: m.detalle } : {}), creado: serverTimestamp() });
+  // El conductor cancela antes de iniciar. El pasajero se entera al momento y puede pedir otro.
+  ANV.driverCancelTrip = async (id, m) => {
+    try {
+      const b = writeBatch(db);
+      b.update(doc(db, 'trips', id), { estado: 'cancelado', canceladoPor: 'conductor', actualizado: serverTimestamp() });
+      b.set(doc(db, 'cancelaciones', id), nota('conductor', m));
+      await b.commit();
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.code === 'permission-denied' ? 'No se pudo cancelar el viaje. Pídele a tu pasajero que lo cancele desde su app.' : 'No se pudo cancelar. Revisa tu internet e inténtalo otra vez.' }; }
+  };
+  // El conductor canceló un viaje gratis: el pasajero recupera sus puntos.
+  ANV.recuperaPuntos = (id) => runTransaction(db, async (tx) => {
+    const p = (await tx.get(misPuntos())).data();
+    if (p && p.canje === id) tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() });
+  }).catch((e) => console.warn('puntos', e));
   // Mis viajes (historial real): como pasajero o como conductor, del más nuevo al más antiguo.
   ANV.myTrips = async (rol = 'pasajero') => {
     if (!ANV.user) return [];
@@ -458,6 +496,7 @@ if (ANV.real) {
         getDoc(doc(db, 'trips', ANV.puntos.canje)).then((d) => {
           const v = d.data(), max = v && { buscando: 15 * 60000, aceptado: 3 * 3600000 }[v.estado];
           if (max && Date.now() - v.actualizado.toMillis() > max) ANV.cancelTrip(d.id);
+          else if (v && v.estado === 'cancelado') ANV.recuperaPuntos(d.id);
         }).catch(() => {});
       }
     }, () => { ANV.puntos = null; cb(null); });
@@ -591,6 +630,11 @@ if (ANV.real) {
   ANV.freeTrips = async () => {
     const l = []; (await getDocs(query(collection(db, 'trips'), where('descuento', '>', 0)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
     return l.filter((t) => t.estado === 'terminado').sort((a, b) => (a.descuentoPagado ? 1 : 0) - (b.descuentoPagado ? 1 : 0) || b.actualizado.toMillis() - a.actualizado.toMillis());
+  };
+  // Las últimas cancelaciones con su motivo y los datos del viaje.
+  ANV.cancellations = async () => {
+    const l = []; (await getDocs(query(collection(db, 'cancelaciones'), orderBy('creado', 'desc'), limit(50)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
+    return Promise.all(l.map(async (c) => { const t = await getDoc(doc(db, 'trips', c.id)); return { ...c, viaje: t.exists() ? t.data() : null }; }));
   };
   ANV.payFreeTrip = (id) => updateDoc(doc(db, 'trips', id), { descuentoPagado: true }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.setDriverEstado = (uid, estado) => updateDoc(doc(db, 'drivers', uid), { estado, revisado: serverTimestamp(), revisadoPor: ANV.user.uid })

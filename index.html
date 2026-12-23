@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261223190422"></script>
-<script src="vendor/anv-backend.js?v=20261223190422"></script>
+<script src="config.js?v=20261223221027"></script>
+<script src="vendor/anv-backend.js?v=20261223221027"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -152,6 +152,8 @@ html.en-app header{display:none}
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
 <div id="adm-gratis" hidden><h3 style="margin:26px 0 4px">Viajes gratis por pagar</h3><p class="adm-note" style="margin:0 0 12px">El pasajero usó sus puntos del juego. Págale al conductor lo que cubrió ANAVRIN y márcalo aquí.</p>
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Conductor</th><th scope="col">Celular</th><th scope="col">Pasajero</th><th scope="col">Precio</th><th scope="col">Paga ANAVRIN</th><th scope="col">Estado</th></tr></thead><tbody id="adm-gratis-rows"></tbody></table></div></div>
+<div id="adm-canc" hidden><h3 style="margin:26px 0 4px">Viajes cancelados</h3><p class="adm-note" style="margin:0 0 12px" id="adm-canc-res"></p>
+<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Motivo</th><th scope="col">Canceló</th><th scope="col">Pasajero</th><th scope="col">Conductor</th><th scope="col">Viaje</th><th scope="col">Fecha</th></tr></thead><tbody id="adm-canc-rows"></tbody></table></div></div>
 <p class="adm-err" id="adm-err" role="alert"></p>
 <dialog id="adm-ficha" aria-labelledby="fi-title"><h3 id="fi-title"></h3><p id="fi-sub" style="margin:0;color:#A8A8A8;font-size:14px"></p><div class="fi-data" id="fi-data"></div><div class="fi-grid" id="fi-docs"></div><p class="adm-err" id="fi-err"></p><div class="fi-actions" id="fi-actions"></div></dialog>
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
@@ -648,6 +650,7 @@ button{font:inherit;cursor:pointer}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #6E6E73">{{carName}} · Verificado</span></div>
 <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 600; font-size: 18px; letter-spacing: 0.04em">{{ridePlaca}}</span><span style="font-size: 12px; color: #6E6E73">Placa</span></div>
 </div>
+<sc-if value="{{rideMsg}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #B71C1C">{{rideMsg}}</span></sc-if>
 <sc-if value="{{showChat}}" hint-placeholder-val="{{ false }}">
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px">
 <button onClick="{{openCall}}" style="min-height: 52px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg>Llamar</button>
@@ -684,7 +687,8 @@ button{font:inherit;cursor:pointer}
 <div role="alert" style="background: #FDECEC; color: #8E1B1B; border-radius: 14px; padding: 12px; font-size: 13px"><b>Alerta enviada.</b> Tus contactos y el equipo de seguridad ANAVRIN ven tu ubicación en vivo.</div>
 </sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
-<sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 14px; background: #F2F2F7; font-weight: 600; font-size: 15px; color: #000000">{{cancelLabel}}</button></sc-if>
+<sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 14px; background: #F2F2F7; font-weight: 600; font-size: 15px; color: {{cancelColor}}">{{cancelLabel}}</button></sc-if>
+<sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button onClick="{{retryRide}}" style="flex: 1.4; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Pedir otro conductor</button></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goDone}}" style="flex: 2; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Simular llegada</button></sc-if>
 </div>
 </sc-if>
@@ -1215,6 +1219,7 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 <sc-if value="{{tripErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{tripErr}}</span></sc-if>
 <sc-if value="{{showTripCta}}" hint-placeholder-val="{{ true }}"><button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 14px; background: {{tripBg}}; color: #000000; font-weight: 600; font-size: 17px; margin-top: auto">{{tripCta}}</button></sc-if>
+<sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{cancelRide}}" style="min-height: 48px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFB4AB; font-weight: 600; font-size: 15px; flex: none">Cancelar viaje</button></sc-if>
 </sc-if>
 
 <sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
@@ -1571,6 +1576,8 @@ class Component extends DCLogic {
         const st = this.state, activo = ['aceptado', 'en_curso'].includes(t.estado);
         if (activo && !this._link) this.linkDriver(t, mine);
         if (t.estado !== 'aceptado') ANV_senal.hide('pasajero');
+        ANV_cancelar.cambio('pasajero', t);
+        if (t.canceladoPor === 'conductor' && t.descuento) ANV.recuperaPuntos(id);
         if (!activo && this._link) this.unlink();
         // El juego empieza cuando el conductor inicia el viaje y se cierra solo al llegar.
         if (t.estado === 'en_curso') ANV_juego.start(id, { onChange: (juego) => { if (mine()) this.setState({ juego }); }, onSos: () => this.setState({ sos: true }) });
@@ -1581,6 +1588,33 @@ class Component extends DCLogic {
       }),
       ANV.watchCode(id, (code) => { if (mine()) this.setState({ code }); })
     ];
+  }
+  // Cancelar: pregunta el motivo, confirma y, si la persona quiere, pide el mismo viaje con otro conductor.
+  askCancel() {
+    const R = !!(window.ANV && ANV.real), t = this.state.trip;
+    const salir = () => { if (R) this.unfollow(); this.setState({ screen: 'home', sos: false, trip: null }); };
+    if (!window.ANV_cancelar) return salir();
+    if (!R) return ANV_cancelar.abrir('pasajero', { estado: 'aceptado', nombre: 'tu conductor', alCancelar: async ({ buscarOtro }) => { if (!buscarOtro) salir(); return { ok: true }; } });
+    ANV_cancelar.abrir('pasajero', {
+      estado: t.estado, nombre: t.conductorNombre || 'tu conductor', gratis: !!t.descuento,
+      alCancelar: async ({ motivo, detalle, buscarOtro }) => {
+        const actual = this.state.trip || t, r = await ANV.cancelTrip(t.id, { motivo, detalle });
+        if (!r.ok) return r;
+        if (buscarOtro) await this.retryTrip(actual); else salir();
+        return r;
+      }
+    });
+  }
+  // Pide otra vez el mismo viaje, sin ofrecérselo al conductor anterior.
+  async retryTrip(t) {
+    if (this._pidiendo) return;
+    this._pidiendo = true; this.setState({ rideErr: '' });
+    if (t.descuento) await ANV.recuperaPuntos(t.id);
+    const { ciudad, servicio, precio, origen, destino } = t;
+    const r = await ANV.requestTrip({ ciudad, servicio, precio, origen, destino, gratis: !!t.descuento, evita: t.conductor });
+    this._pidiendo = false;
+    if (!r.ok) return this.setState({ rideErr: r.error });
+    this.followTrip({ id: r.id, estado: 'buscando', ciudad, servicio, precio, origen, destino, ...(t.descuento ? { descuento: t.descuento } : {}) });
   }
   // Con conductor asignado: abre el chat. Sin señal guardada el viaje viene de una versión anterior y no tiene chat.
   linkDriver(t, mine) {
@@ -1597,7 +1631,7 @@ class Component extends DCLogic {
     });
   }
   unlink() { (this._link || []).forEach((u) => u()); this._link = null; ANV_chat.stop('pasajero'); }
-  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); ANV_senal.hide('pasajero'); ANV_juego.stop(); } }
+  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); ANV_senal.hide('pasajero'); ANV_cancelar.cerrar('pasajero'); ANV_juego.stop(); } }
   // Ayuda, centro de seguridad, buzón, cuenta ANAVRIN, billetera y promociones.
   pages(s, h) {
     const { val, sw, openDetail, set } = h;
@@ -2160,7 +2194,7 @@ class Component extends DCLogic {
       },
       goHome: () => {
         const t = s.trip;
-        if (R && sc === 'ride' && t && ['buscando', 'aceptado'].includes(t.estado)) { ANV.cancelTrip(t.id); this.unfollow(); this.setState({ screen: 'home', sos: false, trip: null }); return; }
+        if (sc === 'ride' && (!R || (t && ['buscando', 'aceptado'].includes(t.estado)))) return this.askCancel();
         this.setState({ screen: 'home', sos: false });
       }, goAccount: set({ screen: 'account' }),
       acctName: R ? ((ANV.profile && ANV.profile.nombre) || ANV.googleName() || 'Tu cuenta') : 'Jesús Rosas Milla',
@@ -2288,7 +2322,7 @@ class Component extends DCLogic {
       couponText: R ? 'Cupones: próximamente' : (s.coupon ? 'LIMA10 aplicado: 10% menos' : 'Código: LIMA10'), couponCta: R ? '' : (s.coupon ? 'Quitar' : 'Aplicar'),
       applyCoupon: () => { if (!R) this.setState({ coupon: !s.coupon }); },
       // Viaje
-      rideHeadline: (R && s.trip) ? ({ buscando: 'Buscando un conductor cerca…', aceptado: s.trip.llego ? 'Tu conductor ya llegó' : 'Tu conductor está en camino', en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + (desc ? (Number(s.trip.precio) - desc > 0.005 ? 'pagas ' + money(Number(s.trip.precio) - desc) : 'viaje gratis') : money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado') : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
+      rideHeadline: (R && s.trip) ? ({ buscando: 'Buscando un conductor cerca…', aceptado: s.trip.llego ? 'Tu conductor ya llegó' : 'Tu conductor está en camino', en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: s.trip.canceladoPor === 'conductor' ? 'Tu conductor canceló el viaje' : 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + (desc ? (Number(s.trip.precio) - desc > 0.005 ? 'pagas ' + money(Number(s.trip.precio) - desc) : 'viaje gratis') : money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado') : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
       ridePlaca: (R && s.trip) ? (s.trip.placa || '···') : 'ANV-482', driverStars: (R && s.trip) ? '★' : '4.9',
       ridePrice: money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)), carName: (R && s.trip) ? (s.trip.vehiculo ? s.trip.vehiculo : 'Te avisamos cuando alguien acepte') : ride.carName,
       driverName: (R && s.trip) ? (s.trip.conductorNombre || 'Buscando…') : (isElla ? 'Carla M.' : 'Luis R.'), driverInitial: (R && s.trip) ? (s.trip.conductorNombre || '·')[0] : (isElla ? 'C' : 'L'),
@@ -2306,7 +2340,8 @@ class Component extends DCLogic {
           renewCode: () => { if (s.codeBusy) return; this.setState({ codeBusy: true }); ANV.newCode(t.id).then(() => this.setState({ codeBusy: false })); },
           hasSenal: !!sen, senalHex: sen ? sen.hex : '', senalImg: sen ? sen.img : '', senalPos: sen ? sen.pos : '', senalNombre: sen ? sen.nombre : '',
           openSenal: () => ANV_senal.show('pasajero', R ? s.senal : { animal: 0, color: 0 }, { titulo: sen.nombre, texto: 'El celular de tu conductor debe mostrar esta misma señal.', codigo: code }),
-          canCancel: !(t && t.estado === 'en_curso'), cancelLabel: t && t.estado === 'cancelado' ? 'Volver al inicio' : 'Cancelar'
+          canCancel: !(t && t.estado === 'en_curso'), cancelLabel: t && t.estado === 'cancelado' ? 'Volver al inicio' : 'Cancelar viaje', cancelColor: t && t.estado === 'cancelado' ? '#000000' : '#B71C1C',
+          canRetry: !!t && t.estado === 'cancelado' && !!t.origen, retryRide: () => this.retryTrip(t), rideMsg: R ? s.rideErr : ''
         };
       })(),
       moodSummary: on.length ? on.join(' · ') : 'Sin preferencias',
@@ -2425,7 +2460,7 @@ class Component extends DCLogic {
     this.setState({ step: 3, trip, leg: trip.estado === 'en_curso' ? 2 : trip.llego ? 1 : 0, onlineErr: '', code: '', codeMsg: '', codeBusy: false, senal: null, unread: 0 });
     this._tripUnsub = ANV.watchTrip(id, (t) => {
       if (!mine()) return;
-      if (t.estado === 'cancelado') { this.unfollow(); return this.setState({ step: 1, trip: null, onlineErr: 'El pasajero canceló el viaje.' }); }
+      if (t.estado === 'cancelado') { this.unfollow(); return this.setState({ step: 1, trip: null, onlineErr: t.canceladoPor === 'conductor' ? '' : 'El pasajero canceló el viaje.' }); }
       const antes = this.state.trip;
       this.setState({ trip: t, ...((antes.intentos || 0) >= 5 && !t.intentos ? { codeMsg: 'Tu pasajero creó un código nuevo. Pídeselo.', code: '' } : {}) });
     });
@@ -2447,7 +2482,19 @@ class Component extends DCLogic {
   }
   unfollow() {
     if (this._tripUnsub) this._tripUnsub(); this._tripUnsub = null;
-    if (window.ANV && ANV.real) { ANV_chat.stop('conductor'); ANV_senal.hide('conductor'); }
+    if (window.ANV && ANV.real) { ANV_chat.stop('conductor'); ANV_senal.hide('conductor'); ANV_cancelar.cerrar('conductor'); }
+  }
+  // Cancelar antes de iniciar: motivo y confirmación.
+  askCancel() {
+    const R = !!(window.ANV && ANV.real), t = this.state.trip;
+    ANV_cancelar.abrir('conductor', {
+      nombre: R ? t.pasajeroNombre : 'Andrea',
+      alCancelar: async (m) => {
+        const r = R ? await ANV.driverCancelTrip(t.id, m) : { ok: true };
+        if (r.ok && this.state.step === 3) { if (R) this.unfollow(); this.setState({ step: 1, trip: null, leg: 0, onlineErr: '' }); }
+        return r;
+      }
+    });
   }
   goOnlineReal() {
     const ciudad = ANV.driver.ciudad;
@@ -2456,7 +2503,7 @@ class Component extends DCLogic {
     if (this._tripsUnsub) this._tripsUnsub();
     this._tripsUnsub = ANV.watchOpenTrips(ciudad, (list) => {
       const st = this.state;
-      const open = list.filter((t) => !(this._skipped || {})[t.id]);
+      const open = list.filter((t) => !(this._skipped || {})[t.id] && t.evita !== ANV.user.uid);
       if (st.step === 1 && open.length) this.setState({ step: 2, trip: open[0], onlineErr: '' });
       else if (st.step === 2 && st.trip && !list.some((t) => t.id === st.trip.id)) this.setState(open.length ? { trip: open[0] } : { step: 1, trip: null });
     });
@@ -2587,6 +2634,7 @@ class Component extends DCLogic {
           showChat: R && !!s.senal, unread: s.unread || '', openChat: () => ANV_chat.open('conductor'), openCall: () => ANV_call.call('conductor'),
           showSenal: !!sen && s.leg < 2, senalHex: sen ? sen.hex : '', senalImg: sen ? sen.img : '', senalPos: sen ? sen.pos : '',
           openSenal: () => ANV_senal.show('conductor', R ? s.senal : { animal: 0, color: 0 }, { titulo: 'Busco a ' + (R && t ? t.pasajeroNombre : 'Andrea'), texto: 'Tu app debe mostrar esta misma señal: ' + sen.nombre + '.' }),
+          canCancel: s.leg < 2 && !!window.ANV_cancelar, cancelRide: () => this.askCancel(),
           askCode: s.leg === 1 && (!R || !!s.senal), showTripCta: s.leg !== 1 || (R && !s.senal), codeOpen: !bloqueado, tripErr: s.onlineErr,
           codeAria: s.code.split('').join(' ') || 'vacío', codeBoxes: [0, 1, 2, 3].map((i) => ({ n: s.code[i] || '', bd: i === s.code.length ? '#D9B97E' : '#333333' })),
           codeMsg: bloqueado ? 'Demasiados intentos. Pídele a tu pasajero que cree un código nuevo en su app.' : s.codeBusy ? 'Comprobando…' : s.codeMsg,
@@ -3082,6 +3130,17 @@ class Component extends DCLogic {
     try { realRows = await ANV.adminRows(); admErr(''); } catch (e) { admErr(ANV.errorText(e)); }
     renderAdmin();
     try { renderGratis(await ANV.freeTrips()); } catch (e) { console.warn('viajes gratis', e); }
+    try { renderCanc(await ANV.cancellations()); } catch (e) { console.warn('cancelaciones', e); }
+  }
+  // Últimas cancelaciones: primero un resumen de motivos y luego el detalle.
+  function renderCanc(l) {
+    document.getElementById('adm-canc').hidden = !l.length;
+    const n = {}; l.forEach((c) => { n[c.motivo] = (n[c.motivo] || 0) + 1; });
+    document.getElementById('adm-canc-res').textContent = 'Últimas ' + l.length + '. ' + Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 5).map((k) => k + ': ' + n[k]).join(' · ');
+    document.getElementById('adm-canc-rows').innerHTML = l.map((c) => {
+      const t = c.viaje || { destino: {} };
+      return '<tr><td><b>' + esc(c.motivo) + '</b>' + (c.detalle ? '<small>' + esc(c.detalle) + '</small>' : '') + '</td><td>' + (c.por === 'conductor' ? 'Conductor' : 'Pasajero') + '</td><td>' + esc(t.pasajeroNombre || '') + '</td><td>' + esc(t.conductorNombre || 'Sin conductor') + '<small>' + esc(t.placa || '') + '</small></td><td>' + esc(t.destino.nombre || '') + '<small>' + esc(t.ciudad || '') + '</small></td><td>' + (c.creado ? c.creado.toDate().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '') + '</td></tr>';
+    }).join('');
   }
   // Viajes pagados con puntos: cuánto le toca a cada conductor.
   function renderGratis(l) {
@@ -3211,7 +3270,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261223190422';
+  const CURRENT = '20261223221027';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
