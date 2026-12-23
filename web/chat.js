@@ -259,8 +259,8 @@ class Chat {
   // Con el teclado abierto, el chat ocupa solo la parte visible.
   encajar() {
     if (!this.root || !document.documentElement.classList.contains('en-app')) return;
-    const v = window.visualViewport, z = parseFloat(frameOf(this.app).style.zoom) || 1, tec = v.height < window.innerHeight - 80;
-    this.root.style.height = tec ? v.height / z + 'px' : ''; this.root.style.top = tec ? v.offsetTop / z + 'px' : '';
+    const v = window.visualViewport, demo = frameOf(this.app).classList.contains('con-demo') ? 48 : 0, z = parseFloat(frameOf(this.app).style.zoom) || 1, tec = v.height < window.innerHeight - 80;
+    this.root.style.height = tec ? v.height / z - demo + 'px' : ''; this.root.style.top = tec ? v.offsetTop / z + demo + 'px' : '';
     if (tec) this.abajo();
   }
   cerrar(quieto) {

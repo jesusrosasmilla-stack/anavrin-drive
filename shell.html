@@ -332,7 +332,12 @@ const REG = {
       switch (s.screen) {
         case 'choose': return { id: 'choose' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, nearby: ct, count: true, noBadge: true };
         case 'done': return { id: 'done' + s.dest + ct.name + gk, route: [ct.pickup, d], to: dn };
-        case 'ride': return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
+        case 'ride': if (s.trip && s.trip.id === 'demo') {
+          // Demostración: el auto se acerca, y con el viaje iniciado recorre la ruta.
+          const e = s.trip.estado;
+          return { id: 'demo' + e + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: e === 'aceptado' ? near : null, viaja: e === 'en_curso' };
+        }
+        return { id: 'ride' + s.dest + ct.name + gk, route: [ct.pickup, d], from: 'Recogida', to: dn, approach: near };
         case 'pickmap': return { id: 'pick' + (s.pickSeed || ''), center: s.destPick || ct.pickup, zoom: s.destPick || s.here ? 16.5 : 12 };
         case 'emerg': return { id: 'emerg' + ct.name + gk, route: [ct.pickup, ct.hospital.ll], from: 'Estás aquí', to: 'Hospital', hospital: true };
         default: return { id: 'home' + ct.name + gk, center: ct.pickup, zoom: 15.5, me: ct.pickup, nearby: ct, count: true };
@@ -537,6 +542,7 @@ const REG = {
           L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           fitPts(r.pts);
+          if (sc.viaja) animateAlong(M, L.marker(r.pts[0], { icon: car('#111') }).addTo(M.layer), r.pts, 15000);
           if (sc.approach) {
             getRoute(sc.approach, a).then((r2) => {
               if (M.scene !== id) return;

@@ -2,6 +2,7 @@
 // Vive en una capa propia, debajo del chat y de las llamadas (z-index menor), para no taparlos nunca.
 // Los puntos los decide la base de datos (firestore.rules); aquí solo se muestran.
 import { PREGUNTAS, FOTOS } from './preguntas.js';
+import { DEMO } from './demo.js';
 
 // Deben coincidir con firestore.rules.
 export const REGLAS = { meta: 5000, cada: 5, gana: 50, porViaje: 30, alDia: 600, cubre: 15 };
@@ -173,6 +174,7 @@ class Juego {
     this.marco('#0d2b2a'); const c = el('div', 'jg-c t'), g = el('div', 'jg-g'); g.setAttribute('role', 'status'); c.append(g); this.root.append(c);
     g.append(el('p', '', 'Guardando tus puntos…'));
     const r = await listo; if (!this.root) return;
+    if (this.id === DEMO) return g.replaceChildren(el('h3', '', '¡' + REGLAS.cada + ' aciertos!'), el('p', '', 'En un viaje real habrías ganado ' + REGLAS.gana + ' puntos. En la demostración no se suman.'), btn('sg', 'Seguir jugando', () => this.pregunta()));
     const p = window.ANV.puntos || { puntos: 0 }, t = tarjeta(p), par = PARADAS[Math.min(10, Math.floor(p.puntos / 500)) - 1], nueva = r.gano && p.puntos % 500 < REGLAS.gana && par;
     g.replaceChildren();
     if (nueva) { const i = el('img'); i.src = 'icons/juego/' + par[1] + '.webp'; i.alt = ''; g.append(i); }
