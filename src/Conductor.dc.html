@@ -249,7 +249,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <sc-if value="{{isRequest}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">ANAVRIN {{reqService}}</span><span style="font-size: 13px; color: #98989F; font-weight: 600">{{reqTimer}}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: flex-end">
-<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #98989F">Ganas exactamente</span><span style="font-size: 38px; font-weight: 700; letter-spacing: -0.03em">{{reqPrice}}</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #98989F">Ganas exactamente</span><span style="font-size: 38px; font-weight: 700; letter-spacing: -0.03em">{{reqPrice}}</span><sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #D9B97E">{{freeTxt}}</span></sc-if></div>
 <div style="text-align: right; font-size: 13px; color: #98989F; line-height: 1.5">{{reqDist}}<br>{{reqPax}}</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; background: #1C1C1E; border-radius: 18px; padding: 14px">
@@ -294,6 +294,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #98989F; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 700; color: #D9B97E; letter-spacing: -0.03em">+{{paidPrice}}</span></div>
 <div style="background: #1C1C1E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Tarifa del viaje</span><span>{{paidPrice}}</span></div>
+<sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Cobra al pasajero</span><span>{{freeCobra}}</span></div><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Te paga ANAVRIN (viaje gratis)</span><span>{{freePaga}}</span></div></sc-if>
 <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
 <div style="height: 1px; background: #2A2A2A"></div>
 <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 16px"><span>Para ti</span><span>{{paidPrice}}</span></div>
@@ -437,7 +438,7 @@ class Component extends DCLogic {
     if (R && t) {
       legs[0] = { t: 'Recoge a ' + t.pasajeroNombre, sub: t.origen.nombre, cta: 'Llegué', bg: '#FFFFFF' };
       legs[1] = { t: 'Esperando a ' + t.pasajeroNombre, sub: s.senal ? 'Muéstrale tu señal y pídele su código de 4 dígitos' : 'Cuando suba, inicia el viaje', cta: 'Iniciar viaje', bg: '#D9B97E' };
-      legs[2] = { t: 'Rumbo a ' + short(t.destino.nombre), sub: t.destino.nombre, cta: 'Finalizar viaje', bg: '#FFFFFF' };
+      legs[2] = { t: 'Rumbo a ' + short(t.destino.nombre), sub: t.descuento ? 'Al llegar cobra ' + money(t.precio - t.descuento) + '. ANAVRIN te paga ' + money(t.descuento) + '.' : t.destino.nombre, cta: 'Finalizar viaje', bg: '#FFFFFF' };
     }
     const leg = legs[s.leg];
     const realReg = {
@@ -496,9 +497,10 @@ class Component extends DCLogic {
       regCanFix: !!(R && d && d.estado === 'Rechazado'), regFix: () => this.setState({ reg: 'docs' }),
       waitSub: R ? (s.pos ? 'Buscando viajes en ' + (d ? d.ciudad : '') + '. Los pedidos aparecen aquí solos.' : 'Activando tu ubicación…') : 'Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.',
       reqService: R && t ? t.servicio.toUpperCase() : 'GO', reqTimer: R ? 'Pedido nuevo' : '15 s para responder',
-      reqPrice: R && t ? money(t.precio) : 'S/ 14.50', reqDist: R ? '' : '5.2 km · 18 min', reqPax: R && t ? t.pasajeroNombre : 'Andrea · 4.8',
+      reqPrice: R && t ? money(t.precio) : 'S/ 14.50', reqDist: R ? (t && t.descuento ? 'Cobras ' + money(t.precio - t.descuento) + ' al pasajero' : '') : '5.2 km · 18 min', reqPax: R && t ? t.pasajeroNombre + (t.descuento ? ' · viaje gratis' : '') : 'Andrea · 4.8',
       reqPickupTitle: R ? 'Recogida' : '3 min · 0.8 km', reqPickup: R && t ? t.origen.nombre : 'Av. José Pardo 450, Miraflores',
       reqDestTitle: R && t ? short(t.destino.nombre) : 'Larcomar', reqDestSub: R && t ? t.destino.nombre : 'Malecón de la Reserva, Miraflores',
+      freeTxt: R && t && t.descuento ? 'ANAVRIN te paga ' + money(t.descuento) : '', freeCobra: R && t && t.descuento ? money(t.precio - t.descuento) : '', freePaga: R && t ? money(t.descuento) : '',
       paidPrice: R && t ? money(t.precio) : 'S/ 14.50', paxName: R && t ? t.pasajeroNombre : 'Andrea',
       paxAvgMsg: R ? (s.paxAvg ? ' Su calificación como pasajero es ' + s.paxAvg + '.' : '') : ' Su calificación como pasajera es 4.8.',
       mapH: s.step === 3 && s.leg === 1 ? 300 : [330, 470, 330, 470, 380][s.step], vb: ['0 0 390 380', '0 0 390 470', '0 150 390 330', '0 100 390 470', '0 0 390 380'][s.step],

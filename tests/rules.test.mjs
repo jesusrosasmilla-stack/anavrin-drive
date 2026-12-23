@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, writeBatch, deleteDoc } from 'firebase/firestore';
 
 let env;
 const PHONE = { ana: '+51987654321', luis: '+51912345678' };
@@ -210,4 +210,84 @@ test('llamadas: solo los dos del viaje; contesta solo quien recibe', async () =>
   await assertFails(updateDoc(d('luis'), fin));
   await seed((s) => updateDoc(doc(s, 'trips/t1'), { estado: 'terminado' }));
   await assertFails(addDoc(col('luis'), L('luis')));
+});
+
+// ---------- Juego, puntos y viaje gratis ----------
+const hace = (s) => new Date(Date.now() - s * 1000);
+const DIA = () => Math.floor((Date.now() - 18000000) / 86400000);
+const juego = (d) => doc(d, 'trips/t1/privado/juego'), pts = (d, uid = 'ana') => doc(d, 'puntos/' + uid);
+const jugada = (n, ok) => ({ n, ok, ...ya() });
+const saldo = (puntos, hoy, extra = {}) => ({ puntos, ganados: puntos, dia: DIA(), hoy, viaje: 't1', canje: '', ...extra });
+
+test('juego: solo el pasajero, solo con el viaje en curso, de una en una y sin apurarse', async () => {
+  await conCodigo('aceptado');
+  const ana = db('ana');
+  await assertFails(setDoc(juego(ana), jugada(1, 1)));
+  await seed((d) => updateDoc(doc(d, 'trips/t1'), { estado: 'en_curso' }));
+  await assertFails(setDoc(juego(db('luis')), jugada(1, 1)));
+  await assertFails(setDoc(juego(ana), jugada(5, 5)));
+  await assertSucceeds(setDoc(juego(ana), jugada(1, 1)));
+  await assertFails(getDoc(juego(db('luis'))));
+  await assertFails(setDoc(juego(ana), jugada(2, 2))); // menos de 3 segundos
+  await seed((d) => setDoc(juego(d), { n: 1, ok: 1, actualizado: hace(5) }));
+  await assertFails(setDoc(juego(ana), jugada(2, 3)));
+  await assertFails(setDoc(juego(ana), jugada(3, 2)));
+  await assertFails(deleteDoc(juego(ana)));
+  await assertSucceeds(setDoc(juego(ana), jugada(2, 1)));
+  await seed((d) => setDoc(juego(d), { n: 30, ok: 20, actualizado: hace(5) }));
+  await assertFails(setDoc(juego(ana), jugada(31, 21)));
+  await seed((d) => Promise.all([setDoc(juego(d), { n: 2, ok: 1, actualizado: hace(5) }), updateDoc(doc(d, 'trips/t1'), { estado: 'terminado' })]));
+  await assertFails(setDoc(juego(ana), jugada(3, 2))); // el juego termina con el viaje
+});
+
+test('puntos: solo se suman con el quinto acierto, 50 cada vez y 600 al día', async () => {
+  await conCodigo('en_curso');
+  const ana = db('ana');
+  const sumar = (n, ok, p, veces = 1) => { const b = writeBatch(ana); b.set(juego(ana), jugada(n, ok)); for (let i = 0; i < veces; i++) b.set(pts(ana), { ...p, ...ya() }); return b.commit(); };
+  await assertFails(setDoc(pts(ana), { ...saldo(50, 50), ...ya() })); // sin jugar
+  await assertFails(setDoc(pts(ana), { ...saldo(5000, 50), ...ya() }));
+  await seed((d) => setDoc(juego(d), { n: 5, ok: 3, actualizado: hace(5) }));
+  await assertFails(sumar(6, 4, saldo(50, 50))); // cuarto acierto
+  await seed((d) => setDoc(juego(d), { n: 6, ok: 4, actualizado: hace(5) }));
+  await assertFails(sumar(7, 5, saldo(500, 50)));
+  await assertFails(sumar(7, 5, saldo(50, 50, { canje: 'x' })));
+  await assertFails(sumar(7, 4, saldo(50, 50)));
+  await assertSucceeds(sumar(7, 5, saldo(50, 50)));
+  await assertFails(setDoc(pts(ana), { ...saldo(100, 100), ...ya() })); // no se cobra dos veces
+  await assertFails(getDoc(pts(db('luis')))); await assertSucceeds(getDoc(pts(ana)));
+  await seed((d) => setDoc(juego(d), { n: 9, ok: 9, actualizado: hace(5) }));
+  await assertFails(sumar(10, 10, saldo(150, 150), 2));
+  await assertFails(sumar(10, 10, saldo(100, 50))); // no puede reiniciar lo de hoy
+  await assertSucceeds(sumar(10, 10, saldo(100, 100)));
+  await seed((d) => Promise.all([setDoc(juego(d), { n: 14, ok: 14, actualizado: hace(5) }), setDoc(pts(d), saldo(900, 600))]));
+  await assertFails(sumar(15, 15, saldo(950, 650)));
+  await seed((d) => setDoc(pts(d), saldo(900, 600, { dia: DIA() - 1 })));
+  await assertSucceeds(sumar(15, 15, saldo(950, 50)));
+});
+
+test('viaje gratis: gasta 5000 puntos, cubre hasta S/ 15, uno a la vez, y al cancelar vuelven', async () => {
+  await seed((d) => Promise.all([setDoc(doc(d, 'users/ana'), { nombre: 'Ana' }), setDoc(doc(d, 'admins/jefe'), {}), setDoc(pts(d), saldo(4950, 0))]));
+  const ana = db('ana');
+  const pedir = (id, precio, descuento, quedan) => { const b = writeBatch(ana); b.set(doc(ana, 'trips/' + id), { ...VIAJE, precio, descuento, creado: serverTimestamp(), ...ya() }); if (quedan != null) b.update(pts(ana), { puntos: quedan, canje: id, ...ya() }); return b.commit(); };
+  await assertFails(pedir('g1', 14, 14, -50));
+  await seed((d) => setDoc(pts(d), saldo(10100, 0)));
+  await assertFails(pedir('g1', 14, 14)); // sin gastar puntos
+  await assertFails(pedir('g1', 22, 22, 5100)); // cubre máximo 15
+  await assertFails(pedir('g1', 22, 15, 10100));
+  await assertFails(updateDoc(pts(ana), { puntos: 5100, canje: 'nada', ...ya() }));
+  await assertSucceeds(pedir('g1', 22, 15, 5100));
+  await assertFails(pedir('g2', 14, 14, 100)); // ya tiene uno en uso
+  const t = doc(ana, 'trips/g1'), volver = () => { const b = writeBatch(ana); b.update(t, { estado: 'cancelado', ...ya() }); b.update(pts(ana), { puntos: 10100, canje: '', ...ya() }); return b.commit(); };
+  await assertFails(updateDoc(t, { estado: 'cancelado', ...ya() })); // sin devolver puntos, no
+  await assertFails(updateDoc(pts(ana), { puntos: 10100, canje: '', ...ya() })); // sin cancelar, tampoco
+  await assertSucceeds(volver());
+  await assertFails(volver());
+  await assertSucceeds(pedir('g3', 9.5, 9.5, 5100));
+  const jefe = db('jefe');
+  await assertFails(updateDoc(doc(jefe, 'trips/g3'), { descuentoPagado: true }));
+  await seed((d) => updateDoc(doc(d, 'trips/g3'), { estado: 'terminado', conductor: 'luis' }));
+  await assertFails(updateDoc(doc(ana, 'trips/g3'), { descuentoPagado: true }));
+  await assertSucceeds(updateDoc(doc(jefe, 'trips/g3'), { descuentoPagado: true }));
+  await assertFails(updateDoc(pts(ana), { puntos: 10100, canje: '', ...ya() })); // ya lo usó
+  await assertSucceeds(pedir('g4', 30, 15, 100));
 });
