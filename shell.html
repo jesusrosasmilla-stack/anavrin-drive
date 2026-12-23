@@ -124,6 +124,14 @@ html.en-app header{display:none}
 #rol .pax{background:#fff;color:#000}
 #rol .drv{background:#D9B97E;color:#000}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
+.sos-l{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.sos-c{background:#1F1F21;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sos-c.nueva{background:#4A1515;box-shadow:0 0 0 2px #FF6B60}
+.sos-c h4{margin:0;font-size:18px}.sos-c p{margin:2px 0 0;font-size:14px;color:#E0D4D4}
+.sos-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:14px;line-height:1.5}
+.sos-g span{display:block;font-size:12px;color:#C4B4B4}.sos-g a{color:#F0D7A6;font-weight:600}
+.sos-b{display:flex;flex-wrap:wrap;gap:8px}.sos-b a,.sos-b button{min-height:44px;border:none;border-radius:12px;padding:0 16px;font-weight:700;font-size:14px;background:#3A3A3C;color:#fff;text-decoration:none;display:flex;align-items:center}
+.sos-b .m{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -144,6 +152,7 @@ html.en-app header{display:none}
 <div class="adm-head"><h2>Panel de administrador</h2><p>Personas registradas en ANAVRIN DRIVE. Pasajeros entran con Google (celular opcional); conductores siempre con celular verificado.</p></div>
 <div class="adm-gate" id="adm-gate" hidden><p id="adm-gate-msg">Entra con tu cuenta de Google de administrador para ver a las personas registradas.</p><button type="button" id="adm-login">Entrar con Google</button><button type="button" id="adm-logout" hidden>Cerrar sesión</button></div>
 <div id="adm-body">
+<div id="adm-sos" hidden><h3 style="margin:22px 0 4px">Alertas SOS</h3><p class="adm-note" style="margin:0" id="adm-sos-nota"></p><div class="sos-l" id="adm-sos-l"></div></div>
 <div class="adm-stats" id="adm-stats"></div>
 <div class="adm-filters">
 <div class="tabs" role="group" aria-label="Tipo de cuenta" id="adm-type"><button type="button" data-t="todos" aria-pressed="true">Todos</button><button type="button" data-t="Pasajero" aria-pressed="false">Pasajeros</button><button type="button" data-t="Conductor" aria-pressed="false">Conductores</button></div>
@@ -317,8 +326,9 @@ const REG = {
       const j = await r.json();
       const pts = j.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
       return (routeCache[k] = { pts, min: Math.round(j.routes[0].duration / 60), km: (j.routes[0].distance / 1000).toFixed(1) });
-    } catch (e) { return (routeCache[k] = { pts: [a, b] }); }
+    } catch (e) { return { pts: [a, b] }; } // sin guardar: puede salir bien la próxima vez
   }
+  window.ANV_ruta = getRoute; // la usa web/seguridad.js para cuidar la ruta
   function cityOf(s) { return CITIES.find((c) => c.name === (s.city || 'Lima')) || CITIES[0]; }
   function sceneOf(key, s) {
     if (key === 'pasajero') {
@@ -679,6 +689,61 @@ const REG = {
     try { renderGratis(await ANV.freeTrips()); } catch (e) { console.warn('viajes gratis', e); }
     try { renderCanc(await ANV.cancellations()); } catch (e) { console.warn('cancelaciones', e); }
   }
+  // ---------- Alertas SOS en vivo ----------
+  // Suena cada 15 segundos mientras haya una alerta sin ver. Solo funciona con el panel abierto.
+  let sosUnsub = null, sosUid = '', sosBip = null, sosAntes = null, sosAudio = null;
+  const TITULO = document.title;
+  function bipSos() {
+    try {
+      sosAudio = sosAudio || new (window.AudioContext || window.webkitAudioContext)(); sosAudio.resume();
+      const t = sosAudio.currentTime;
+      [0, 0.25, 0.5].forEach((d) => { const o = sosAudio.createOscillator(), g = sosAudio.createGain(); o.type = 'square'; o.frequency.value = 880; g.gain.setValueAtTime(0.12, t + d); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.2); o.connect(g).connect(sosAudio.destination); o.start(t + d); o.stop(t + d + 0.21); });
+    } catch (e) {}
+  }
+  function sigueSos() {
+    const uid = ANV.user && ANV.isAdmin ? ANV.user.uid : '';
+    if (uid === sosUid) return;
+    sosUid = uid; if (sosUnsub) sosUnsub(); sosUnsub = null; sosAntes = null; clearInterval(sosBip); sosBip = null; document.title = TITULO;
+    document.getElementById('adm-sos').hidden = true;
+    if (uid) sosUnsub = ANV.watchAlertas((l, e) => {
+      const nota = document.getElementById('adm-sos-nota'); document.getElementById('adm-sos').hidden = false;
+      if (!l) { nota.innerHTML = '<b style="color:#F4B4B4">Todavía no funciona:</b> falta publicar las reglas nuevas en Firebase.'; return; }
+      const nuevas = l.filter((a) => a.estado === 'abierta');
+      nota.textContent = 'Deja este panel abierto: suena cuando entra una alerta. Todavía no llega por SMS, WhatsApp ni correo.';
+      document.title = nuevas.length ? '🔴 ' + nuevas.length + ' SOS · ANAVRIN' : TITULO;
+      clearInterval(sosBip); sosBip = null;
+      if (nuevas.length) sosBip = setInterval(bipSos, 15000);
+      const n = nuevas.find((a) => !(sosAntes || []).includes(a.id));
+      if (n) {
+        bipSos();
+        if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification('Alerta SOS', { body: ((n.pasajero || {}).nombre || 'Un pasajero') + ' necesita ayuda.', requireInteraction: true }).onclick = () => { window.focus(); show('admin'); }; } catch (x) {} }
+      }
+      sosAntes = l.map((a) => a.id); renderSos(l);
+    });
+  }
+  function renderSos(l) {
+    const hora = (t) => (t && t.toDate ? t.toDate() : new Date(t)).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+    const tel = (n) => (n ? '<a href="tel:' + esc(n) + '">' + esc(n) + '</a>' : 'Sin celular');
+    const punto = (p, txt) => (p ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + Number(p.lat) + ',' + Number(p.lng) + '">' + txt + '</a> · ' + hora(p.hora) : 'Sin ubicación');
+    const POR = { desvio: 'el viaje se desvió', demora: 'el viaje tardó demasiado' }, QUE = { boton: 'Tocó SOS', dijo_no: 'Pidió ayuda: ', sin_respuesta: 'No respondió a "¿Todo bien?": ' };
+    // Las cerradas quedan como historial: solo las 5 últimas.
+    let cerradas = 0;
+    document.getElementById('adm-sos-l').innerHTML = l.filter((a) => a.estado !== 'cerrada' || ++cerradas <= 5).map((a) => {
+      const t = a.trip || {}, p = a.pasajero || {}, c = a.conductor, fin = a.estado === 'cerrada';
+      const cab = '<div><h4>' + esc(p.nombre || t.pasajeroNombre || 'Pasajero') + (a.estado === 'abierta' ? ' · SIN VER' : fin ? ' · Cerrada' : ' · Vista') + '</h4><p>' + esc((QUE[a.tipo] || 'Alerta') + (a.motivo ? POR[a.motivo] || '' : '')) + ' · ' + hora(a.creado) + (a.bien ? ' · Avisó que está bien. Confírmalo llamando.' : '') + '</p></div>';
+      if (fin) return '<div class="sos-c">' + cab + '</div>';
+      return '<div class="sos-c' + (a.estado === 'abierta' ? ' nueva' : '') + '">' + cab + '<div class="sos-g">'
+        + '<div><span>Pasajero</span>' + tel(p.celular) + '<br>' + punto(a.lugar, 'Ver dónde está') + '</div>'
+        + '<div><span>Conductor</span>' + (t.conductor ? esc((c && c.nombre) || t.conductorNombre || '') + '<br>' + tel(c && c.celular) + '<br>' + esc([t.vehiculo, c && c.color, t.placa].filter(Boolean).join(' · ')) + '<br>' + punto(a.auto, 'Ver el auto') : 'Aún sin conductor') + '</div>'
+        + '<div><span>Viaje</span>De ' + esc((t.origen || {}).nombre || '') + '<br>a ' + esc((t.destino || {}).nombre || '') + '</div>'
+        + '<div><span>Contactos de confianza</span>' + (a.contactos.length ? a.contactos.map((x) => esc(x.nombre) + ' ' + tel('+51' + x.celular)).join('<br>') : 'No agregó ninguno') + '</div></div>'
+        + '<div class="sos-b"><a class="m" href="tel:105">Llamar al 105</a>' + (a.estado === 'abierta' ? '<button type="button" data-sos="' + esc(a.id) + '" data-e="vista">La estoy atendiendo</button>' : '') + '<button type="button" data-sos="' + esc(a.id) + '" data-e="cerrada">Cerrar alerta</button></div></div>';
+    }).join('') || '<div class="sos-c"><p>No hay alertas.</p></div>';
+  }
+  document.getElementById('adm-sos-l').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sos]'); if (!b) return;
+    b.disabled = true; ANV.atiendeAlerta(b.dataset.sos, b.dataset.e).then((r) => { if (!r.ok) { admErr(r.error); b.disabled = false; } });
+  });
   // Últimas cancelaciones: primero un resumen de motivos y luego el detalle.
   function renderCanc(l) {
     document.getElementById('adm-canc').hidden = !l.length;
@@ -728,7 +793,7 @@ const REG = {
     document.getElementById('adm-stats').innerHTML = [[pax, 'Pasajeros registrados'], [drv, 'Conductores registrados'], [wait, 'Conductores por aprobar'], [g, 'Con Google vinculado']].map((x) => '<div class="adm-stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('');
     const rows = all.filter((r) => (admType === 'todos' || r.tipo === admType) && (!citySel.value || r.ciudad === citySel.value));
     const pill = (e) => '<span class="pill ' + (e === 'Activo' || e === 'Aprobado' ? 'ok' : e === 'En revisión' ? 'wait' : 'no') + '">' + esc(e) + '</span>';
-    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (REAL && r.tipo === 'Conductor' ? '<button type="button" class="vf" data-ficha="' + esc(r.id) + '">Ver ficha</button>' : '') + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
+    document.getElementById('adm-rows').innerHTML = rows.length ? rows.map((r) => '<tr><td><b>' + esc(r.nombre) + '</b>' + (r.vehiculo ? '<small>' + esc(r.vehiculo) + '</small>' : '') + (REAL ? '' : (r.ejemplo ? '<small>Ejemplo</small>' : '<small>Registrado aquí</small>')) + (r.ficha && r.ficha.mujer ? '<small>' + (r.ficha.mujerOk ? 'Conductora verificada ✓' : '<b style="color:#F0D7A6">Conductora por verificar</b>') + '</small>' : '') + '</td><td>' + esc(r.tipo) + '</td><td>' + (r.celular ? esc(r.celular) + ' ✓' : '<span style="color:#8A8A8A">Sin celular</span><small>Opcional para pasajeros</small>') + '</td><td>' + (r.google ? '<span class="pill g">Vinculado</span>' + (r.email ? '<small>' + esc(r.email) + '</small>' : '') : '<span style="color:#8A8A8A">No</span>') + '</td><td>' + esc(r.ciudad) + '</td><td>' + new Date(r.fecha).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td>' + pill(r.estado) + '</td><td>' + (REAL && r.tipo === 'Conductor' ? '<button type="button" class="vf" data-ficha="' + esc(r.id) + '">Ver ficha</button>' : '') + (r.tipo === 'Conductor' && r.estado === 'En revisión' ? '<button type="button" class="ap" data-id="' + esc(r.id) + '" data-e="Aprobado">Aprobar</button><button type="button" class="rj" data-id="' + esc(r.id) + '" data-e="Rechazado">Rechazar</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="8" style="color:#8A8A8A">No hay registros con estos filtros.</td></tr>';
   }
   document.getElementById('adm-rows').addEventListener('click', (e) => {
     const f = e.target.closest('button[data-ficha]'); if (f) return openFicha(f.dataset.ficha);
@@ -744,7 +809,7 @@ const REG = {
     const venc = (v) => v ? esc(v) + (v < today ? ' <b style="color:#F4B4B4">VENCIDO</b>' : '') : miss;
     document.getElementById('fi-title').textContent = r.nombre;
     document.getElementById('fi-sub').textContent = r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
-    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)]]
+    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)], ['Conductora mujer', !fi.mujer ? 'No lo indicó' : fi.mujerOk ? 'Verificada ✓' : '<b style="color:#F0D7A6">Por verificar con su DNI y foto</b>']]
       .map((x) => '<div><span>' + x[0] + '</span>' + x[1] + '</div>').join('');
     const grid = document.getElementById('fi-docs');
     grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
@@ -752,6 +817,7 @@ const REG = {
     document.getElementById('fi-actions').innerHTML = (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
       + (r.estado !== 'Rechazado' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="Rechazado">Rechazar</button>' : '')
       + (r.estado !== 'En revisión' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="En revisión">Pedir que corrija</button>' : '')
+      + (fi.mujer ? '<button type="button" style="background:#2A2A2A;color:#fff" data-mujer="' + (fi.mujerOk ? '0' : '1') + '">' + (fi.mujerOk ? 'Quitar verificación de conductora' : 'Verificar como conductora') + '</button>' : '')
       + '<button type="button" style="background:#fff;color:#000" data-close="1">Cerrar</button>';
     fiDlg.dataset.uid = uid;
     fiDlg._docs = null;
@@ -771,6 +837,8 @@ const REG = {
   fiDlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return fiDlg.close();
     const o = e.target.closest('[data-open]'); if (o && fiDlg._docs) return ANV.openDataUrl(fiDlg._docs[o.dataset.open].data);
+    const m = e.target.closest('[data-mujer]');
+    if (m) return ANV.setMujerOk(fiDlg.dataset.uid, m.dataset.mujer === '1').then(async (res) => { if (!res.ok) { document.getElementById('fi-err').textContent = res.error; return; } await loadReal(); openFicha(fiDlg.dataset.uid); });
     const b = e.target.closest('button[data-e]');
     if (b) ANV.setDriverEstado(fiDlg.dataset.uid, b.dataset.e).then((res) => { if (!res.ok) { document.getElementById('fi-err').textContent = res.error; return; } fiDlg.close(); loadReal(); });
   });
@@ -783,7 +851,7 @@ const REG = {
     document.getElementById('adm-note').textContent = 'Datos en vivo desde la base de datos de ANAVRIN. Solo las cuentas administradoras pueden ver esta lista.';
     document.getElementById('adm-login').addEventListener('click', async () => { const r = await ANV.google(); if (!r.ok) document.getElementById('adm-gate-msg').textContent = r.error; });
     document.getElementById('adm-logout').addEventListener('click', () => ANV.signOut());
-    ANV.onChange(() => { admGate(); loadReal(); });
+    ANV.onChange(() => { admGate(); loadReal(); sigueSos(); });
   }
   renderAdmin();
 

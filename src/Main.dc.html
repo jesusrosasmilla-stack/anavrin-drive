@@ -439,6 +439,7 @@ a{color:#000}a:hover{color:#444}
 </div>
 <button onClick="{{toggleAcc}}" aria-pressed="{{acc}}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: none; border-radius: 999px; background: {{accBg}}; color: {{accFg}}; font-size: 13px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="4" r="2"></circle><path d="M11 7v6h6l2 6"></path><path d="M8 10a6 6 0 1 0 7 8"></path></svg>Silla de ruedas</button>
 </div>
+<sc-if value="{{puedeElla}}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="{{ellaOn}}" onClick="{{toggleElla}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border: none; border-radius: 18px; background: #F6EEF9; color: #3D2549; padding: 9px 14px; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M12 13v8M9 18h6"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Prefiero conductora mujer</span><span style="font-size: 13px">{{ellaSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{ellaTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{ellaKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button></sc-if>
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
 <span style="font-size: 12px; font-weight: 600; color: #6E6E73; width: 62px">Ambiente</span>
 <sc-for list="{{moods}}" as="m" hint-placeholder-count="3">
@@ -498,6 +499,8 @@ a{color:#000}a:hover{color:#444}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #6E6E73">{{carName}} · Verificado</span></div>
 <div style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 600; font-size: 18px; letter-spacing: 0.04em">{{ridePlaca}}</span><span style="font-size: 12px; color: #6E6E73">Placa</span></div>
 </div>
+<sc-if value="{{sosActiva}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleSos}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border: none; border-radius: 14px; background: #FDECEC; color: #8E1B1B; padding: 0 14px; font-size: 14px; font-weight: 600; text-align: left; flex: none"><span role="status">{{sosTxt}}</span><span aria-hidden="true">Ver ›</span></button></sc-if>
+<sc-if value="{{ellaEspera}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 10px; border-radius: 18px; background: #F6EEF9; color: #3D2549; padding: 14px; flex: none"><span style="font-weight: 600; font-size: 16px">Ninguna conductora aceptó todavía</span><span style="font-size: 14px; line-height: 1.4">Puedes seguir esperando o buscar también con conductores, al mismo precio.</span><div style="display: flex; gap: 8px"><button onClick="{{ellaSigue}}" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #6B3F80; color: #FFFFFF; font-weight: 600; font-size: 14px">Seguir esperando</button><button onClick="{{ellaAmplia}}" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #3D2549; font-weight: 600; font-size: 14px">Buscar con todos</button></div></div></sc-if>
 <sc-if value="{{rideMsg}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #B71C1C">{{rideMsg}}</span></sc-if>
 <sc-if value="{{demoBuscando}}" hint-placeholder-val="{{ false }}"><button onClick="{{verDemo}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: 1.5px solid #D9B97E; border-radius: 18px; background: #FFFFFF; color: #000000; padding: 8px 14px; text-align: left; flex: none; width: 100%"><span class="noinv" style="width: 38px; height: 38px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600; font-size: 15px">Ver demostración</span><span style="font-size: 13px; color: #6E6E73">Con un conductor de ejemplo. Tu búsqueda real sigue activa.</span></span></button></sc-if>
 <sc-if value="{{showChat}}" hint-placeholder-val="{{ false }}">
@@ -521,6 +524,7 @@ a{color:#000}a:hover{color:#444}
 </div>
 </sc-if>
 <sc-if value="{{codeDone}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 600">✓ Código correcto. Vas con {{driverName}}, placa {{ridePlaca}}.</div></sc-if>
+<sc-if value="{{rutaTxt}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6E6E73"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M8.500 12l2.500 2.500 4.500-5"></path></svg>{{rutaTxt}}</span></sc-if>
 <sc-if value="{{showJuego}}" hint-placeholder-val="{{ false }}">
 <button class="noinv" onClick="{{openJuego}}" style="position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 132px; border: none; border-radius: 20px; overflow: hidden; padding: 14px 16px; background: #0D2B2A; color: #FFFFFF; text-align: left; flex: none"><img src="icons/peru/machu.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%"><span style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,20,20,0.88) 10%, rgba(5,20,20,0.2) 100%)"></span><span style="position: relative; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">{{juegoTitulo}}</span><span style="position: relative; font-size: 14px; line-height: 1.35; max-width: 250px">{{juegoSub}}</span></button>
 </sc-if>
@@ -532,9 +536,6 @@ a{color:#000}a:hover{color:#444}
 <button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 18px; background: #F2F2F7; color: #000000; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
 <button onClick="{{toggleSos}}" style="min-height: 66px; border: none; border-radius: 18px; background: #D32F2F; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M12 8v5M12 16v.5"></path></svg>SOS</button>
 </div>
-<sc-if value="{{sos}}" hint-placeholder-val="{{ false }}">
-<div role="alert" style="background: #FDECEC; color: #8E1B1B; border-radius: 14px; padding: 12px; font-size: 13px"><b>{{sosT}}</b> {{sosB}}</div>
-</sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 14px; background: #F2F2F7; font-weight: 600; font-size: 15px; color: {{cancelColor}}">{{cancelLabel}}</button></sc-if>
 <sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button onClick="{{retryRide}}" style="flex: 1.4; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Pedir otro conductor</button></sc-if>
@@ -565,6 +566,7 @@ a{color:#000}a:hover{color:#444}
 <sc-if value="{{juegoGano}}" hint-placeholder-val="{{ false }}">
 <button class="noinv" onClick="{{openTarjeta}}" style="display: flex; align-items: center; gap: 14px; border: none; border-radius: 18px; background: #0D2B2A; color: #FFFFFF; padding: 13px 16px; text-align: left; flex: none"><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: #F0CD8A">+{{juegoGano}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Puntos que ganaste jugando</span><span style="font-size: 13px; color: #CFE0DC">{{tj.frase}}</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
 </sc-if>
+<sc-if value="{{sosAlLlegar}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleSos}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border: none; border-radius: 14px; background: #FDECEC; color: #8E1B1B; padding: 0 14px; font-size: 14px; font-weight: 600; text-align: left; flex: none"><span>{{sosAlLlegar}}</span><span>SOS</span></button></sc-if>
 <span style="font-weight: 600; font-size: 15px">¿Cómo estuvo tu viaje con {{driverName}}?</span>
 <div style="display: flex; gap: 2px">
 <sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
@@ -799,10 +801,10 @@ class Component extends DCLogic {
     this.state = {
       screen: 'welcome', back: 'home', city: 'Lima', destLL: [-12.1318, -77.0302], google: false, regId: null, locMsg: '', phone: '', otp: '', otpBad: false, terms: true, dest: 'Larcomar', ride: 'go', showAll: false,
       moods: { silencio: true, frio: true }, pay: 'efectivo', profile: 'personal',
-      pax: 1, acc: false, notify: false, fav: false, share: false, sos: false, stars: 0, points: 1240,
+      pax: 1, acc: false, notify: false, fav: false, share: false, stars: 0, points: 1240,
       when: 'now', slot: '16:30', forOther: false, stops: [], scheduled: false,
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
-      actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true }, completed: [],
+      actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, alerta: !window.ANV_seguridad || ANV_seguridad.activa() }, conductora: (() => { try { return localStorage.getItem('anv-conductora') === '1'; } catch (e) { return false; } })(), ellaEspera: false, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
       dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', pickWarn: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', code: '', senal: null, unread: 0, puntos: null, juego: null, gratis: false, codeBusy: false, theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
@@ -833,6 +835,7 @@ class Component extends DCLogic {
         }
       });
       ANV.onChange(() => this.seguirPuntos());
+      ANV.onChange(() => { if (!ANV.user) ANV_seguridad.limpia(); else this.setState({}); });
       ANV.onChange(() => { if (!ANV.user && this.state.screen !== 'welcome' && !['otp'].includes(this.state.screen)) this.setState({ screen: 'welcome', phone: '', google: false }); });
     }
   }
@@ -1028,8 +1031,9 @@ class Component extends DCLogic {
   // Sigue un viaje real: estado, código, señal de encuentro y chat con el conductor.
   followTrip(trip) {
     this.unfollow();
-    this.setState({ screen: 'ride', gpsAsk: '', sos: false, rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, trip });
+    this.setState({ screen: 'ride', gpsAsk: '', rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, ellaEspera: false, trip });
     const id = trip.id, mine = () => this.state.trip && this.state.trip.id === id;
+    if (trip.soloMujer) this.esperaElla(60000);
     this._tripSubs = [
       ANV.watchTrip(id, (t) => {
         if (!mine()) return;
@@ -1037,10 +1041,11 @@ class Component extends DCLogic {
         if (activo && !this._link) this.linkDriver(t, mine);
         if (t.estado !== 'aceptado') ANV_senal.hide('pasajero');
         ANV_cancelar.cambio('pasajero', t);
+        ANV_seguridad.viaje(t, () => { if (mine()) this.setState({}); });
         if (t.canceladoPor === 'conductor' && t.descuento) ANV.recuperaPuntos(id);
         if (!activo && this._link) this.unlink();
         // El juego empieza cuando el conductor inicia el viaje y se cierra solo al llegar.
-        if (t.estado === 'en_curso') ANV_juego.start(id, { onChange: (juego) => { if (mine()) this.setState({ juego }); }, onSos: () => this.setState({ sos: true }) });
+        if (t.estado === 'en_curso') ANV_juego.start(id, { onChange: (juego) => { if (mine()) this.setState({ juego }); }, onSos: () => ANV_seguridad.sos() });
         else ANV_juego.stop();
         if (t.estado === 'terminado' && this.enDemo()) this.setState({ trip: t, screen: 'done' });
         else if (t.estado === 'terminado' && st.screen === 'ride') {
@@ -1049,6 +1054,12 @@ class Component extends DCLogic {
       }),
       ANV.watchCode(id, (code) => { if (mine()) this.setState({ code }); })
     ];
+  }
+  // Pidió conductora: si nadie acepta en un minuto, puede seguir esperando o abrir el pedido a todos.
+  esperaElla(ms) {
+    const id = () => this.state.trip && this.state.trip.id, este = id();
+    clearTimeout(this._ella); this.setState({ ellaEspera: false });
+    this._ella = setTimeout(() => { if (id() === este) this.setState({ ellaEspera: true }); }, ms);
   }
   // ---------- Demostración con un conductor de ejemplo (web/demo.js) ----------
   enDemo() { const t = this.state.trip; return !!(window.ANV_demo && t && t.id === ANV_demo.ID); }
@@ -1066,13 +1077,13 @@ class Component extends DCLogic {
     if (this._demoVigila) this._demoVigila();
     this._demoVigila = this._demoReal = null;
     this.unfollow(); ANV_demo.stop();
-    this.setState({ screen: ANV.user ? 'home' : 'welcome', trip: null, juego: null, sos: false, stars: 0, rateTags: {}, tip: 0, rated: false, ...this._demoAntes });
+    this.setState({ screen: ANV.user ? 'home' : 'welcome', trip: null, juego: null, stars: 0, rateTags: {}, tip: 0, rated: false, ...this._demoAntes });
     if (real) this.followTrip(real);
   }
   // Cancelar: pregunta el motivo, confirma y, si la persona quiere, pide el mismo viaje con otro conductor.
   askCancel() {
     const R = !!(window.ANV && ANV.real), t = this.state.trip;
-    const salir = () => { if (R) this.unfollow(); this.setState({ screen: 'home', sos: false, trip: null }); };
+    const salir = () => { if (R) this.unfollow(); this.setState({ screen: 'home', trip: null }); };
     if (!window.ANV_cancelar) return salir();
     // En la demostración nunca se pide ni se cancela un viaje real.
     if (this.enDemo()) return ANV_cancelar.abrir('pasajero', { estado: t.estado, nombre: t.conductorNombre || 'tu conductor', alCancelar: async ({ buscarOtro }) => { if (buscarOtro) this.runDemo(this._demoViaje); else this.endDemo(); return { ok: true }; } });
@@ -1092,11 +1103,11 @@ class Component extends DCLogic {
     if (this._pidiendo) return;
     this._pidiendo = true; this.setState({ rideErr: '' });
     if (t.descuento) await ANV.recuperaPuntos(t.id);
-    const { ciudad, servicio, precio, origen, destino } = t;
-    const r = await ANV.requestTrip({ ciudad, servicio, precio, origen, destino, gratis: !!t.descuento, evita: t.conductor });
+    const { ciudad, servicio, precio, origen, destino, soloMujer } = t;
+    const r = await ANV.requestTrip({ ciudad, servicio, precio, origen, destino, gratis: !!t.descuento, evita: t.conductor, soloMujer });
     this._pidiendo = false;
     if (!r.ok) return this.setState({ rideErr: r.error });
-    this.followTrip({ id: r.id, estado: 'buscando', ciudad, servicio, precio, origen, destino, ...(t.descuento ? { descuento: t.descuento } : {}) });
+    this.followTrip({ id: r.id, estado: 'buscando', ciudad, servicio, precio, origen, destino, ...(soloMujer ? { soloMujer } : {}), ...(t.descuento ? { descuento: t.descuento } : {}) });
   }
   // Con conductor asignado: abre el chat. Sin señal guardada el viaje viene de una versión anterior y no tiene chat.
   linkDriver(t, mine) {
@@ -1113,7 +1124,7 @@ class Component extends DCLogic {
     });
   }
   unlink() { (this._link || []).forEach((u) => u()); this._link = null; ANV_chat.stop('pasajero'); }
-  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); ANV_senal.hide('pasajero'); ANV_cancelar.cerrar('pasajero'); ANV_juego.stop(); } }
+  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); clearTimeout(this._ella); ANV_seguridad.fin(); ANV_senal.hide('pasajero'); ANV_cancelar.cerrar('pasajero'); ANV_juego.stop(); } }
   // Ayuda, centro de seguridad, buzón, cuenta ANAVRIN, billetera y promociones.
   pages(s, h) {
     const { val, sw, openDetail, set } = h;
@@ -1162,18 +1173,23 @@ class Component extends DCLogic {
         rows: [
           head('Preferencias de seguridad'),
           { ...val('Código de viaje y señal', 'Siempre'), sub: 'Un código nuevo en cada viaje. Sin él, nadie puede iniciarlo', icon: '✓' },
-          { ...sw('audio', 'Grabación de audio', 'Graba audio cifrado durante el viaje'), icon: '●' },
-          { ...link('Contactos de emergencia', 'Los llamamos en caso de emergencia', 'contacts'), icon: '☎', value: '2 ›' },
-          { ...sw('autoshare', 'Compartir la ubicación del viaje', 'Tus contactos siguen tu viaje en vivo'), icon: '⇪' },
-          { ...sw('alerta', 'ANAVRIN Alerta', 'Te escribimos si detectamos una parada larga o un desvío'), icon: '!' },
+          ...(R ? [
+            { ...val('Contactos de confianza', ANV.contactos.length ? ANV.contactos.length + ' ›' : 'Agregar ›'), sub: 'Avísales con un toque si usas SOS', icon: '☎', toggle: () => ANV_seguridad.contactos() },
+            { ...sw('alerta', 'Cuidar mi ruta', 'Te preguntamos "¿Todo bien?" si el viaje se desvía o tarda demasiado'), icon: '!', toggle: () => { const si = !s.toggles.alerta; this.setState({ toggles: { ...s.toggles, alerta: si } }); ANV_seguridad.activar(si); } }
+          ] : [
+            { ...sw('audio', 'Grabación de audio', 'Graba audio cifrado durante el viaje'), icon: '●' },
+            { ...link('Contactos de emergencia', 'Los llamamos en caso de emergencia', 'contacts'), icon: '☎', value: '2 ›' },
+            { ...sw('autoshare', 'Compartir la ubicación del viaje', 'Tus contactos siguen tu viaje en vivo'), icon: '⇪' },
+            { ...sw('alerta', 'ANAVRIN Alerta', 'Te escribimos si detectamos una parada larga o un desvío'), icon: '!' }
+          ]),
           head('Soporte de seguridad adicional'),
           link('Consejos de seguridad', 'Toma el control de tu seguridad', 'tips'),
           link('Seguridad para adolescentes', 'Perfil familiar con seguimiento de los padres', 'teens'),
           link('Control de seguridad', 'Aprende a viajar más seguro', 'tips'),
           head('Emergencias en el Perú'),
-          { ...val('Policía Nacional', '105'), icon: '105', iconBg: '#D32F2F', iconFg: '#FFFFFF' },
-          { ...val('Ambulancia SAMU', '106'), icon: '106', iconBg: '#D32F2F', iconFg: '#FFFFFF' },
-          { ...val('Bomberos', '116'), icon: '116', iconBg: '#D32F2F', iconFg: '#FFFFFF' }
+          { ...val('Policía Nacional', '105'), toggle: () => { location.href = 'tel:105'; }, icon: '105', iconBg: '#D32F2F', iconFg: '#FFFFFF' },
+          { ...val('Ambulancia SAMU', '106'), toggle: () => { location.href = 'tel:106'; }, icon: '106', iconBg: '#D32F2F', iconFg: '#FFFFFF' },
+          { ...val('Bomberos', '116'), toggle: () => { location.href = 'tel:116'; }, icon: '116', iconBg: '#D32F2F', iconFg: '#FFFFFF' }
         ]
       },
       tips: {
@@ -1477,6 +1493,7 @@ class Component extends DCLogic {
       elder: { title: 'Adultos mayores', sub: 'Una experiencia más sencilla para personas mayores.', rows: [sw('bigText', 'Letra grande'), sw('luggage', 'Conductor ayuda con el equipaje'), sw('callConfirm', 'Llamada para confirmar el viaje'), val('Pedir un viaje para Rosa', '›')] },
       teens: { title: 'Teens', sub: 'Invita a tu adolescente (13 a 17 años) a tener su propia cuenta.', rows: [sw('teenTrack', 'Ver sus viajes en vivo'), sw('teenPin', 'PIN obligatorio al subir'), val('Enviar invitación', '›')] },
       contacts: { title: 'Contactos', sub: 'Personas para compartir viajes o pedir por ellas.', rows: [val('Rosa Milla', 'Mamá'), val('Carlos Rosas', 'Hermano'), val('Agregar contacto', '+')] },
+      ...(window.ANV && ANV.real ? { contacts: { title: 'Contactos de confianza', sub: 'Para avisarles con un toque si usas el botón SOS.', rows: ANV.contactos.map((c) => val(c.nombre, c.celular)), cta: ANV.contactos.length ? 'Cambiar contactos' : 'Agregar contacto', ctaGo: () => ANV_seguridad.contactos() } } : {}),
       groups: { title: 'Grupos guardados', sub: 'Pide un XL para tu grupo en un toque.', rows: [val('Oficina', '4 personas'), val('Familia', '3 personas'), val('Crear grupo', '+')] },
       business: { title: 'Perfil de negocios', sub: 'Separa y automatiza los gastos de trabajo.', rows: [val('Centro de costos', 'Ingeniería'), val('Método de pago', 'Mastercard •• 1190'), sw('bizAuto', 'Usar en días laborables de 8 a 19 h')] },
       empresas: { title: 'ANAVRIN Empresas', sub: 'Movilidad para el equipo de tu empresa con facturación mensual.', rows: [val('Factura electrónica', 'SUNAT'), val('Solicitar demo', '›')] },
@@ -1534,17 +1551,19 @@ class Component extends DCLogic {
         origen: lugar(fromLL, s.here ? s.here.label : city.pickupLabel), destino: lugar(s.destLL, s.dest)
       });
     };
+    // Ella siempre es con conductora; en los demás servicios la persona lo elige.
+    const conductora = ride.id === 'ella' || (s.conductora && R && ANV.seguridadLista !== false);
     const requestRealTrip = () => {
       // Sin GPS no pedimos el auto: el conductor iría a un punto equivocado.
       if (!s.here) { this.locate(true); return this.setState({ rideErr: 'Primero necesitamos tu ubicación para que el conductor sepa dónde recogerte. Acepta el permiso de ubicación y vuelve a tocar el botón.' }); }
       this.setState({ rideErr: '' });
       ANV.requestTrip({
-        gratis: usaGratis, ciudad: city.name, servicio: ride.name, precio: Math.round(priceOf(ride) * 100) / 100,
+        gratis: usaGratis, soloMujer: conductora, ciudad: city.name, servicio: ride.name, precio: Math.round(priceOf(ride) * 100) / 100,
         origen: s.here ? { lat: s.here.ll[0], lng: s.here.ll[1], nombre: s.here.label } : { lat: city.pickup[0], lng: city.pickup[1], nombre: city.pickupLabel },
         destino: { lat: s.destLL[0], lng: s.destLL[1], nombre: s.dest }
       }).then((r) => {
         if (!r.ok) return this.setState({ rideErr: r.error });
-        this.followTrip({ id: r.id, estado: 'buscando', servicio: ride.name, precio: priceOf(ride), ...(usaGratis ? { descuento: cubre } : {}), destino: { nombre: s.dest } });
+        this.followTrip({ id: r.id, estado: 'buscando', servicio: ride.name, precio: priceOf(ride), ...(conductora ? { soloMujer: true } : {}), ...(usaGratis ? { descuento: cubre } : {}), destino: { nombre: s.dest } });
       });
     };
     const authScreens = ['welcome', 'otp', 'profile', 'google'];
@@ -1652,7 +1671,7 @@ class Component extends DCLogic {
         { title: 'Mejora tu experiencia', sub: 'Más espacio, más estilo, más tranquilidad', cards: [
           { title: 'ANAVRIN Confort', sub: 'Autos más nuevos y espaciosos', cut: 'icons/servicios/viaje.webp', bg: 'linear-gradient(135deg, #1E2A36 0%, #4F6173 100%)', cta: 'Probar', go: preset('confort') },
           { title: 'ANAVRIN Black', sub: 'Autos de prestigio, conductor top', cut: 'icons/servicios/black.webp', tag: 'Premium', bg: 'linear-gradient(135deg, #000000 0%, #2B2416 100%)', fg: '#D9B97E', cta: 'Viajar', go: preset('black') },
-          { title: 'Tu seguridad', sub: 'Código de viaje, audio y contactos', ico: I.shield, bg: 'linear-gradient(135deg, #0A2A57 0%, #1F5FAD 100%)', cta: 'Configurar', go: openDetail('safety') } ] },
+          { title: 'Tu seguridad', sub: R ? 'SOS, ruta cuidada y contactos' : 'Código de viaje, audio y contactos', ico: I.shield, bg: 'linear-gradient(135deg, #0A2A57 0%, #1F5FAD 100%)', cta: 'Configurar', go: openDetail('safety') } ] },
         { title: 'Ahórrate un viaje', sub: 'Nosotros lo llevamos por ti', cards: [
           { title: 'Envía un paquete', sub: 'Con seguimiento y aviso al recibir', cut: 'icons/servicios/envios.webp', bg: 'linear-gradient(135deg, #0B3B36 0%, #2E7D70 100%)', cta: 'Enviar', go: () => this.setState({ homeKind: 'ship' }) },
           { title: 'Traslada lo que importa', sub: 'Mudanzas pequeñas en van XL', cut: 'icons/servicios/xl.webp', bg: 'linear-gradient(135deg, #111113 0%, #45454A 100%)', cta: 'Pedir', go: preset('envio_auto') } ] },
@@ -1686,7 +1705,7 @@ class Component extends DCLogic {
       goHome: () => {
         const t = s.trip;
         if (sc === 'ride' && (!R || (t && ['buscando', 'aceptado'].includes(t.estado)))) return this.askCancel();
-        this.setState({ screen: 'home', sos: false });
+        this.setState({ screen: 'home' });
       }, goAccount: set({ screen: 'account' }),
       acctName: R ? ((ANV.profile && ANV.profile.nombre) || ANV.googleName() || 'Tu cuenta') : 'Jesús Rosas Milla',
       acctInit: R ? (((ANV.profile && ANV.profile.nombre) || ANV.googleName() || 'A').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()) : 'JR',
@@ -1778,7 +1797,6 @@ class Component extends DCLogic {
       esDemo: enDemo, demoTxt: paso.n ? paso.n + '/' + ANV_demo.total + ' · ' + paso.txt : '', demoSigTxt: paso.fin ? 'Repetir' : 'Siguiente', verDemo,
       demoSig: () => (paso.fin ? this.runDemo(this._demoViaje) : ANV_demo.next()), demoSalir: () => this.endDemo(),
       demoInicio: R && !viva, demoBuscando: R && !enDemo && viva && s.trip.estado === 'buscando',
-      sosT: enDemo ? 'Es una demostración: no se envió ninguna alerta.' : 'Alerta enviada.', sosB: enDemo ? 'Si tienes una emergencia de verdad, llama al 105.' : 'Tus contactos y el equipo de seguridad ANAVRIN ven tu ubicación en vivo.',
       showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); if (s.field !== 'dest') this.setState({ field: 'dest' }); },
       hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '', screen: 'choose' })) })), goEmerg: set({ screen: 'emerg' }),
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
@@ -1807,7 +1825,7 @@ class Component extends DCLogic {
       juegoSub: !s.juego ? '' : s.juego.fin ? s.juego.ok + ' aciertos y ' + s.juego.ganado + ' puntos en este viaje' : s.juego.n ? (s.juego.faltan === 1 ? 'Te falta 1 acierto' : 'Te faltan ' + s.juego.faltan + ' aciertos') + ' para sumar 50 puntos' : 'Adivina lugares y responde sobre el Perú hasta llegar a tu destino',
       juegoGano: (s.juego && s.juego.ganado) || 0,
       pagoTxt: enDemo ? 'En un viaje real pagarías ' + money(Number(s.trip.precio)) + ' con ' + payName + ', el mismo precio que viste al pedir. Hoy no pagas nada.' : desc ? 'Tu viaje gratis cubrió ' + money(desc) + '. ' + (Number(s.trip.precio) - desc > 0.005 ? 'Pagaste ' + money(Number(s.trip.precio) - desc) + ' con ' + payName + '.' : 'No pagaste nada.') : 'Pagaste ' + money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)) + ' con ' + payName + ', el mismo precio que viste al pedir.',
-      goRide: () => (R && !later) ? requestRealTrip() : later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride', sos: false }),
+      goRide: () => (R && !later) ? requestRealTrip() : later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride' }),
       // Pago
       personalBg: s.profile === 'personal' ? '#FFFFFF' : 'transparent', businessBg: s.profile === 'business' ? '#FFFFFF' : 'transparent',
       setPersonal: set({ profile: 'personal', pay: s.pay === 'master' ? 'efectivo' : s.pay }), setBusiness: set({ profile: 'business', pay: 'master' }),
@@ -1817,7 +1835,7 @@ class Component extends DCLogic {
       couponText: R ? 'Cupones: próximamente' : (s.coupon ? 'LIMA10 aplicado: 10% menos' : 'Código: LIMA10'), couponCta: R ? '' : (s.coupon ? 'Quitar' : 'Aplicar'),
       applyCoupon: () => { if (!R) this.setState({ coupon: !s.coupon }); },
       // Viaje
-      rideHeadline: (R && s.trip) ? ({ buscando: 'Buscando un conductor cerca…', aceptado: s.trip.llego ? 'Tu conductor ya llegó' : 'Tu conductor está en camino', en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: s.trip.canceladoPor === 'conductor' ? 'Tu conductor canceló el viaje' : 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + (desc ? (Number(s.trip.precio) - desc > 0.005 ? 'pagas ' + money(Number(s.trip.precio) - desc) : 'viaje gratis') : money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado') + (enDemo && s.trip.estado === 'aceptado' && !s.trip.llego ? ' · llega en ' + s.trip.eta + ' min' : '') : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
+      rideHeadline: (R && s.trip) ? ({ buscando: s.trip.soloMujer ? 'Buscando una conductora cerca…' : 'Buscando un conductor cerca…', aceptado: (s.trip.soloMujer ? 'Tu conductora' : 'Tu conductor') + (s.trip.llego ? ' ya llegó' : ' está en camino'), en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: s.trip.canceladoPor === 'conductor' ? 'Tu conductor canceló el viaje' : 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + (desc ? (Number(s.trip.precio) - desc > 0.005 ? 'pagas ' + money(Number(s.trip.precio) - desc) : 'viaje gratis') : money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado') + (enDemo && s.trip.estado === 'aceptado' && !s.trip.llego ? ' · llega en ' + s.trip.eta + ' min' : '') : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
       ridePlaca: (R && s.trip) ? (s.trip.placa || '···') : 'ANV-482', driverStars: (R && s.trip) ? '★' : '4.9',
       ridePrice: money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)), carName: (R && s.trip) ? (s.trip.vehiculo ? s.trip.vehiculo : 'Te avisamos cuando alguien acepte') : ride.carName,
       driverName: (R && s.trip) ? (s.trip.conductorNombre || 'Buscando…') : (isElla ? 'Carla M.' : 'Luis R.'), driverInitial: (R && s.trip) ? (s.trip.conductorNombre || '·')[0] : (isElla ? 'C' : 'L'),
@@ -1842,7 +1860,20 @@ class Component extends DCLogic {
       moodSummary: on.length ? on.join(' · ') : 'Sin preferencias',
       shareBg: s.share ? '#000000' : '#F2F2F7', shareFg: s.share ? '#FFFFFF' : '#000000', shareLabel: s.share ? 'Compartido' : 'Compartir',
       favFill: s.fav ? '#000000' : 'none', favLabel: s.fav ? 'Favorito' : 'Favorito +',
-      toggleShare: set({ share: !s.share }), toggleFav: set({ fav: !s.fav }), toggleSos: set({ sos: !s.sos }), sos: s.sos,
+      toggleShare: () => (R ? ANV_seguridad.compartir() : this.setState({ share: !s.share })), toggleFav: set({ fav: !s.fav }), toggleSos: () => window.ANV_seguridad && ANV_seguridad.sos(),
+      ...(() => {
+        const i = R ? ANV_seguridad.info() : {}, fijo = ride.id === 'ella', t = s.trip;
+        return {
+          sosActiva: !!i.alerta, sosTxt: i.alertaTxt || '', rutaTxt: i.vigilaTxt || '',
+          sosAlLlegar: !R || enDemo || !t ? '' : i.alerta ? i.alertaTxt : '¿Algo salió mal en el viaje?',
+          puedeElla: R && !later && (fijo || ANV.seguridadLista !== false), ellaOn: conductora ? 'true' : 'false', ellaTrack: conductora ? '#6B3F80' : '#BDBDBD', ellaKnob: conductora ? 23 : 3,
+          ellaSub: fijo ? 'Ella siempre es con conductora verificada.' : conductora ? 'Solo te tomará una conductora verificada. Puede tardar más.' : 'Verificada por ANAVRIN, al mismo precio.',
+          toggleElla: () => { if (fijo) return; try { localStorage.setItem('anv-conductora', s.conductora ? '0' : '1'); } catch (e) {} this.setState({ conductora: !s.conductora }); },
+          ellaEspera: R && s.ellaEspera && !!t && t.estado === 'buscando' && !!t.soloMujer,
+          ellaSigue: () => this.esperaElla(120000),
+          ellaAmplia: () => ANV.ampliaBusqueda(t.id).then((r) => { clearTimeout(this._ella); this.setState(r.ok ? { ellaEspera: false, rideErr: '' } : { rideErr: r.error }); })
+        };
+      })(),
       goDone: () => R ? null : this.setState({ screen: 'done', points: s.points + 145, completed: [{ title: s.dest, when: 'Hoy, 15:' + String(14 + ride.min).padStart(2, '0'), type: ride.g === 'Envíos' ? 'ship' : (ride.g === 'Dos y tres ruedas' ? 'two' : 'ride'), acct: s.profile === 'business' ? 'business' : (s.forOther ? 'family' : 'mine'), price: money(priceOf(ride)), icon: I.car }].concat(s.completed) }),
       stars: [1, 2, 3, 4, 5].map((n) => ({ label: n + ' estrellas', fill: n <= s.stars ? '#000000' : 'none', pick: () => this.setState({ stars: n, rateTags: {} }) })),
       hasStars: s.stars > 0 && !s.rated, rated: s.rated,

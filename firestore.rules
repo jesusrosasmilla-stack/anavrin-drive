@@ -19,6 +19,10 @@ rules_version = '2';
 //   de 30 preguntas por viaje y 600 puntos por día. Los puntos solo cambian junto con la respuesta que los gana.
 // - Viaje gratis: se piden 5000 puntos y cubre hasta S/ 15. Si se cancela, los puntos vuelven.
 // - Cancelar: el pasajero o el conductor, antes de iniciar el viaje. El motivo es opcional y solo lo lee el administrador.
+// - Alertas SOS: las crea el pasajero de ese viaje y las leen solo él y el administrador, nunca el conductor. Nadie las borra
+//   ni las cierra desde la app del pasajero: solo el administrador.
+// - Contactos de confianza: los ve su dueño y el administrador, para llamarlos si hay una alerta.
+// - Conductora mujer: ella lo indica y solo el administrador lo verifica. Un viaje que pide conductora solo lo toma una verificada.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -30,6 +34,7 @@ service cloud.firestore {
     function hasGoogle() { return 'google.com' in request.auth.token.firebase.identities; }
     function driverDoc(uid) { return /databases/$(database)/documents/drivers/$(uid); }
     function isApproved(uid) { return exists(driverDoc(uid)) && get(driverDoc(uid)).data.estado == 'Aprobado'; }
+    function esConductora(uid) { return get(driverDoc(uid)).data.get('mujer', false) == true && get(driverDoc(uid)).data.get('mujerOk', false) == true; }
     function shortText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
@@ -67,6 +72,7 @@ service cloud.firestore {
       function validDriver(d) {
         return validIdentity(d) && shortText(d.vehiculo, 60) && shortText(d.placa, 10)
           && shortText(d.color, 20)
+          && (!('mujer' in d) || d.mujer is bool)
           && d.dni is string && d.dni.matches('^[0-9]{8}$')
           && d.licenciaCategoria in ['A-I', 'A-IIa', 'A-IIb', 'A-IIIa', 'A-IIIb', 'A-IIIc']
           && isDate(d.licenciaVence) && isDate(d.soatVence)
@@ -75,14 +81,14 @@ service cloud.firestore {
       }
       allow read: if signedIn() && (me() == uid || isAdmin());
       allow create: if signedIn() && me() == uid && phone() != null
-        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.keys().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'mujer', 'estado', 'creado', 'actualizado'])
         && validDriver(request.resource.data)
         && request.resource.data.estado == 'En revisión'
         && request.resource.data.creado == request.time
         && request.resource.data.actualizado == request.time;
       // El conductor corrige sus datos; si lo rechazaron, puede volver a enviar a revisión.
       allow update: if signedIn() && me() == uid && phone() != null
-        && changed().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'estado', 'actualizado'])
+        && changed().hasOnly(['nombre', 'ciudad', 'celular', 'google', 'email', 'vehiculo', 'placa', 'color', 'dni', 'licenciaCategoria', 'licenciaVence', 'soatVence', 'docs', 'mujer', 'estado', 'actualizado'])
         && validDriver(request.resource.data)
         && (request.resource.data.estado == resource.data.estado
             || (resource.data.estado == 'Rechazado' && request.resource.data.estado == 'En revisión'))
@@ -93,6 +99,9 @@ service cloud.firestore {
         && request.resource.data.estado in ['Aprobado', 'Rechazado', 'En revisión']
         && request.resource.data.revisado == request.time
         && request.resource.data.revisadoPor == me();
+      // El administrador verifica (o quita) que es conductora mujer, después de revisar su DNI y su foto.
+      allow update: if isAdmin()
+        && changed().hasOnly(['mujerOk']) && request.resource.data.mujerOk is bool;
       allow delete: if isAdmin();
 
       // Fotos y documentos del conductor (DNI, licencia, SOAT, etc.). Solo los ve él y el administrador.
@@ -199,6 +208,50 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Contactos de confianza del pasajero: hasta 3, con nombre y celular del Perú.
+    match /contactos/{uid} {
+      function contacto(c) { return c is map && c.keys().hasOnly(['nombre', 'celular']) && shortText(c.nombre, 40) && c.celular is string && c.celular.matches('^9[0-9]{8}$'); }
+      function lista() { return request.resource.data.lista; }
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['lista', 'actualizado'])
+        && lista() is list && lista().size() <= 3
+        && (lista().size() < 1 || contacto(lista()[0])) && (lista().size() < 2 || contacto(lista()[1])) && (lista().size() < 3 || contacto(lista()[2]))
+        && request.resource.data.actualizado == request.time;
+      allow delete: if signedIn() && (me() == uid || isAdmin());
+    }
+
+    // Alertas SOS. lugar = dónde está el pasajero; auto = última ubicación conocida del conductor.
+    match /alertas/{id} {
+      function viajeDe() { return get(/databases/$(database)/documents/trips/$(request.resource.data.viaje)).data; }
+      function punto(p) { return p is map && p.keys().hasOnly(['lat', 'lng', 'hora', 'precision']) && p.lat is number && p.lng is number && p.hora is number; }
+      function puntos(d) { return (!('lugar' in d) || punto(d.lugar)) && (!('auto' in d) || punto(d.auto)); }
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      // También hasta 2 horas después de terminado o cancelado: el conductor podría cerrar el viaje antes de tiempo.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'viaje', 'tipo', 'motivo', 'lugar', 'auto', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.uid == me()
+        && request.resource.data.viaje is string && viajeDe().pasajero == me()
+        && (viajeDe().estado in ['aceptado', 'en_curso'] || request.time < viajeDe().actualizado + duration.value(2, 'h'))
+        && request.resource.data.tipo in ['boton', 'dijo_no', 'sin_respuesta']
+        && (!('motivo' in request.resource.data) || request.resource.data.motivo in ['desvio', 'demora'])
+        && puntos(request.resource.data)
+        && request.resource.data.estado == 'abierta'
+        && request.resource.data.creado == request.time && request.resource.data.actualizado == request.time;
+      // El pasajero actualiza su ubicación o avisa que está bien. La alerta sigue abierta hasta que la revise el administrador.
+      allow update: if signedIn() && resource.data.uid == me() && resource.data.estado != 'cerrada'
+        && changed().hasOnly(['lugar', 'auto', 'bien', 'actualizado'])
+        && puntos(request.resource.data)
+        && (!changed().hasAny(['bien']) || request.resource.data.bien == request.time)
+        && request.resource.data.actualizado == request.time;
+      allow update: if isAdmin()
+        && changed().hasOnly(['estado', 'vista', 'cerrada', 'atendio'])
+        && ((request.resource.data.estado == 'vista' && resource.data.estado == 'abierta' && request.resource.data.vista == request.time)
+            || (request.resource.data.estado == 'cerrada' && request.resource.data.cerrada == request.time))
+        && request.resource.data.atendio == me();
+      allow delete: if false;
+    }
+
     match /trips/{tripId} {
       function puntosDoc() { return /databases/$(database)/documents/puntos/$(me()); }
       // Viaje gratis: cubre el precio hasta S/ 15 y solo vale si en el mismo paso se descuentan los puntos.
@@ -218,7 +271,8 @@ service cloud.firestore {
 
       allow create: if signedIn() && (phone() != null || hasGoogle())
         && exists(/databases/$(database)/documents/users/$(me()))
-        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'descuento', 'evita', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'descuento', 'evita', 'soloMujer', 'estado', 'creado', 'actualizado'])
+        && (!('soloMujer' in request.resource.data) || request.resource.data.soloMujer == true)
         && (!('evita' in request.resource.data) || shortText(request.resource.data.evita, 128))
         && (!('descuento' in request.resource.data) || descuentoOk(request.resource.data))
         && request.resource.data.pasajero == me()
@@ -237,12 +291,20 @@ service cloud.firestore {
         && resource.data.estado == 'buscando'
         && resource.data.pasajero != me()
         && resource.data.get('evita', '') != me()
+        && (resource.data.get('soloMujer', false) == false || esConductora(me()))
         && changed().hasOnly(['estado', 'conductor', 'conductorNombre', 'vehiculo', 'placa', 'actualizado'])
         && request.resource.data.estado == 'aceptado'
         && request.resource.data.conductor == me()
         && shortText(request.resource.data.conductorNombre, 40)
         && shortText(request.resource.data.vehiculo, 60)
         && shortText(request.resource.data.placa, 10)
+        && request.resource.data.actualizado == request.time;
+
+      // Pidió conductora y nadie aceptó: el pasajero amplía la búsqueda a todos los conductores.
+      allow update: if signedIn() && resource.data.pasajero == me()
+        && resource.data.estado == 'buscando'
+        && changed().hasOnly(['soloMujer', 'actualizado'])
+        && request.resource.data.soloMujer == false
         && request.resource.data.actualizado == request.time;
 
       // El conductor avisa que llegó al punto de recogida.
