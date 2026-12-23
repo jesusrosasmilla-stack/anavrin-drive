@@ -26,7 +26,7 @@ const CSS = `
 @keyframes llp{from{box-shadow:0 0 0 0 rgba(255,255,255,.28)}to{box-shadow:0 0 0 46px rgba(255,255,255,0)}}
 .ll-id b{font-size:31px;font-weight:700;letter-spacing:-.02em}.ll-id p{margin:0;font-size:15px;opacity:.8}
 .ll-st{font-size:18px;font-variant-numeric:tabular-nums;min-height:25px}
-.ll-sn{margin-top:14px;border-radius:999px;padding:7px 14px;background:var(--c);font-size:14px;font-weight:600}
+.ll-sn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px;background:var(--c);font-size:14px;font-weight:600}.ll-sn img{width:22px;height:22px}
 .ll.vid .ll-luz,.ll.vid .ll-av,.ll.vid .ll-sn,.ll.vid .ll-id p{display:none}
 .ll.vid .ll-id{justify-content:flex-start;text-shadow:0 1px 6px rgba(0,0,0,.7)}.ll.vid .ll-id b{font-size:22px}
 .ll-b{position:relative;z-index:2;width:100%;display:flex;justify-content:center;gap:16px;padding:16px 10px 34px}
@@ -218,7 +218,7 @@ class Linea {
       const top = el('div', 'll-top'), m = this.bmin = this.b('', 'Minimizar llamada', IC.min, () => this.minimiza()), hueco = el('div'); hueco.style.width = '46px';
       top.append(m, el('span', '', '🔒 Tu número está oculto'), hueco);
       const id = el('div', 'll-id'); this.st = el('div', 'll-st'); this.st.setAttribute('role', 'status');
-      id.append(el('div', 'll-av', (this.nombre || '·')[0]), el('b', '', this.nombre), el('p', '', this.sub), this.st); if (s) id.append(el('div', 'll-sn', s.emoji + ' ' + s.nombre));
+      id.append(el('div', 'll-av', (this.nombre || '·')[0]), el('b', '', this.nombre), el('p', '', this.sub), this.st); if (s) { const n = el('div', 'll-sn'), im = el('img'); im.src = s.img; im.alt = ''; n.append(im, s.nombre); id.append(n); }
       this.pie = el('div'); this.pie.style.cssText = 'position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center';
       r.append(el('div', 'll-luz'), this.vo, this.vy, top, id, this.pie); frameOf(this.app).appendChild(r);
       clearInterval(this.reloj); this.reloj = setInterval(() => this.hora(), 500);
