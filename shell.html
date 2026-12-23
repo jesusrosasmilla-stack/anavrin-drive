@@ -150,6 +150,8 @@ html.en-app header{display:none}
 <label class="adm-city">Ciudad <select id="adm-city"></select></label>
 </div>
 <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Celular</th><th scope="col">Google</th><th scope="col">Ciudad</th><th scope="col">Registro</th><th scope="col">Estado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody id="adm-rows"></tbody></table></div>
+<div id="adm-gratis" hidden><h3 style="margin:26px 0 4px">Viajes gratis por pagar</h3><p class="adm-note" style="margin:0 0 12px">El pasajero usó sus puntos del juego. Págale al conductor lo que cubrió ANAVRIN y márcalo aquí.</p>
+<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">Conductor</th><th scope="col">Celular</th><th scope="col">Pasajero</th><th scope="col">Precio</th><th scope="col">Paga ANAVRIN</th><th scope="col">Estado</th></tr></thead><tbody id="adm-gratis-rows"></tbody></table></div></div>
 <p class="adm-err" id="adm-err" role="alert"></p>
 <dialog id="adm-ficha" aria-labelledby="fi-title"><h3 id="fi-title"></h3><p id="fi-sub" style="margin:0;color:#A8A8A8;font-size:14px"></p><div class="fi-data" id="fi-data"></div><div class="fi-grid" id="fi-docs"></div><p class="adm-err" id="fi-err"></p><div class="fi-actions" id="fi-actions"></div></dialog>
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
@@ -666,7 +668,22 @@ const REG = {
     if (!(ANV.user && ANV.isAdmin)) return;
     try { realRows = await ANV.adminRows(); admErr(''); } catch (e) { admErr(ANV.errorText(e)); }
     renderAdmin();
+    try { renderGratis(await ANV.freeTrips()); } catch (e) { console.warn('viajes gratis', e); }
   }
+  // Viajes pagados con puntos: cuánto le toca a cada conductor.
+  function renderGratis(l) {
+    document.getElementById('adm-gratis').hidden = !l.length;
+    const s = (n) => 'S/ ' + Number(n).toFixed(2);
+    document.getElementById('adm-gratis-rows').innerHTML = l.map((t) => {
+      const c = realRows.find((r) => r.id === t.conductor && r.tipo === 'Conductor') || {};
+      return '<tr><td><b>' + esc(c.nombre || t.conductorNombre) + '</b><small>' + esc(t.placa || '') + '</small></td><td>' + esc(c.celular || '') + '</td><td>' + esc(t.pasajeroNombre) + '<small>' + esc(t.destino.nombre) + '</small></td><td>' + s(t.precio) + '</td><td><b>' + s(t.descuento) + '</b></td><td>'
+        + (t.descuentoPagado ? '<span class="pill ok">Pagado</span>' : '<button type="button" class="ap" data-pagado="' + esc(t.id) + '">Marcar pagado</button>') + '</td></tr>';
+    }).join('');
+  }
+  document.getElementById('adm-gratis-rows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pagado]'); if (!b) return;
+    b.disabled = true; ANV.payFreeTrip(b.dataset.pagado).then((r) => { if (!r.ok) admErr(r.error); loadReal(); });
+  });
   // Versión real: el panel pide entrar con una cuenta marcada como administradora (admins/{uid} en Firestore).
   function admGate() {
     if (!REAL) return true;

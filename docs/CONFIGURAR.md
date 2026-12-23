@@ -40,6 +40,7 @@ Mientras `config.js` tenga `null`, la web funciona como prototipo. Para activarl
 | Pasajeros `users/{uid}`, conductores `drivers/{uid}` | `firestore.rules` |
 | Conductores en línea `online/{uid}` (solo aprobados, solo en Perú) | `web/backend.js`, `shell.html` |
 | Viajes `trips/{id}` y calificaciones `trips/{id}/ratings/{uid}` | `firestore.rules` |
+| Juego del viaje, puntos `puntos/{uid}` y viaje gratis (montos en `REGLAS`; deben coincidir con las reglas) | `web/juego.js`, `web/preguntas.js`, `firestore.rules` |
 | Contadores por ciudad `stats/{ciudad}` y promedios `public/{uid}` | `functions/index.js` |
 
 ## Probar sin costo en tu computadora

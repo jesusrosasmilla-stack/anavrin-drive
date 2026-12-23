@@ -15,6 +15,9 @@ rules_version = '2';
 // - Llamadas: solo entre los dos del viaje; se guarda quién llamó y cuánto duró, no el audio.
 // - El celular del pasajero nunca se guarda en el viaje. El del conductor, solo si él acepta WhatsApp.
 // - Calificaciones: solo los dos participantes de un viaje terminado, una vez cada uno.
+// - Juego "Ruta del Perú": el pasajero responde solo con el viaje en curso. Cada 5 aciertos suman 50 puntos, con tope
+//   de 30 preguntas por viaje y 600 puntos por día. Los puntos solo cambian junto con la respuesta que los gana.
+// - Viaje gratis: se piden 5000 puntos y cubre hasta S/ 15. Si se cancela, los puntos vuelven.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -133,7 +136,59 @@ service cloud.firestore {
       allow delete: if signedIn() && (me() == uid || isAdmin());
     }
 
+    // Puntos del juego. Nadie puede escribirlos a su gusto: cada cambio va atado a un acierto o a un viaje gratis.
+    // puntos = saldo, ganados = total histórico, hoy = ganados en el día (hora de Perú), canje = viaje gratis en uso.
+    match /puntos/{uid} {
+      function viajeDoc(t) { return /databases/$(database)/documents/trips/$(t); }
+      function juegoDoc(t) { return /databases/$(database)/documents/trips/$(t)/privado/juego; }
+      function diaPeru() { return int((request.time.toMillis() - 18000000) / 86400000); }
+      function gana(d, puntos, ganados, hoy) {
+        return d.puntos == puntos + 50 && d.ganados == ganados + 50
+          && d.dia == diaPeru() && d.hoy == hoy + 50 && d.hoy <= 600
+          && d.viaje is string && d.actualizado == request.time
+          && getAfter(/databases/$(database)/documents/puntos/$(uid)).data.puntos == d.puntos
+          && getAfter(juegoDoc(d.viaje)).data.ok == get(juegoDoc(d.viaje)).data.ok + 1
+          && getAfter(juegoDoc(d.viaje)).data.ok % 5 == 0;
+      }
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['puntos', 'ganados', 'dia', 'hoy', 'viaje', 'canje', 'actualizado'])
+        && request.resource.data.canje == ''
+        && gana(request.resource.data, 0, 0, 0);
+      // Cinco aciertos más.
+      allow update: if signedIn() && me() == uid
+        && changed().hasOnly(['puntos', 'ganados', 'dia', 'hoy', 'viaje', 'actualizado'])
+        && gana(request.resource.data, resource.data.puntos, resource.data.ganados, resource.data.dia == diaPeru() ? resource.data.hoy : 0);
+      // Usa un viaje gratis: se descuenta al pedirlo. Solo uno a la vez.
+      allow update: if signedIn() && me() == uid
+        && changed().hasOnly(['puntos', 'canje', 'actualizado'])
+        && resource.data.puntos >= 5000
+        && request.resource.data.puntos == resource.data.puntos - 5000
+        && (resource.data.canje == '' || get(viajeDoc(resource.data.canje)).data.estado == 'terminado')
+        && request.resource.data.canje is string && request.resource.data.canje != ''
+        && !exists(viajeDoc(request.resource.data.canje))
+        && getAfter(viajeDoc(request.resource.data.canje)).data.pasajero == me()
+        && getAfter(viajeDoc(request.resource.data.canje)).data.descuento > 0
+        && request.resource.data.actualizado == request.time;
+      // Cancela ese viaje antes de subir: los puntos vuelven.
+      allow update: if signedIn() && me() == uid
+        && changed().hasOnly(['puntos', 'canje', 'actualizado'])
+        && resource.data.canje != '' && request.resource.data.canje == ''
+        && request.resource.data.puntos == resource.data.puntos + 5000
+        && get(viajeDoc(resource.data.canje)).data.estado in ['buscando', 'aceptado']
+        && getAfter(viajeDoc(resource.data.canje)).data.estado == 'cancelado'
+        && request.resource.data.actualizado == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /trips/{tripId} {
+      function puntosDoc() { return /databases/$(database)/documents/puntos/$(me()); }
+      // Viaje gratis: cubre el precio hasta S/ 15 y solo vale si en el mismo paso se descuentan los puntos.
+      function descuentoOk(d) {
+        return d.descuento == (d.precio < 15 ? d.precio : 15)
+          && getAfter(puntosDoc()).data.canje == tripId
+          && getAfter(puntosDoc()).data.puntos == get(puntosDoc()).data.puntos - 5000;
+      }
       function validPlace(p) {
         return p is map && p.keys().hasOnly(['lat', 'lng', 'nombre']) && p.lat is number && p.lng is number && shortText(p.nombre, 120);
       }
@@ -145,7 +200,8 @@ service cloud.firestore {
 
       allow create: if signedIn() && (phone() != null || hasGoogle())
         && exists(/databases/$(database)/documents/users/$(me()))
-        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'estado', 'creado', 'actualizado'])
+        && request.resource.data.keys().hasOnly(['pasajero', 'pasajeroNombre', 'ciudad', 'origen', 'destino', 'servicio', 'precio', 'descuento', 'estado', 'creado', 'actualizado'])
+        && (!('descuento' in request.resource.data) || descuentoOk(request.resource.data))
         && request.resource.data.pasajero == me()
         && shortText(request.resource.data.pasajeroNombre, 40)
         && shortText(request.resource.data.ciudad, 40)
@@ -210,7 +266,13 @@ service cloud.firestore {
         && changed().hasOnly(['estado', 'actualizado'])
         && resource.data.estado in ['buscando', 'aceptado']
         && request.resource.data.estado == 'cancelado'
+        && (!('descuento' in resource.data) || getAfter(puntosDoc()).data.canje == '')
         && request.resource.data.actualizado == request.time;
+
+      // El administrador anota que ya le pagó al conductor lo que cubrió un viaje gratis.
+      allow update: if isAdmin()
+        && resource.data.estado == 'terminado' && 'descuento' in resource.data
+        && changed().hasOnly(['descuentoPagado']) && request.resource.data.descuentoPagado == true;
 
       allow delete: if isAdmin();
 
@@ -238,6 +300,21 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['animal', 'color'])
           && request.resource.data.animal is int && request.resource.data.animal >= 0 && request.resource.data.animal < 12
           && request.resource.data.color is int && request.resource.data.color >= 0 && request.resource.data.color < 6;
+      }
+
+      // Juego del pasajero: n = preguntas respondidas, ok = aciertos. Solo con el viaje en curso y sin volver atrás.
+      match /privado/juego {
+        allow read: if signedIn() && esPasajero();
+        allow create: if signedIn() && esPasajero() && viaje().estado == 'en_curso'
+          && request.resource.data.keys().hasOnly(['n', 'ok', 'actualizado'])
+          && request.resource.data.n == 1 && request.resource.data.ok in [0, 1]
+          && request.resource.data.actualizado == request.time;
+        allow update: if signedIn() && esPasajero() && viaje().estado == 'en_curso'
+          && request.resource.data.keys().hasOnly(['n', 'ok', 'actualizado'])
+          && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 30
+          && request.resource.data.ok - resource.data.ok in [0, 1]
+          && request.time > resource.data.actualizado + duration.value(3, 's')
+          && request.resource.data.actualizado == request.time;
       }
 
       // WhatsApp del conductor: lo comparte solo si quiere y el pasajero lo ve solo durante el viaje.

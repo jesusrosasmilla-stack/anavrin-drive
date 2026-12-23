@@ -6,6 +6,7 @@
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
 import './chat.js';
 import './llamada.js';
+import { REGLAS } from './juego.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
@@ -13,7 +14,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, writeBatch
+  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, writeBatch, runTransaction
 } from 'firebase/firestore';
 
 const params = new URLSearchParams(location.search);
@@ -379,19 +380,36 @@ if (ANV.real) {
         pasajero: ANV.user.uid, pasajeroNombre: nombre, ciudad: t.ciudad, origen: t.origen, destino: t.destino,
         servicio: t.servicio, precio: t.precio, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp()
       };
+      // Viaje gratis: en el mismo paso se descuentan los puntos y el viaje dice cuánto cubre.
+      if (t.gratis) {
+        const s = await getDoc(misPuntos()), p = s.exists() ? s.data() : null;
+        if (!p || p.puntos < REGLAS.meta) return { ok: false, error: 'Todavía no te alcanzan los puntos para un viaje gratis.' };
+        datos.descuento = Math.min(t.precio, REGLAS.cubre);
+        b.update(misPuntos(), { puntos: p.puntos - REGLAS.meta, canje: r.id, actualizado: serverTimestamp() });
+      }
       b.set(r, datos);
       b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
       b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
       try { await b.commit(); } catch (e) {
         // Si el servidor aún no tiene las reglas del código de viaje, el viaje se pide como antes, sin código ni chat.
-        if (e.code !== 'permission-denied') throw e;
+        if (e.code !== 'permission-denied' || t.gratis) throw e;
         await setDoc(r, datos);
       }
       return { ok: true, id: r.id };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
   };
   ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => s.exists() && cb({ id, ...s.data() }), () => {});
-  ANV.cancelTrip = (id) => updateDoc(doc(db, 'trips', id), { estado: 'cancelado', actualizado: serverTimestamp() }).catch(() => {});
+  ANV.cancelTrip = async (id) => {
+    const fin = { estado: 'cancelado', actualizado: serverTimestamp() }, ref = doc(db, 'trips', id);
+    try {
+      if (!(ANV.puntos && ANV.puntos.canje === id)) return await updateDoc(ref, fin);
+      // Era un viaje gratis: los puntos vuelven en el mismo paso.
+      await runTransaction(db, async (tx) => {
+        const p = (await tx.get(misPuntos())).data();
+        tx.update(ref, fin); tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() });
+      });
+    } catch (e) { console.warn('cancelar', e); }
+  };
   // Mis viajes (historial real): como pasajero o como conductor, del más nuevo al más antiguo.
   ANV.myTrips = async (rol = 'pasajero') => {
     if (!ANV.user) return [];
@@ -421,6 +439,56 @@ if (ANV.real) {
   ANV.activeTrip = async (rol) => {
     const max = { buscando: 15 * 60000, aceptado: 3 * 3600000, en_curso: 12 * 3600000 };
     return (await ANV.myTrips(rol)).find((t) => max[t.estado] && Date.now() - (t.actualizado?.toMillis?.() || 0) < max[t.estado]) || null;
+  };
+
+  // ---------- Juego y puntos ----------
+  function misPuntos() { return doc(db, 'puntos', ANV.user.uid); }
+  const juego = (id) => doc(db, 'trips', id, 'privado', 'juego');
+  const SIN_JUGAR = { n: 0, ok: 0 };
+  // cb recibe null mientras el servidor no tenga las reglas del juego: entonces la app no lo muestra.
+  ANV.puntos = null;
+  ANV.watchPuntos = (cb) => {
+    let revisado = false;
+    return onSnapshot(misPuntos(), (s) => {
+      ANV.puntos = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : { puntos: 0, ganados: 0, hoy: 0, dia: 0, canje: '' };
+      cb(ANV.puntos);
+      // Un viaje gratis que nadie tomó y quedó abierto: se cancela y devuelve los puntos.
+      if (!revisado && ANV.puntos.canje) {
+        revisado = true;
+        getDoc(doc(db, 'trips', ANV.puntos.canje)).then((d) => {
+          const v = d.data(), max = v && { buscando: 15 * 60000, aceptado: 3 * 3600000 }[v.estado];
+          if (max && Date.now() - v.actualizado.toMillis() > max) ANV.cancelTrip(d.id);
+        }).catch(() => {});
+      }
+    }, () => { ANV.puntos = null; cb(null); });
+  };
+  let desfase = 0; // diferencia entre el reloj del celular y el del servidor
+  ANV.watchJuego = (id, cb) => onSnapshot(juego(id), (s) => cb(s.exists() ? s.data() : SIN_JUGAR), () => {});
+  ANV.juegoDe = async (id) => { try { const s = await getDoc(juego(id)); return s.exists() ? s.data() : SIN_JUGAR; } catch (e) { return null; } };
+  // Guarda una respuesta. Con cada quinto acierto suma los puntos en el mismo paso, hasta el tope del día.
+  ANV.responder = async (id, bien) => {
+    let gano = 0;
+    const paso = () => runTransaction(db, async (tx) => {
+      gano = 0;
+      const [a, b] = [await tx.get(juego(id)), await tx.get(misPuntos())];
+      const j = a.exists() ? a.data() : SIN_JUGAR, p = b.exists() ? b.data() : { puntos: 0, ganados: 0, hoy: 0, dia: 0 };
+      const ok = j.ok + (bien ? 1 : 0), dia = Math.floor((Date.now() + desfase - 18000000) / 86400000), hoy = p.dia === dia ? p.hoy : 0;
+      tx.set(juego(id), { n: j.n + 1, ok, actualizado: serverTimestamp() });
+      if (bien && ok % REGLAS.cada === 0 && hoy + REGLAS.gana <= REGLAS.alDia) {
+        gano = REGLAS.gana;
+        const d = { puntos: p.puntos + gano, ganados: p.ganados + gano, dia, hoy: hoy + gano, viaje: id, actualizado: serverTimestamp() };
+        if (b.exists()) tx.update(misPuntos(), d); else tx.set(misPuntos(), { ...d, canje: '' });
+      }
+    });
+    try {
+      try { await paso(); } catch (e) {
+        // Reloj del celular mal puesto o respuestas muy seguidas: se corrige con la hora del servidor y se repite una vez.
+        if (e.code !== 'permission-denied') throw e;
+        await new Promise((r) => setTimeout(r, 3400)); await paso();
+      }
+      const s = await getDoc(juego(id)); if (s.exists() && s.data().actualizado) desfase = s.data().actualizado.toMillis() - Date.now();
+      return { ok: true, gano };
+    } catch (e) { return { ok: false, gano: 0, error: e.code === 'permission-denied' ? 'El viaje terminó: esta respuesta no contó.' : 'Sin conexión: esta respuesta no contó.' }; }
   };
 
   // ---------- Código de viaje y señal de encuentro ----------
@@ -519,6 +587,12 @@ if (ANV.real) {
     rows.sort((a, b) => b.fecha.localeCompare(a.fecha));
     return rows;
   };
+  // Viajes gratis terminados: lo que ANAVRIN le debe a cada conductor.
+  ANV.freeTrips = async () => {
+    const l = []; (await getDocs(query(collection(db, 'trips'), where('descuento', '>', 0)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
+    return l.filter((t) => t.estado === 'terminado').sort((a, b) => (a.descuentoPagado ? 1 : 0) - (b.descuentoPagado ? 1 : 0) || b.actualizado.toMillis() - a.actualizado.toMillis());
+  };
+  ANV.payFreeTrip = (id) => updateDoc(doc(db, 'trips', id), { descuentoPagado: true }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.setDriverEstado = (uid, estado) => updateDoc(doc(db, 'drivers', uid), { estado, revisado: serverTimestamp(), revisadoPor: ANV.user.uid })
     .then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
 }

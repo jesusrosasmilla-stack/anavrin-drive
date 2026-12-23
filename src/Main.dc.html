@@ -321,6 +321,15 @@ a{color:#000}a:hover{color:#444}
 </div>
 </div>
 </sc-for>
+<sc-if value="{{hayPuntos}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{openTarjeta}}" aria-label="Tarjeta Ruta del Perú: {{tj.puntos}} puntos. {{tj.frase}}" style="position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 214px; border: none; border-radius: 24px; overflow: hidden; background: linear-gradient(125deg, #0A2322 0%, #17403C 58%, #23544B 100%); color: #FFFFFF; padding: 18px 20px; text-align: left; flex: none">
+<img src="{{tj.mapa}}" alt="" style="position: absolute; right: 14px; top: 9px; height: 196px; width: auto">
+<span style="position: relative; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: #F0CD8A">Ruta del Perú</span><span style="font-size: 13px; color: #CFE0DC">{{firstName}}</span></span>
+<span style="position: relative; display: flex; flex-direction: column; gap: 9px; width: 58%">
+<span style="font-size: 42px; line-height: 1; font-weight: 700; letter-spacing: -0.04em">{{tj.puntos}}<span style="font-size: 15px; font-weight: 600; letter-spacing: 0"> pts</span></span>
+<span style="display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden"><span style="display: block; height: 100%; width: {{tj.ancho}}%; border-radius: 3px; background: #F0CD8A"></span></span>
+<span style="font-size: 13px; line-height: 1.3; font-weight: 600">{{tj.frase}}</span></span></button>
+</sc-if>
 <button class="noinv" onClick="{{goAcctClub}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; padding: 16px; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 16px; color: #D9B97E">ANAVRIN Club</span><span style="font-size: 13px; color: #DADADA">10% de vuelta en puntos en cada viaje. Prueba 1 mes gratis.</span></span><span style="width: 44px; height: 44px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600">A</span></button>
 </sc-if>
 
@@ -434,6 +443,7 @@ a{color:#000}a:hover{color:#444}
 </div>
 <div style="position: sticky; bottom: -14px; background: #FFFFFF; padding: 8px 0 14px; display: flex; flex-direction: column; gap: 8px; flex: none">
 <button onClick="{{goPay}}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; border: none; background: none; padding: 0; text-align: left; color: #000000"><span style="width: 36px; height: 28px; border-radius: 6px; background: #E3F2E8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #1B5E20">S/</span><span style="flex: 1; font-weight: 600; font-size: 15px">{{payName}} · {{profileLabel}}</span><span style="font-size: 18px">›</span></button>
+<sc-if value="{{puedeGratis}}" hint-placeholder-val="{{ false }}"><button class="noinv" role="switch" aria-checked="{{gratisOn}}" onClick="{{toggleGratis}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-radius: 16px; background: #0D2B2A; color: #FFFFFF; padding: 9px 14px; text-align: left"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Usar mi viaje gratis</span><span style="font-size: 12.5px; color: #CFE0DC">{{gratisSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{gratisTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{gratisKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button></sc-if>
 <sc-if value="{{rideErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #B71C1C; font-weight: 600">{{rideErr}}</span></sc-if>
 <div style="display: flex; gap: 8px">
 <button onClick="{{goRide}}" style="flex: 1; min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px">{{ctaLabel}}</button>
@@ -505,6 +515,9 @@ a{color:#000}a:hover{color:#444}
 </div>
 </sc-if>
 <sc-if value="{{codeDone}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 600">✓ Código correcto. Vas con {{driverName}}, placa {{ridePlaca}}.</div></sc-if>
+<sc-if value="{{showJuego}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{openJuego}}" style="position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 132px; border: none; border-radius: 20px; overflow: hidden; padding: 14px 16px; background: #0D2B2A; color: #FFFFFF; text-align: left; flex: none"><img src="icons/peru/machu.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%"><span style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,20,20,0.88) 10%, rgba(5,20,20,0.2) 100%)"></span><span style="position: relative; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">{{juegoTitulo}}</span><span style="position: relative; font-size: 14px; line-height: 1.35; max-width: 250px">{{juegoSub}}</span></button>
+</sc-if>
 <div style="display: flex; flex-direction: column; gap: 8px; background: #F2F2F7; border-radius: 14px; padding: 10px 12px; font-size: 13px; flex: none"><span style="display: flex; justify-content: space-between; gap: 8px"><b>Tu ambiente</b><span>Pago: <b>{{payName}}</b></span></span>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{moods}}" as="m" hint-placeholder-count="5"><button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid #DADADA; background: {{m.bg}}; color: {{m.fg}}; font-size: 12px; font-weight: 600">{{m.label}}</button></sc-for></div>
 <span style="font-size: 11px; color: #6E6E73">Tu conductor ve lo que elijas. Puedes cambiarlo durante el viaje.</span></div>
@@ -541,7 +554,10 @@ a{color:#000}a:hover{color:#444}
 
 <!-- ================= LLEGADA ================= -->
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Llegaste a {{dest}}</span><span style="font-size: 14px; color: #6E6E73">Pagaste {{ridePrice}} con {{payName}}, el mismo precio que viste al pedir.{{earnedTxt}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Llegaste a {{dest}}</span><span style="font-size: 14px; color: #6E6E73">{{pagoTxt}}{{earnedTxt}}</span></div>
+<sc-if value="{{juegoGano}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{openTarjeta}}" style="display: flex; align-items: center; gap: 14px; border: none; border-radius: 18px; background: #0D2B2A; color: #FFFFFF; padding: 13px 16px; text-align: left; flex: none"><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: #F0CD8A">+{{juegoGano}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Puntos que ganaste jugando</span><span style="font-size: 13px; color: #CFE0DC">{{tj.frase}}</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
+</sc-if>
 <span style="font-weight: 600; font-size: 15px">¿Cómo estuvo tu viaje con {{driverName}}?</span>
 <div style="display: flex; gap: 2px">
 <sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
@@ -639,6 +655,15 @@ a{color:#000}a:hover{color:#444}
 <div style="display: flex; gap: 6px"><button onClick="{{openMyRating}}" style="border: none; background: #F2F2F7; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 600; min-height: 28px; color: #000000">{{acctStars}}</button><button onClick="{{toggleVerified}}" style="border: none; background: {{verBg}}; color: {{verFg}}; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 600; min-height: 28px">{{verLabel}}</button></div></div>
 <div style="width: 64px; height: 64px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; flex: none">{{acctInit}}</div>
 </div>
+<sc-if value="{{hayPuntos}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{openTarjeta}}" aria-label="Tarjeta Ruta del Perú: {{tj.puntos}} puntos. {{tj.frase}}" style="position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 214px; border: none; border-radius: 24px; overflow: hidden; background: linear-gradient(125deg, #0A2322 0%, #17403C 58%, #23544B 100%); color: #FFFFFF; padding: 18px 20px; text-align: left; flex: none">
+<img src="{{tj.mapa}}" alt="" style="position: absolute; right: 14px; top: 9px; height: 196px; width: auto">
+<span style="position: relative; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: #F0CD8A">Ruta del Perú</span><span style="font-size: 13px; color: #CFE0DC">{{firstName}}</span></span>
+<span style="position: relative; display: flex; flex-direction: column; gap: 9px; width: 58%">
+<span style="font-size: 42px; line-height: 1; font-weight: 700; letter-spacing: -0.04em">{{tj.puntos}}<span style="font-size: 15px; font-weight: 600; letter-spacing: 0"> pts</span></span>
+<span style="display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden"><span style="display: block; height: 100%; width: {{tj.ancho}}%; border-radius: 3px; background: #F0CD8A"></span></span>
+<span style="font-size: 13px; line-height: 1.3; font-weight: 600">{{tj.frase}}</span></span></button>
+</sc-if>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{acctTiles}}" as="c" hint-placeholder-count="4">
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 10px; min-height: 60px; border: none; border-radius: 18px; background: #F2F2F7; padding: 0 14px; font-size: 15px; font-weight: 600; color: #000000; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
@@ -677,6 +702,18 @@ a{color:#000}a:hover{color:#444}
 <sc-if value="{{detail.action}}" hint-placeholder-val="{{ false }}"><button onClick="{{detail.actionGo}}" style="min-height: 40px; border: none; border-radius: 999px; background: #F2F2F7; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000; flex: none">{{detail.action}}</button></sc-if>
 </div>
 <sc-if value="{{detail.sub}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #6E6E73">{{detail.sub}}</span></sc-if>
+<sc-if value="{{detail.isTarjeta}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{noop}}" aria-label="Tarjeta Ruta del Perú: {{tj.puntos}} puntos. {{tj.frase}}" style="position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 214px; border: none; border-radius: 24px; overflow: hidden; background: linear-gradient(125deg, #0A2322 0%, #17403C 58%, #23544B 100%); color: #FFFFFF; padding: 18px 20px; text-align: left; flex: none">
+<img src="{{tj.mapa}}" alt="" style="position: absolute; right: 14px; top: 9px; height: 196px; width: auto">
+<span style="position: relative; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: #F0CD8A">Ruta del Perú</span><span style="font-size: 13px; color: #CFE0DC">{{firstName}}</span></span>
+<span style="position: relative; display: flex; flex-direction: column; gap: 9px; width: 58%">
+<span style="font-size: 42px; line-height: 1; font-weight: 700; letter-spacing: -0.04em">{{tj.puntos}}<span style="font-size: 15px; font-weight: 600; letter-spacing: 0"> pts</span></span>
+<span style="display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden"><span style="display: block; height: 100%; width: {{tj.ancho}}%; border-radius: 3px; background: #F0CD8A"></span></span>
+<span style="font-size: 13px; line-height: 1.3; font-weight: 600">{{tj.frase}}</span></span></button>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; flex: none; padding: 6px 0">
+<sc-for list="{{tj.sellos}}" as="x" hint-placeholder-count="10"><span style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><img src="{{x.img}}" alt="" width="56" height="56" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid {{x.borde}}; opacity: {{x.op}}"><span style="font-size: 11px; line-height: 1.15; font-weight: 600">{{x.nombre}}</span><span style="font-size: 11px; color: #6E6E73">{{x.meta}}</span></span></sc-for>
+</div>
+</sc-if>
 <sc-if value="{{detail.hasTabs}}" hint-placeholder-val="{{ false }}">
 <div role="tablist" style="display: flex; gap: 6px; overflow-x: auto; flex: none; margin: 0 -20px; padding: 0 20px">
 <sc-for list="{{detail.tabs}}" as="c" hint-placeholder-count="4"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: none; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none">{{c.label}}</button></sc-for>
@@ -760,7 +797,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true }, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', pickWarn: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', code: '', senal: null, unread: 0, codeBusy: false, theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', pickWarn: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', code: '', senal: null, unread: 0, puntos: null, juego: null, gratis: false, codeBusy: false, theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -769,6 +806,7 @@ class Component extends DCLogic {
     // Versión real: si ya hay sesión con cuenta de pasajero, entra directo al inicio.
     if (window.ANV && ANV.real) {
       ANV.ready.then(() => {
+        this.seguirPuntos();
         const p = ANV.profile;
         // Pasajeros: basta con Google; el celular es opcional.
         if (ANV.user && p) {
@@ -785,6 +823,7 @@ class Component extends DCLogic {
           this.setState({ screen: 'profile', google: ANV.hasGoogle(), phone: ANV.phone().replace('+51', '') });
         }
       });
+      ANV.onChange(() => this.seguirPuntos());
       ANV.onChange(() => { if (!ANV.user && this.state.screen !== 'welcome' && !['otp'].includes(this.state.screen)) this.setState({ screen: 'welcome', phone: '', google: false }); });
     }
   }
@@ -968,10 +1007,19 @@ class Component extends DCLogic {
     }
     this.setState({ busy: false, authErr: '', google: ANV.hasGoogle(), phone: ph, phoneMode: false, screen: 'profile', otp: '' });
   }
+  // Puntos del juego de la persona que entró. Sin sesión, o si el servidor aún no los tiene, no se muestran.
+  seguirPuntos() {
+    const uid = (ANV.user && ANV.user.uid) || '';
+    if (this._puntosDe === uid) return;
+    this._puntosDe = uid;
+    if (this._puntosUnsub) this._puntosUnsub();
+    this._puntosUnsub = null; this.setState({ puntos: null, gratis: false });
+    if (uid) this._puntosUnsub = ANV.watchPuntos((puntos) => this.setState({ puntos }));
+  }
   // Sigue un viaje real: estado, código, señal de encuentro y chat con el conductor.
   followTrip(trip) {
     this.unfollow();
-    this.setState({ screen: 'ride', gpsAsk: '', sos: false, rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, trip });
+    this.setState({ screen: 'ride', gpsAsk: '', sos: false, rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, trip });
     const id = trip.id, mine = () => this.state.trip && this.state.trip.id === id;
     this._tripSubs = [
       ANV.watchTrip(id, (t) => {
@@ -980,6 +1028,9 @@ class Component extends DCLogic {
         if (activo && !this._link) this.linkDriver(t, mine);
         if (t.estado !== 'aceptado') ANV_senal.hide('pasajero');
         if (!activo && this._link) this.unlink();
+        // El juego empieza cuando el conductor inicia el viaje y se cierra solo al llegar.
+        if (t.estado === 'en_curso') ANV_juego.start(id, { onChange: (juego) => { if (mine()) this.setState({ juego }); }, onSos: () => this.setState({ sos: true }) });
+        else ANV_juego.stop();
         if (t.estado === 'terminado' && st.screen === 'ride') {
           this.setState({ trip: t, screen: 'done', completed: [{ title: t.destino.nombre, when: 'Hoy', type: 'ride', acct: 'mine', price: 'S/ ' + Number(t.precio || 0).toFixed(2), icon: 'M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16v3h-2v-2H7v2H5zM8 14h.01M16 14h.01' }].concat(st.completed) });
         } else this.setState({ trip: t });
@@ -1002,7 +1053,7 @@ class Component extends DCLogic {
     });
   }
   unlink() { (this._link || []).forEach((u) => u()); this._link = null; ANV_chat.stop('pasajero'); }
-  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); ANV_senal.hide('pasajero'); } }
+  unfollow() { (this._tripSubs || []).forEach((u) => u()); this._tripSubs = null; if (window.ANV && ANV.real) { this.unlink(); ANV_senal.hide('pasajero'); ANV_juego.stop(); } }
   // Ayuda, centro de seguridad, buzón, cuenta ANAVRIN, billetera y promociones.
   pages(s, h) {
     const { val, sw, openDetail, set } = h;
@@ -1381,10 +1432,21 @@ class Component extends DCLogic {
       renta: { title: 'Renta de autos', sub: 'Muy pronto: alquila un auto por horas o días en Lima.', rows: [sw('rentNotify', 'Avísame cuando esté disponible')] },
       largos: { title: 'Viajes largos', sub: 'Precio cerrado, conductor descansado, peajes incluidos.', rows: [val('Lima a Ica', 'S/ 320'), val('Lima a Paracas', 'S/ 290'), val('Lima a Huacho', 'S/ 210')] }
     };
+    if (window.ANV && ANV.real) details.rewards = !s.puntos ? { title: 'Mi tarjeta', sub: 'Tus puntos aparecerán aquí pronto.', rows: [] } : {
+      title: 'Mi tarjeta', isTarjeta: true,
+      rows: [
+        { isHead: true, label: 'Cómo funciona' },
+        { ...val('Juega durante tu viaje', ''), sub: 'El juego aparece cuando tu conductor inicia el viaje y se cierra al llegar.' },
+        { ...val('Cada 5 aciertos', '+50 pts'), sub: 'Hasta 30 preguntas por viaje y 600 puntos por día.' },
+        { ...val('5,000 puntos', '1 viaje gratis'), sub: 'Cubre hasta S/ 15. Si tu viaje cuesta más, pagas la diferencia.' },
+        { ...val('Si cancelas tu viaje gratis', 'Vuelven'), sub: 'Los puntos regresan a tu tarjeta si cancelas antes de subir.' }
+      ],
+      cta: s.puntos.puntos >= ANV_juego.REGLAS.meta ? 'Usar mi viaje gratis' : '', ctaGo: () => this.setState({ screen: 'plan', when: 'now', gratis: true })
+    };
     Object.assign(details, this.pages(s, { val, sw, openDetail, set, T }));
     const rawDetail = details[s.detail] || details.help;
     const detail = {
-      sub: '', action: '', cta: '', foot: '', isChat: false, ...rawDetail,
+      sub: '', action: '', cta: '', foot: '', isChat: false, isTarjeta: false, ...rawDetail,
       hasTabs: !!rawDetail.tabs, hasBanner: !!rawDetail.banner, hasHero: !!rawDetail.hero, hasInput: !!rawDetail.input, hasGrid: !!rawDetail.grid,
       rows: (rawDetail.rows || []).map((r) => ({ isHead: false, isItem: !r.isHead, icon: '', iconBg: '#000000', iconFg: '#D9B97E', dot: false, bg: '#F2F2F7', subColor: '#6E6E73', track: '#BDBDBD', knob: 3, ...r }))
     };
@@ -1399,17 +1461,21 @@ class Component extends DCLogic {
       this.setState({ busy: true, authErr: '' });
       ANV.google().then((r) => r.ok ? this.afterLogin() : this.setState({ busy: false, authErr: r.error, authOut: r.outside ? ANV.outsideUrl() : '' }));
     };
+    // Viaje gratis: cubre el precio hasta el tope; si el viaje cuesta más, se paga la diferencia.
+    const puedeGratis = R && s.when !== 'later' && !!s.puntos && s.puntos.puntos >= ANV_juego.REGLAS.meta, usaGratis = puedeGratis && s.gratis;
+    const cubre = R ? Math.min(Math.round(priceOf(ride) * 100) / 100, ANV_juego.REGLAS.cubre) : 0;
+    const desc = (R && s.trip && Number(s.trip.descuento)) || 0;
     const requestRealTrip = () => {
       // Sin GPS no pedimos el auto: el conductor iría a un punto equivocado.
       if (!s.here) { this.locate(true); return this.setState({ rideErr: 'Primero necesitamos tu ubicación para que el conductor sepa dónde recogerte. Acepta el permiso de ubicación y vuelve a tocar el botón.' }); }
       this.setState({ rideErr: '' });
       ANV.requestTrip({
-        ciudad: city.name, servicio: ride.name, precio: Math.round(priceOf(ride) * 100) / 100,
+        gratis: usaGratis, ciudad: city.name, servicio: ride.name, precio: Math.round(priceOf(ride) * 100) / 100,
         origen: s.here ? { lat: s.here.ll[0], lng: s.here.ll[1], nombre: s.here.label } : { lat: city.pickup[0], lng: city.pickup[1], nombre: city.pickupLabel },
         destino: { lat: s.destLL[0], lng: s.destLL[1], nombre: s.dest }
       }).then((r) => {
         if (!r.ok) return this.setState({ rideErr: r.error });
-        this.followTrip({ id: r.id, estado: 'buscando', servicio: ride.name, precio: priceOf(ride), destino: { nombre: s.dest } });
+        this.followTrip({ id: r.id, estado: 'buscando', servicio: ride.name, precio: priceOf(ride), ...(usaGratis ? { descuento: cubre } : {}), destino: { nombre: s.dest } });
       });
     };
     const authScreens = ['welcome', 'otp', 'profile', 'google'];
@@ -1659,7 +1725,15 @@ class Component extends DCLogic {
       payName, profileLabel: s.profile === 'personal' ? 'Personal' : 'Negocios',
       goPay: () => this.setState({ screen: 'pay', back: 'choose' }),
       payBack: () => this.setState({ screen: s.back }),
-      ctaLabel: (later ? 'Programar ' : 'Elegir ') + 'ANAVRIN ' + ride.name + ' · ' + money(priceOf(ride)),
+      ctaLabel: (later ? 'Programar ' : 'Elegir ') + 'ANAVRIN ' + ride.name + ' · ' + money(priceOf(ride) - (usaGratis ? cubre : 0)),
+      puedeGratis, gratisOn: usaGratis, toggleGratis: () => this.setState({ gratis: !s.gratis }), gratisTrack: usaGratis ? '#D9B97E' : '#4B6663', gratisKnob: usaGratis ? 23 : 3,
+      gratisSub: cubre < priceOf(ride) - 0.005 ? 'Cubre ' + money(cubre) + '. Tú pagas ' + money(priceOf(ride) - cubre) + '.' : 'Cubre todo este viaje. Usa ' + (R ? '5,000' : '') + ' puntos.',
+      hayPuntos: R && !!s.puntos, tj: window.ANV_juego ? ANV_juego.tarjeta(s.puntos) : {}, openTarjeta: openDetail('rewards'), noop: () => {},
+      showJuego: R && !!s.puntos && !!s.juego && !!s.trip && s.trip.estado === 'en_curso', openJuego: () => ANV_juego.open(),
+      juegoTitulo: !s.juego ? '' : s.juego.fin ? 'Ruta completa' : s.juego.n ? 'Sigue tu ruta del Perú' : 'Juega y gana puntos',
+      juegoSub: !s.juego ? '' : s.juego.fin ? s.juego.ok + ' aciertos y ' + s.juego.ganado + ' puntos en este viaje' : s.juego.n ? (s.juego.faltan === 1 ? 'Te falta 1 acierto' : 'Te faltan ' + s.juego.faltan + ' aciertos') + ' para sumar 50 puntos' : 'Adivina lugares y responde sobre el Perú hasta llegar a tu destino',
+      juegoGano: (s.juego && s.juego.ganado) || 0,
+      pagoTxt: desc ? 'Tu viaje gratis cubrió ' + money(desc) + '. ' + (Number(s.trip.precio) - desc > 0.005 ? 'Pagaste ' + money(Number(s.trip.precio) - desc) + ' con ' + payName + '.' : 'No pagaste nada.') : 'Pagaste ' + money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)) + ' con ' + payName + ', el mismo precio que viste al pedir.',
       goRide: () => (R && !later) ? requestRealTrip() : later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride', sos: false }),
       // Pago
       personalBg: s.profile === 'personal' ? '#FFFFFF' : 'transparent', businessBg: s.profile === 'business' ? '#FFFFFF' : 'transparent',
@@ -1670,7 +1744,7 @@ class Component extends DCLogic {
       couponText: R ? 'Cupones: próximamente' : (s.coupon ? 'LIMA10 aplicado: 10% menos' : 'Código: LIMA10'), couponCta: R ? '' : (s.coupon ? 'Quitar' : 'Aplicar'),
       applyCoupon: () => { if (!R) this.setState({ coupon: !s.coupon }); },
       // Viaje
-      rideHeadline: (R && s.trip) ? ({ buscando: 'Buscando un conductor cerca…', aceptado: s.trip.llego ? 'Tu conductor ya llegó' : 'Tu conductor está en camino', en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado' : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
+      rideHeadline: (R && s.trip) ? ({ buscando: 'Buscando un conductor cerca…', aceptado: s.trip.llego ? 'Tu conductor ya llegó' : 'Tu conductor está en camino', en_curso: 'En viaje a ' + s.trip.destino.nombre.split(',')[0], cancelado: 'Viaje cancelado' }[s.trip.estado] || 'Tu viaje') : (isElla ? 'Tu conductora' : 'Tu conductor') + ' está en camino', rideSubline: (R && s.trip) ? 'ANAVRIN ' + (s.trip.servicio || ride.name) + ' · ' + (desc ? (Number(s.trip.precio) - desc > 0.005 ? 'pagas ' + money(Number(s.trip.precio) - desc) : 'viaje gratis') : money(Number(s.trip.precio) || priceOf(ride)) + ' · precio cerrado') : 'Llega en ' + ride.min + ' min · ANAVRIN ' + ride.name + (s.forOther ? ' · para Rosa' : ''),
       ridePlaca: (R && s.trip) ? (s.trip.placa || '···') : 'ANV-482', driverStars: (R && s.trip) ? '★' : '4.9',
       ridePrice: money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)), carName: (R && s.trip) ? (s.trip.vehiculo ? s.trip.vehiculo : 'Te avisamos cuando alguien acepte') : ride.carName,
       driverName: (R && s.trip) ? (s.trip.conductorNombre || 'Buscando…') : (isElla ? 'Carla M.' : 'Luis R.'), driverInitial: (R && s.trip) ? (s.trip.conductorNombre || '·')[0] : (isElla ? 'C' : 'L'),
@@ -1739,7 +1813,7 @@ class Component extends DCLogic {
         { label: 'Grupos guardados', icon: I.family, d: 'groups', isNew: true },
         { label: 'Perfil de negocios', sub: 'Automatiza los gastos de viajes de trabajo', icon: I.brief, d: 'business' },
         { label: 'ANAVRIN Empresas', icon: I.building, d: 'empresas' },
-        { label: 'Recompensas', icon: I.trophy, d: 'rewards' },
+        { label: R ? 'Mi tarjeta de puntos' : 'Recompensas', icon: I.trophy, d: 'rewards' },
         { label: 'Promociones', icon: I.tag, d: 'promos' },
         { label: 'Administra tu cuenta', icon: I.user, d: 'manage' },
         { label: 'Legal', icon: I.info, d: 'legal' },
