@@ -106,7 +106,7 @@ const isDark = (app) => app === 'conductor' || document.getElementById('app-' + 
 // En el viaje se guarda con los campos "animal" y "color", los nombres que ya piden las reglas de Firebase.
 // Sin rojo: se confundiría con el botón SOS.
 const COLORES = [['#6A3FB5', 'morado'], ['#007C89', 'turquesa'], ['#1565C0', 'azul'], ['#1E7B3C', 'verde'], ['#B4540A', 'naranja'], ['#AD1457', 'fucsia']];
-export { frameOf, isDark, el, btn, svg, IC };
+export { frameOf, isDark, el, btn, svg, IC, hhmm, gmaps };
 
 window.ANV_senal = {
   of(s) {

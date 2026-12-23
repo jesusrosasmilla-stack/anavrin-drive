@@ -62,6 +62,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Placa<input onInput="{{typePlaca}}" value="{{placaDraft}}" maxlength="10" placeholder="ABC-123" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Color del vehículo<input onInput="{{typeColor}}" value="{{colorDraft}}" maxlength="20" placeholder="Gris" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Número de DNI<input onInput="{{typeDni}}" value="{{dniDraft}}" inputmode="numeric" maxlength="8" placeholder="8 dígitos" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<button onClick="{{regMujer}}" role="switch" aria-checked="{{mujerOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Soy conductora mujer</span><span style="font-size: 13px; color: {{mujerColor}}">{{mujerSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{mujerTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{mujerKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <button onClick="{{regCycleLic}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFFFFF; flex: none"><span style="font-weight: 600; font-size: 14px">Categoría de tu licencia</span><span style="font-weight: 600; color: #D9B97E">{{regLic}} ▾</span></button>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Tu licencia vence el<input type="date" onInput="{{typeLicVence}}" value="{{licVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">El SOAT vence el<input type="date" onInput="{{typeSoatVence}}" value="{{soatVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
@@ -232,7 +233,9 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <sc-if value="{{real}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleWa}}" aria-pressed="{{waOn}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Recibir también WhatsApp</span><span style="font-size: 12px; color: #98989F">Tu pasajero verá tu número durante el viaje</span></span>
 <span style="width: 48px; height: 28px; border-radius: 999px; background: {{waTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{waKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
-</button></sc-if>
+</button>
+<button onClick="{{toggleMujer}}" role="switch" aria-checked="{{mujerOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Soy conductora mujer</span><span style="font-size: 13px; color: {{mujerColor}}">{{mujerSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{mujerTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{mujerKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+<sc-if value="{{mujerErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{mujerErr}}</span></sc-if></sc-if>
 <button onClick="{{goOnline}}" style="align-self: center; width: 88px; height: 88px; border: 4px solid #000000; outline: 2px solid #D9B97E; border-radius: 50%; background: #D9B97E; color: #000000; font-weight: 600; font-size: 20px; margin-top: auto; flex: none">GO</button>
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #98989F; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Cambiar a pasajero</button></sc-if>
 </sc-if>
@@ -336,7 +339,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { step: 0, homeMode: false, leg: 0, earned: 186, trips: 11, paxStars: 0, paxTags: {}, rateSent: false, reg: 'start', rgGoogle: false, rgCity: 0, rgId: null,
-      regErr: '', busy: false, codeSent: false, onlineErr: '', trip: null, pos: null, paxAvg: null, licCat: 0, up: {}, code: '', codeMsg: '', codeBusy: false, senal: null, unread: 0, wa: (() => { try { return localStorage.getItem('anv-whatsapp') === '1'; } catch (e) { return false; } })() };
+      regErr: '', busy: false, codeSent: false, onlineErr: '', trip: null, pos: null, paxAvg: null, licCat: 0, mujer: false, mujerErr: '', up: {}, code: '', codeMsg: '', codeBusy: false, senal: null, unread: 0, wa: (() => { try { return localStorage.getItem('anv-whatsapp') === '1'; } catch (e) { return false; } })() };
     this._f = { phone: '', code: '', nombre: '', vehiculo: '', placa: '', color: '', dni: '', licVence: '', soatVence: '' };
     if (window.ANV && ANV.real) {
       this.state.earned = 0; this.state.trips = 0;
@@ -356,6 +359,7 @@ class Component extends DCLogic {
     }
     const ci = Math.max(0, CITIES.findIndex((c) => c.name === ((d && d.ciudad) || (ANV.profile && ANV.profile.ciudad))));
     const patch = { busy: false, regErr: '', rgGoogle: ANV.hasGoogle(), rgCity: ci };
+    if (d) patch.mujer = !!d.mujer;
     if (d && d.licenciaCategoria) patch.licCat = Math.max(0, ANV.LICENCIAS.indexOf(d.licenciaCategoria));
     if (!ANV.phone()) patch.reg = 'phone';
     else if (!d) patch.reg = 'docs';
@@ -429,7 +433,7 @@ class Component extends DCLogic {
     if (this._tripsUnsub) this._tripsUnsub();
     this._tripsUnsub = ANV.watchOpenTrips(ciudad, (list) => {
       const st = this.state;
-      const open = list.filter((t) => !(this._skipped || {})[t.id] && t.evita !== ANV.user.uid);
+      const open = list.filter((t) => !(this._skipped || {})[t.id] && t.evita !== ANV.user.uid && (!t.soloMujer || ANV.esConductora()));
       if (st.step === 1 && open.length) this.setState({ step: 2, trip: open[0], onlineErr: '' });
       else if (st.step === 2 && st.trip && !list.some((t) => t.id === st.trip.id)) this.setState(open.length ? { trip: open[0] } : { step: 1, trip: null });
     });
@@ -501,6 +505,16 @@ class Component extends DCLogic {
       regUploads: DOCS.map((x) => ({ label: x.label, hint: x.hint, accept: x.pdf ? 'image/*,application/pdf' : 'image/*', pick: pickDoc(x), ...statusOf(x) })),
       regDocsCount: nHave + ' de ' + DOCS.length,
       regLic: LIC[s.licCat] || LIC[0], regCycleLic: () => this.setState({ licCat: (s.licCat + 1) % LIC.length }),
+      ...(() => {
+        // En el registro vale lo marcado en el formulario; en el inicio, lo guardado en la ficha.
+        const enReg = s.reg !== 'done', on = enReg ? s.mujer : !!(d && d.mujer), ok = !enReg && on && !!(d && d.mujerOk);
+        return {
+          mujerOn: on ? 'true' : 'false', mujerTrack: on ? '#D9B97E' : '#3A3A3A', mujerKnob: on ? 23 : 3, mujerErr: s.mujerErr, mujerColor: ok ? '#7BD88F' : '#98989F',
+          mujerSub: ok ? 'Verificada. Recibes pedidos que prefieren conductora.' : on ? (enReg ? 'ANAVRIN lo verificará con tu DNI y tu foto.' : 'En verificación. ANAVRIN revisa tu DNI y tu foto.') : 'Para recibir pedidos que prefieren conductora. ANAVRIN lo verifica.',
+          regMujer: () => this.setState({ mujer: !s.mujer }),
+          toggleMujer: () => ANV.setMujer(!on).then((r) => this.setState({ mujerErr: r.ok ? '' : r.error, mujer: r.ok ? !on : on }))
+        };
+      })(),
       inApp: document.documentElement.classList.contains('en-app'), toPassenger: () => window.ANV_rol && window.ANV_rol('pasajero'),
       real: R, demo: !R, regErr: s.regErr, onlineErr: s.onlineErr, ...realReg,
       regGoogleWho: R ? (ANV.googleName() ? ': ' + ANV.googleName() : '') : ': Luis Ramírez',
@@ -510,7 +524,7 @@ class Component extends DCLogic {
       regCanFix: !!(R && d && d.estado === 'Rechazado'), regFix: () => this.setState({ reg: 'docs' }),
       waitSub: R ? (s.pos ? 'Buscando viajes en ' + (d ? d.ciudad : '') + '. Los pedidos aparecen aquí solos.' : 'Activando tu ubicación…') : 'Buscando viajes. La zona dorada de San Isidro tiene más pedidos ahora.',
       reqService: R && t ? t.servicio.toUpperCase() : 'GO', reqTimer: R ? 'Pedido nuevo' : '15 s para responder',
-      reqPrice: R && t ? money(t.precio) : 'S/ 14.50', reqDist: R ? (t && t.descuento ? 'Cobras ' + money(t.precio - t.descuento) + ' al pasajero' : '') : '5.2 km · 18 min', reqPax: R && t ? t.pasajeroNombre + (t.descuento ? ' · viaje gratis' : '') : 'Andrea · 4.8',
+      reqPrice: R && t ? money(t.precio) : 'S/ 14.50', reqDist: R ? (t && t.descuento ? 'Cobras ' + money(t.precio - t.descuento) + ' al pasajero' : '') : '5.2 km · 18 min', reqPax: R && t ? t.pasajeroNombre + (t.descuento ? ' · viaje gratis' : '') + (t.soloMujer ? ' · prefiere conductora' : '') : 'Andrea · 4.8',
       reqPickupTitle: R ? 'Recogida' : '3 min · 0.8 km', reqPickup: R && t ? t.origen.nombre : 'Av. José Pardo 450, Miraflores',
       reqDestTitle: R && t ? short(t.destino.nombre) : 'Larcomar', reqDestSub: R && t ? t.destino.nombre : 'Malecón de la Reserva, Miraflores',
       freeTxt: R && t && t.descuento ? 'ANAVRIN te paga ' + money(t.descuento) : '', freeCobra: R && t && t.descuento ? money(t.precio - t.descuento) : '', freePaga: R && t ? money(t.descuento) : '',
@@ -595,7 +609,7 @@ class Component extends DCLogic {
           if (falta) return this.setState({ regErr: 'Falta subir: ' + falta.label + '.' });
           this.setState({ busy: true, regErr: '' });
           ANV.saveDriver({ nombre: f.nombre, ciudad: CITIES[s.rgCity].name, vehiculo: f.vehiculo, placa: f.placa, color: f.color, dni: f.dni,
-            licenciaCategoria: LIC[s.licCat] || LIC[0], licenciaVence: f.licVence, soatVence: f.soatVence, docs: DOCS.map((x) => x.key) }).then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error }));
+            licenciaCategoria: LIC[s.licCat] || LIC[0], licenciaVence: f.licVence, soatVence: f.soatVence, docs: DOCS.map((x) => x.key), mujer: s.mujer }).then((r) => r.ok ? this.syncReal() : this.setState({ busy: false, regErr: r.error }));
         },
         regCheck: () => this.syncReal(),
         goOnline: () => this.goOnlineReal(),

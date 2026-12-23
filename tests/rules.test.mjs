@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, writeBatch, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, getDocs, addDoc, writeBatch, deleteDoc, query, where, orderBy, limit } from 'firebase/firestore';
 
 let env;
 const PHONE = { ana: '+51987654321', luis: '+51912345678' };
@@ -330,4 +330,76 @@ test('pedir otro conductor: el anterior no puede tomarlo', async () => {
   const tomar = (uid) => updateDoc(doc(db(uid), 'trips/n'), { estado: 'aceptado', conductor: uid, conductorNombre: 'X', vehiculo: 'Yaris', placa: 'ABC-123', ...ya() });
   await assertFails(tomar('luis'));
   await assertSucceeds(tomar('eva'));
+});
+
+const pedido = (extra = {}) => ({ pasajero: 'ana', pasajeroNombre: 'Ana', ciudad: 'Lima', origen: { lat: -12.1, lng: -77, nombre: 'A' }, destino: { lat: -12.2, lng: -77.1, nombre: 'B' }, servicio: 'Go', precio: 10, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp(), ...extra });
+
+test('alerta SOS: la crea solo el pasajero de ese viaje, el conductor no la ve y solo el administrador la cierra', async () => {
+  const hace = (h) => new Date(Date.now() - h * 3600000);
+  await seed((d) => Promise.all([
+    setDoc(doc(d, 'admins/jefe'), {}),
+    setDoc(doc(d, 'trips/t1'), { pasajero: 'ana', conductor: 'luis', estado: 'en_curso', actualizado: hace(5) }),
+    setDoc(doc(d, 'trips/t2'), { pasajero: 'ana', conductor: 'luis', estado: 'terminado', actualizado: hace(1) }),
+    setDoc(doc(d, 'trips/t3'), { pasajero: 'ana', conductor: 'luis', estado: 'terminado', actualizado: hace(3) })
+  ]));
+  const lugar = { lat: -12.1, lng: -77, hora: Date.now(), precision: 12 };
+  const sos = (extra = {}) => ({ uid: 'ana', viaje: 't1', tipo: 'boton', lugar, estado: 'abierta', creado: serverTimestamp(), actualizado: serverTimestamp(), ...extra });
+  await assertFails(setDoc(doc(db('luis'), 'alertas/a0'), sos({ uid: 'luis' })));
+  await assertFails(setDoc(doc(db('luis'), 'alertas/a0'), sos()));
+  await assertFails(setDoc(doc(db('ana'), 'alertas/a0'), sos({ estado: 'cerrada' })));
+  await assertSucceeds(setDoc(doc(db('ana'), 'alertas/a1'), sos()));
+  const { lugar: _, ...sinLugar } = sos({ tipo: 'sin_respuesta', motivo: 'desvio' });
+  await assertSucceeds(setDoc(doc(db('ana'), 'alertas/a2'), sinLugar)); // sin GPS también se guarda
+  await assertSucceeds(setDoc(doc(db('ana'), 'alertas/a3'), sos({ viaje: 't2' })));
+  await assertFails(setDoc(doc(db('ana'), 'alertas/a4'), sos({ viaje: 't3' })));
+  await assertFails(getDoc(doc(db('luis'), 'alertas/a1')));
+  await assertSucceeds(getDoc(doc(db('ana'), 'alertas/a1')));
+  await assertSucceeds(getDocs(query(collection(db('ana'), 'alertas'), where('uid', '==', 'ana'), where('viaje', '==', 't1'))));
+  await assertFails(getDocs(collection(db('ana'), 'alertas')));
+  await assertSucceeds(getDocs(query(collection(db('jefe'), 'alertas'), orderBy('creado', 'desc'), limit(30))));
+  const mia = doc(db('ana'), 'alertas/a1');
+  await assertSucceeds(updateDoc(mia, { lugar: { ...lugar, lat: -12.11 }, actualizado: serverTimestamp() }));
+  await assertSucceeds(updateDoc(mia, { bien: serverTimestamp(), actualizado: serverTimestamp() }));
+  await assertSucceeds(updateDoc(mia, { lugar, actualizado: serverTimestamp() }));
+  await assertFails(updateDoc(mia, { estado: 'cerrada', actualizado: serverTimestamp() }));
+  await assertFails(deleteDoc(mia));
+  const jefe = doc(db('jefe'), 'alertas/a1');
+  await assertSucceeds(updateDoc(jefe, { estado: 'vista', vista: serverTimestamp(), atendio: 'jefe' }));
+  await assertFails(updateDoc(jefe, { lugar: { ...lugar, lat: 0 } }));
+  await assertSucceeds(updateDoc(jefe, { estado: 'cerrada', cerrada: serverTimestamp(), atendio: 'jefe' }));
+  await assertFails(updateDoc(mia, { lugar, actualizado: serverTimestamp() }));
+});
+
+test('contactos de confianza: hasta 3, solo los ve su dueño y el administrador', async () => {
+  await seed((d) => setDoc(doc(d, 'admins/jefe'), {}));
+  const c = (n) => ({ lista: Array.from({ length: n }, (_, i) => ({ nombre: 'Rosa ' + i, celular: '98765432' + i })), actualizado: serverTimestamp() });
+  await assertSucceeds(setDoc(doc(db('ana'), 'contactos/ana'), c(3)));
+  await assertSucceeds(setDoc(doc(db('ana'), 'contactos/ana'), c(0)));
+  await assertFails(setDoc(doc(db('ana'), 'contactos/ana'), c(4)));
+  await assertFails(setDoc(doc(db('ana'), 'contactos/ana'), { lista: [{ nombre: 'Rosa', celular: '123' }], actualizado: serverTimestamp() }));
+  await assertFails(setDoc(doc(db('luis'), 'contactos/ana'), c(1)));
+  await assertFails(getDoc(doc(db('luis'), 'contactos/ana')));
+  await assertSucceeds(getDoc(doc(db('jefe'), 'contactos/ana')));
+  await assertSucceeds(getDoc(doc(db('luis'), 'contactos/luis'))); // aún sin contactos
+});
+
+test('conductora: la verifica solo el administrador, y solo ella toma los viajes que piden conductora', async () => {
+  await seed((d) => Promise.all([setDoc(doc(d, 'admins/jefe'), {}), setDoc(doc(d, 'users/ana'), { nombre: 'Ana' })]));
+  const ficha = { ...person('luis', 'Luisa R'), ...FICHA, estado: 'En revisión' }, suya = doc(db('luis'), 'drivers/luis'), jefe = doc(db('jefe'), 'drivers/luis');
+  await assertFails(setDoc(suya, { ...ficha, mujer: true, mujerOk: true }));
+  await assertSucceeds(setDoc(suya, { ...ficha, mujer: true }));
+  await assertSucceeds(updateDoc(jefe, { estado: 'Aprobado', revisado: serverTimestamp(), revisadoPor: 'jefe' }));
+  await assertFails(updateDoc(suya, { mujerOk: true, actualizado: serverTimestamp() }));
+  await assertFails(setDoc(doc(db('ana'), 'trips/t0'), pedido({ soloMujer: 'si' })));
+  await assertSucceeds(setDoc(doc(db('ana'), 'trips/t1'), pedido({ soloMujer: true })));
+  await assertSucceeds(setDoc(doc(db('ana'), 'trips/t2'), pedido({ soloMujer: true })));
+  const toma = (id) => updateDoc(doc(db('luis'), 'trips/' + id), { estado: 'aceptado', conductor: 'luis', conductorNombre: 'Luisa', vehiculo: 'Yaris', placa: 'ANV-482', actualizado: serverTimestamp() });
+  await assertFails(toma('t1')); // aún sin verificar
+  await assertFails(updateDoc(doc(db('luis'), 'trips/t1'), { soloMujer: false, actualizado: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db('ana'), 'trips/t1'), { soloMujer: false, actualizado: serverTimestamp() }));
+  await assertSucceeds(toma('t1')); // la pasajera amplió la búsqueda
+  await assertFails(updateDoc(doc(db('ana'), 'trips/t1'), { soloMujer: false, actualizado: serverTimestamp() }));
+  await assertSucceeds(updateDoc(jefe, { mujerOk: true }));
+  await assertSucceeds(toma('t2'));
+  await assertSucceeds(updateDoc(suya, { mujer: false, actualizado: serverTimestamp() }));
 });
