@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261223184755"></script>
-<script src="vendor/anv-backend.js?v=20261223184755"></script>
+<script src="config.js?v=20261223185318"></script>
+<script src="vendor/anv-backend.js?v=20261223185318"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -173,6 +173,7 @@ button{font:inherit;cursor:pointer}
 .svc3d:active{transform:scale(.95)}
 /* Modo oscuro: inversión inteligente (como iOS). Fotos, mapas y tarjetas premium conservan sus colores. */
 .anv-dark{filter:invert(1) hue-rotate(180deg);background:#FFFFFF}
+.ride-img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .anv-dark img:not(.leaflet-tile),.anv-dark .noinv,.anv-dark .svc3d img{filter:invert(1) hue-rotate(180deg)}
 .anv-dark .noinv img,.anv-dark .noinv .noinv{filter:none}
 .promo-card img.cut{filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
@@ -458,7 +459,7 @@ button{font:inherit;cursor:pointer}
 <button class="svc3d noinv promo-card" onClick="{{k.go}}" style="flex: none; width: {{k.w}}px; height: {{k.h}}px; border: none; padding: 0; border-radius: 22px; overflow: hidden; position: relative; text-align: left; background: {{k.bg}}; color: {{k.fg}}; box-shadow: 0 10px 24px rgba(0,0,0,0.16), inset 0 0 0 0.5px rgba(255,255,255,0.08)">
 <sc-if value="{{k.photo}}" hint-placeholder-val="{{ false }}"><img src="{{k.photo}}" alt="" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
 <span style="position: absolute; inset: 0; background: {{k.shade}}"></span>
-<sc-if value="{{k.cut}}" hint-placeholder-val="{{ false }}"><img class="cut" src="{{k.cut}}" alt="" style="position: absolute; right: -10px; bottom: 34px; width: 54%; height: auto"></sc-if>
+<sc-if value="{{k.cut}}" hint-placeholder-val="{{ false }}"><img class="cut" src="{{k.cut}}" alt="" style="position: absolute; right: -12px; bottom: 34px; width: 47%; height: auto"></sc-if>
 <sc-if value="{{k.ico}}" hint-placeholder-val="{{ false }}"><svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" style="position: absolute; right: 16px; top: 22px; opacity: 0.9"><path d="{{k.ico}}"></path></svg></sc-if>
 <sc-if value="{{k.tag}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #FFFFFF; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600">{{k.tag}}</span></sc-if>
 <sc-if value="{{k.credit}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 10px; font-size: 8px; color: rgba(255,255,255,0.7); text-shadow: 0 1px 2px rgba(0,0,0,0.5)">Foto: {{k.credit}}</span></sc-if>
@@ -561,7 +562,7 @@ button{font:inherit;cursor:pointer}
 <span style="font-weight: 600; font-size: 16px; margin-top: 4px">{{g.title}}</span>
 <sc-for list="{{g.items}}" as="r" hint-placeholder-count="2">
 <button onClick="{{r.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 8px 14px 8px 8px; border-radius: 18px; border: 2px solid {{r.border}}; background: {{r.bg}}; text-align: left; color: #000000">
-<img src="{{r.img}}" alt="" width="72" height="48" style="width: 72px; height: 48px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.18))">
+<img class="ride-img" src="{{r.img}}" alt="" width="72" height="48" style="width: 72px; height: 48px; object-fit: contain; flex: none">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em">{{r.name}}<span style="display: inline-flex; align-items: center; gap: 2px; font-weight: 500; font-size: 13px; color: #3A3A3C"><svg width="13" height="13" viewBox="0 0 24 24" fill="#3A3A3C" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7z"></path></svg>{{r.seats}}</span></span><span style="font-size: 14px; color: #3A3A3C">{{r.eta}}</span><span style="font-size: 12px; color: #6E6E73">{{r.desc}}</span><sc-if value="{{r.tag}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #E3F2E8; color: #1B5E20; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600">{{r.tag}}</span></sc-if></span>
 <span style="font-weight: 600; font-size: 16px">{{r.price}}</span>
 </button>
@@ -3117,7 +3118,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261223184755';
+  const CURRENT = '20261223185318';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
