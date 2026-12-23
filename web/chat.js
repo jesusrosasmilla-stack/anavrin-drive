@@ -3,7 +3,7 @@
 // y aquí hay que conservar el texto a medio escribir, el audio que suena y la posición de la lista.
 // Se empaqueta junto con backend.js; los datos llegan por window.ANV.
 
-import { LUGARES, dibujo } from './lugares.js';
+import { LUGARES, combina } from './lugares.js';
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const btn = (cls, label, html, fn) => { const b = el('button', cls); b.type = 'button'; if (label) b.setAttribute('aria-label', label); if (html) b.innerHTML = html; b.addEventListener('click', fn); return b; };
@@ -87,10 +87,11 @@ position:absolute;left:0;top:0;width:100%;height:100%;z-index:3000;display:flex;
 .cv-to .cv-av{width:38px;height:38px;background:#d9b97e;color:#000;font-size:16px}
 .cv-to span:last-child{min-width:0;display:flex;flex-direction:column;font-size:14px}.cv-to em{font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes cvt{from{transform:translateY(-24px);opacity:0}}
-.sn{position:absolute;inset:0;z-index:3100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;padding:64px 22px 30px}
-.sn .an{width:min(62%,240px);margin-bottom:18px}.sn h3{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}.sn p{margin:0;font-size:17px;line-height:1.4;max-width:310px}
-.sn .cd{display:flex;gap:10px;margin:18px 0 8px}.sn .cd b{width:62px;height:80px;border-radius:16px;background:#fff;color:#111;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.sn>button{position:absolute;right:12px;top:12px;width:48px;height:48px;border:none;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;justify-content:center}
+.sn{position:absolute;inset:0;z-index:3100;display:flex;flex-direction:column;color:#fff;text-align:center}
+.sn .an{flex:1;min-height:0;width:calc(100% - 20px);margin:10px 10px 0;border-radius:26px;object-fit:cover}
+.sn .in{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 22px 30px}.sn h3{margin:0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em}.sn p{margin:0;font-size:16px;line-height:1.4;max-width:310px}
+.sn .cd{display:flex;gap:10px;margin:12px 0 6px}.sn .cd b{width:62px;height:80px;border-radius:16px;background:#fff;color:#111;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sn>button{position:absolute;right:20px;top:20px;width:48px;height:48px;border:none;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){.cv-to,.cv-rec i{animation:none}}
 `;
 let cssOn = false;
@@ -101,19 +102,24 @@ const frameOf = (app) => {
 const isDark = (app) => app === 'conductor' || document.getElementById('app-' + app).classList.contains('anv-dark');
 
 // ---------- Señal de encuentro ----------
-// Un lugar del Perú con un color: pasajero y conductor ven la misma para reconocerse antes de subir.
-// En el viaje el lugar se guarda en el campo "animal", el nombre que ya piden las reglas de Firebase.
+// Una foto de un lugar del Perú con un color: pasajero y conductor ven la misma para reconocerse antes de subir.
+// En el viaje se guarda con los campos "animal" y "color", los nombres que ya piden las reglas de Firebase.
 // Sin rojo: se confundiría con el botón SOS.
 const COLORES = [['#6A3FB5', 'morado'], ['#007C89', 'turquesa'], ['#1565C0', 'azul'], ['#1E7B3C', 'verde'], ['#B4540A', 'naranja'], ['#AD1457', 'fucsia']];
 window.ANV_senal = {
-  of(s) { const a = s && LUGARES[s.animal], c = s && COLORES[s.color]; return a && c ? { img: dibujo(a[1]), hex: c[0], nombre: a[0] + ' en ' + c[1] } : null; },
+  of(s) {
+    const k = s && combina(s.animal, s.color); if (!k) return null;
+    const [nombre, archivo, y] = LUGARES[k.lugar], c = COLORES[k.color];
+    return { img: 'icons/peru/' + archivo + '.webp', pos: '50% ' + y + '%', hex: c[0], nombre: nombre + ' en ' + c[1] };
+  },
   // Pantalla completa para levantar el celular y que la otra persona la vea de lejos.
   show(app, senal, { titulo, texto, codigo }) {
     const s = this.of(senal); if (!s) return;
     const f = frameOf(app), old = f.querySelector('.sn'); if (old) old.remove();
-    const o = el('div', 'sn'), im = el('img', 'an'); im.src = s.img; im.alt = ''; o.style.background = s.hex; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Señal de encuentro: ' + s.nombre);
-    o.append(btn('', 'Cerrar', IC.x, () => o.remove()), im, el('h3', '', titulo || s.nombre), el('p', '', texto || ''));
-    if (codigo) { const c = el('div', 'cd'); c.setAttribute('aria-label', 'Código ' + codigo.split('').join(' ')); codigo.split('').forEach((d) => c.appendChild(el('b', '', d))); o.append(c, el('p', '', 'Dile este código solo cuando estés en el auto correcto.')); }
+    const o = el('div', 'sn'), im = el('img', 'an'); im.src = s.img; im.alt = ''; im.style.objectPosition = s.pos; o.style.background = s.hex; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Señal de encuentro: ' + s.nombre);
+    const inf = el('div', 'in'); inf.append(el('h3', '', titulo || s.nombre), el('p', '', texto || ''));
+    o.append(btn('', 'Cerrar', IC.x, () => o.remove()), im, inf);
+    if (codigo) { const c = el('div', 'cd'); c.setAttribute('aria-label', 'Código ' + codigo.split('').join(' ')); codigo.split('').forEach((d) => c.appendChild(el('b', '', d))); inf.append(c, el('p', '', 'Dile este código solo cuando estés en el auto correcto.')); }
     f.appendChild(o);
   },
   hide(app) { const o = frameOf(app).querySelector('.sn'); if (o) o.remove(); }
