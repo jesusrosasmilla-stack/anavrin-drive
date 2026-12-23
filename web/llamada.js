@@ -1,5 +1,7 @@
 // Llamadas dentro de la app (window.ANV_call): voz con cámara opcional, directas entre los dos celulares (WebRTC).
 // Ninguno ve el número del otro. Firestore solo sirve para avisar y ponerse de acuerdo; el audio no se guarda.
+import { DEMO } from './demo.js';
+
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const ic = (d, w = 28) => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const TEL = 'M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z';
@@ -120,6 +122,7 @@ class Linea {
   async llamar() {
     if (this.f !== 'libre') return this.abrir();
     this.f = 'llamando'; this.abrir(); try { actx(); } catch (e) {}
+    if (this.trip === DEMO) return this.llamarDemo();
     const turno = this.turno = {};
     if (!(await this.pideMic())) return this.turno === turno && this.cierra('Permite el micrófono para poder llamar.');
     if (this.turno !== turno) return this.sueltaMic();
@@ -133,6 +136,14 @@ class Linea {
     this.id = r.id; this.tono = tono(false);
     this.tesp = setTimeout(() => this.terminar('perdida', this.nombre + ' no contestó. Puedes escribirle por el chat.'), 40000);
     this.cambios(this.lista || []);
+  }
+  // En la demostración nadie contesta de verdad: se ve la pantalla, sin micrófono ni conexión.
+  llamarDemo() {
+    this.id = DEMO; this.tono = tono(false); this.pinta();
+    this.tesp = setTimeout(() => {
+      this.callaTono(); this.f = 'hablando'; this.t0 = Date.now(); this.pinta();
+      this.tcon = setTimeout(() => this.cierra('Fue una llamada de ejemplo. En un viaje real hablas aquí con tu conductor.'), 8000);
+    }, 3000);
   }
   async contestaron(c) {
     this.callaTono(); this.f = 'conectando'; this.pinta(); this.plazo();
@@ -250,7 +261,7 @@ class Linea {
       this.pie.replaceChildren(tx, b);
     } else {
       b.append(this.bt('', 'Silenciar', this.mudo ? IC.mute : IC.mic, () => this.mudar(), !!this.mudo));
-      if (habla) b.append(this.bt('', 'Cámara', IC.cam, () => this.camara(), !!this.video));
+      if (habla && this.trip !== DEMO) b.append(this.bt('', 'Cámara', IC.cam, () => this.camara(), !!this.video));
       if (habla && this.video) b.append(this.bt('', 'Girar', IC.gira, () => this.camara(true)));
       else b.append(this.bt('', 'Chat', IC.chat, () => { this.minimiza(); window.ANV_chat.open(this.app); }));
       b.append(this.bt('r', 'Colgar', IC.fin, () => this.terminar(this.t0 || this.f === 'conectando' ? 'colgada' : 'perdida')));

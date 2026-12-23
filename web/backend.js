@@ -8,6 +8,7 @@ import './chat.js';
 import './llamada.js';
 import './cancelar.js';
 import { REGLAS } from './juego.js';
+import { conDemo } from './demo.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
@@ -639,4 +640,6 @@ if (ANV.real) {
   ANV.payFreeTrip = (id) => updateDoc(doc(db, 'trips', id), { descuentoPagado: true }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.setDriverEstado = (uid, estado) => updateDoc(doc(db, 'drivers', uid), { estado, revisado: serverTimestamp(), revisadoPor: ANV.user.uid })
     .then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
+
+  conDemo(ANV); // al final: envuelve las funciones ya definidas
 }
