@@ -130,7 +130,7 @@ window.ANV_grabar = {
     else if (noche() === null) setTimeout(() => { if (viaje && viaje.id === t.id && viaje.estado === 'en_curso' && !rec && !hoja && !frameOf(APP).querySelector('.cv,.cv-sh,.ll')) ofrece(true); }, 9000);
   },
   fin() { para(); viaje = null; error = ''; cierra(); },
-  boton: () => (rec ? grabando() : ofrece(esNoche(Date.now()))),
+  boton: () => (rec ? grabando() : ofrece(viaje.id === DEMO || esNoche(Date.now()))),
   info: () => ({ on: !!rec, error, puede: puede() }),
   misAudios, noche: () => noche() === '1', ponNoche
 };

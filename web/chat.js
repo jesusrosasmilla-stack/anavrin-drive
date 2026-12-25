@@ -4,6 +4,7 @@
 // Se empaqueta junto con backend.js; los datos llegan por window.ANV.
 
 import { LUGARES, combina } from './lugares.js';
+import { BARRA } from './demo.js';
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const btn = (cls, label, html, fn) => { const b = el('button', cls); b.type = 'button'; if (label) b.setAttribute('aria-label', label); if (html) b.innerHTML = html; b.addEventListener('click', fn); return b; };
@@ -259,7 +260,7 @@ class Chat {
   // Con el teclado abierto, el chat ocupa solo la parte visible.
   encajar() {
     if (!this.root || !document.documentElement.classList.contains('en-app')) return;
-    const v = window.visualViewport, demo = frameOf(this.app).classList.contains('con-demo') ? 48 : 0, z = parseFloat(frameOf(this.app).style.zoom) || 1, tec = v.height < window.innerHeight - 80;
+    const v = window.visualViewport, demo = frameOf(this.app).classList.contains('con-demo') ? BARRA : 0, z = parseFloat(frameOf(this.app).style.zoom) || 1, tec = v.height < window.innerHeight - 80;
     this.root.style.height = tec ? v.height / z - demo + 'px' : ''; this.root.style.top = tec ? v.offsetTop / z + demo + 'px' : '';
     if (tec) this.abajo();
   }

@@ -29,7 +29,7 @@ const tramo = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 const escribe = (txt, p, a, b) => txt.slice(0, Math.round(txt.length * tramo(p, a, b)));
 
 // Fotos de ejemplo para la ficha: dibujos simples, nunca documentos de una persona.
-function foto(k) {
+export function foto(k, rotulo = true) {
   const papel = '<rect x="62" y="12" width="76" height="96" rx="4" fill="#F4F1EA"/><path d="M72 28h40M72 42h56M72 54h56M72 66h56M72 78h34" stroke="#9A958A" stroke-width="4"/>';
   const cara = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8C6A4F"/><path d="M${x - r * 1.9} ${y + r * 3}a${r * 1.9} ${r * 1.8} 0 0 1 ${r * 3.8} 0z" fill="#2F4A6D"/>`;
   const tarjeta = '<rect x="30" y="22" width="140" height="78" rx="8" fill="#DCE7EE"/>';
@@ -41,7 +41,7 @@ function foto(k) {
     dniReverso: tarjeta + '<path d="M42 40h116M42 54h70" stroke="#7C93A3" stroke-width="5"/><path d="M42 78h116M42 88h116" stroke="#55697A" stroke-width="5" stroke-dasharray="6 2"/>',
     licenciaReverso: tarjeta + '<path d="M42 40h116M42 54h90M42 68h104M42 82h60" stroke="#7C93A3" stroke-width="5"/>'
   }[k] || tarjeta + cara(62, 48, 10) + '<path d="M94 42h62M94 56h48M94 70h56" stroke="#7C93A3" stroke-width="5"/>';
-  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" font-family="sans-serif"><rect width="200" height="120" fill="#C9BFA9"/>${d}<text x="194" y="115" font-size="10" font-weight="700" text-anchor="end" fill="#3A3326">EJEMPLO</text></svg>`);
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" font-family="sans-serif"><rect width="200" height="120" fill="#C9BFA9"/>${d}${rotulo ? '<text x="194" y="115" font-size="10" font-weight="700" text-anchor="end" fill="#3A3326">EJEMPLO</text>' : ''}</svg>`);
 }
 
 // ---------- Pantallas ----------
@@ -54,7 +54,7 @@ const rol = (cual) => () => {
 // Nada de la persona que mira la demostración aparece en las pantallas del pasajero de ejemplo.
 const NADIE = { trip: null, busy: false, authErr: '', authOut: '', gpsAsk: '', linkingPhone: false, phone: '', otp: '', puntos: null, juego: null, lugares: {}, recientes: [], myTrips: [], completed: [], city: 'Lima', here: null, hereMsg: '', hereBusy: false, rideErr: '' };
 const pax = (state, campos, extra) => ({ app: 'pasajero', cambios: { state: { ...NADIE, ...state }, campos: { _nombre: '', _apellido: '', ...campos } }, extra });
-const con = (state, f, extra) => ({ app: 'conductor', cambios: { state: { step: 0, busy: false, regErr: '', onlineErr: '', codeSent: false, rgGoogle: false, rgCity: 0, licCat: 0, mujer: false, up: {}, trip: null, earned: 0, trips: 0, ...state }, campos: { _f: { phone: '', code: '', nombre: '', vehiculo: '', placa: '', color: '', dni: '', licVence: '', soatVence: '', ...f } } }, extra });
+const con = (state, f, extra) => ({ app: 'conductor', cambios: { state: { step: 0, busy: false, regErr: '', onlineErr: '', codeSent: false, rgGoogle: false, rgCity: 0, licCat: 0, mujer: false, foto: false, up: {}, trip: null, earned: 0, trips: 0, ...state }, campos: { _f: { phone: '', code: '', nombre: '', vehiculo: '', placa: '', color: '', dni: '', licVence: '', soatVence: '', ...f } } }, extra });
 const SIN_GOOGLE = { regGoogleLabel: 'Vincular también con Google' };
 const vence = (dias) => new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10);
 
