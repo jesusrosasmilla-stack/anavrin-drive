@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAVRIN DRIVE</title>
+<script>
+// En el dominio propio, si se abre sin candado (http), pasa a https apenas el certificado responda.
+// Sin https no funcionan la ubicación ni la instalación.
+if (location.protocol === 'http:' && location.hostname === 'drive.anavrinengineering.com') {
+  fetch('https://' + location.hostname + '/version.json', { mode: 'no-cors', cache: 'no-store' })
+    .then(function () { location.replace('https:' + location.href.slice(5)); }).catch(function () {});
+}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -14,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261223231451"></script>
-<script src="vendor/anv-backend.js?v=20261223231451"></script>
+<script src="config.js?v=20261225063405"></script>
+<script src="vendor/anv-backend.js?v=20261225063405"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -3431,7 +3439,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261223231451';
+  const CURRENT = '20261225063405';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

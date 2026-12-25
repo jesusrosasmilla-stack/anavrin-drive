@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANAVRIN DRIVE</title>
+<script>
+// En el dominio propio, si se abre sin candado (http), pasa a https apenas el certificado responda.
+// Sin https no funcionan la ubicación ni la instalación.
+if (location.protocol === 'http:' && location.hostname === 'drive.anavrinengineering.com') {
+  fetch('https://' + location.hostname + '/version.json', { mode: 'no-cors', cache: 'no-store' })
+    .then(function () { location.replace('https:' + location.href.slice(5)); }).catch(function () {});
+}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
