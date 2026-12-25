@@ -33,6 +33,9 @@ Como esta web vive en `/anavrin-drive/`, ese archivo va en un repositorio llamad
 2. En Play Console > *Integridad de la app* > *Firma de apps*, copia la huella **SHA-256** de la firma de Google
    y agrégala a la lista `sha256_cert_fingerprints`.
 3. Ya está publicado en el repositorio `jesusrosasmilla-stack.github.io` (`.well-known/assetlinks.json`); actualiza ahí la lista.
+   La web vive ahora en `drive.anavrinengineering.com` (archivo `CNAME`), que sirve su propia copia desde `.well-known/assetlinks.json`
+   de este repositorio: mantén las dos listas iguales. La app 1.1.x aún abre la dirección antigua, que redirige a la nueva;
+   para abrirla sin barra de direcciones hay que cambiar `host` y `startPath` en `android/app/build.gradle` y publicar otra versión.
 
 ## Cambiar el ícono del teléfono
 

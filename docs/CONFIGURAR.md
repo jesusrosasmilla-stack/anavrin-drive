@@ -10,7 +10,8 @@ Mientras `config.js` tenga `null`, la web funciona como prototipo. Para activarl
    - Firestore: gratis hasta 50,000 lecturas y 20,000 escrituras diarias.
    - Cloud Functions: gratis hasta 2 millones de llamadas al mes.
 3. **Authentication > Método de acceso**: activar **Teléfono** y **Google**.
-   En **Configuración > Dominios autorizados** agregar `jesusrosasmilla-stack.github.io`.
+   En **Configuración > Dominios autorizados** agregar `jesusrosasmilla-stack.github.io` y `drive.anavrinengineering.com`.
+   El dominio propio también va en los orígenes de JavaScript del cliente OAuth web (Google Cloud > Clientes).
    En **Configuración > Política de regiones de SMS** permitir solo Perú (evita fraude con SMS).
 4. **Firestore Database > Crear base de datos** en `southamerica-west1` (Santiago), modo producción.
 5. **Configuración del proyecto > Tus apps > Web (</>)**: registrar la app y copiar el bloque `firebaseConfig` en `config.js`.
