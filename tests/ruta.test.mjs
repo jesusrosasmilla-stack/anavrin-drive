@@ -1,7 +1,7 @@
 // Pruebas de la vigilancia de la ruta: cuándo se pregunta "¿Todo bien?" y cuándo no.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Vigia, aLaRuta, metros } from '../web/ruta.js';
+import { Vigia, aLaRuta, metros, avance, minutos, esNoche } from '../web/ruta.js';
 
 const MIN = 60000, A = [-12.12, -77.03], B = [-12.03, -77.03]; // 10 km hacia el norte
 const pts = Array.from({ length: 11 }, (_, i) => [A[0] + i * 0.009, A[1]]);
@@ -43,4 +43,19 @@ test('demora: el doble de lo esperado o 20 minutos más, y luego espera otra vez
   const corto = new Vigia({ ruta: null, origen: A, destino: pts[1], inicio: 0 });
   assert.equal(corto.demora(20 * MIN), false); assert.equal(corto.demora(24 * MIN), true);
   assert.equal(corto.desvio([-12.3, -77.03], 0), false); // sin ruta del mapa no se inventa un desvío
+});
+
+test('avance: cuánto falta, qué tramo queda y si se salió', () => {
+  const a = avance([-12.075, -77.03 + este(20)], pts);
+  assert.ok(Math.abs(a.resta - 5000) < 40 && Math.abs(a.total - 10000) < 60 && Math.abs(a.lejos - 20) < 2);
+  assert.deepEqual(a.pts[a.pts.length - 1], pts[10]);
+  assert.ok(avance(pts[10], pts).resta < 1);
+  assert.ok(avance([-12.075, -77.03 + este(400)], pts).lejos > 390);
+  assert.equal(minutos(5000, 10000, 14), 9); assert.equal(minutos(100, 10000, 14), 1); assert.equal(minutos(5000, 0, null), 12);
+});
+
+test('noche: de 9 p. m. a 5 a. m. en el Perú', () => {
+  const peru = (h) => Date.parse('2026-12-25T' + h + ':00-05:00');
+  for (const h of ['21:00', '23:59', '00:30', '04:59']) assert.ok(esNoche(peru(h)), h);
+  for (const h of ['05:00', '12:00', '20:59']) assert.ok(!esNoche(peru(h)), h);
 });

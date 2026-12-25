@@ -8,6 +8,8 @@ import './chat.js';
 import './llamada.js';
 import './cancelar.js';
 import './seguridad.js';
+import './viaje.js';
+import './grabar.js';
 import { REGLAS } from './juego.js';
 import { conDemo } from './demo.js';
 import './afilia.js';
@@ -357,7 +359,9 @@ if (ANV.real) {
   };
 
   // ---------- Conductor en línea ----------
-  let geoWatch = null, beat = null, lastPos = null;
+  let geoWatch = null, beat = null, lastPos = null, enViaje = false, turno = 0;
+  // Con un pasajero esperando o a bordo, la ubicación se publica cada 10 segundos en vez de cada 30.
+  ANV.enViaje = (si) => { enViaje = si; };
   ANV.goOnline = (ciudad, onPos, onError) => {
     if (!ANV.user || !navigator.geolocation) { onError && onError('Tu teléfono no comparte la ubicación.'); return; }
     const ref = doc(db, 'online', ANV.user.uid);
@@ -369,7 +373,7 @@ if (ANV.real) {
       if (first) push(lastPos);
     }, () => onError && onError('Activa la ubicación para recibir viajes.'), { enableHighAccuracy: true, maximumAge: 10000 });
     clearInterval(beat);
-    beat = setInterval(() => lastPos && push(lastPos), 30000);
+    beat = setInterval(() => { turno++; if (lastPos && (enViaje || turno % 3 === 0)) push(lastPos); }, 10000);
   };
   ANV.goOffline = async () => {
     if (geoWatch != null) navigator.geolocation.clearWatch(geoWatch);
@@ -531,6 +535,34 @@ if (ANV.real) {
     } catch (e) { return null; }
   };
 
+  // ---------- Compartir el viaje en vivo (seguir.html) ----------
+  // El enlace lleva un id imposible de adivinar. Solo muestra este viaje y deja de abrir cuando vence.
+  const enHoras = (h) => Timestamp.fromMillis(Date.now() + h * 3600000);
+  ANV.nuevoSeguimiento = () => doc(collection(db, 'seguimiento')).id;
+  ANV.guardaSeguimiento = (id, d, horas = 2) => setDoc(doc(db, 'seguimiento', id), { ...d, uid: ANV.user.uid, vence: enHoras(horas), actualizado: serverTimestamp() }).then(() => true, () => false);
+  ANV.borraSeguimiento = (id) => deleteDoc(doc(db, 'seguimiento', id)).then(() => true, () => false);
+
+  // ---------- Foto del conductor y de su auto, y comentarios sobre el auto ----------
+  // El conductor elige mostrarlas. Se copian achicadas dentro del viaje: el pasajero nunca lee sus documentos.
+  const achica = (src, max) => new Promise((ok) => {
+    const i = new Image(); i.onerror = () => ok('');
+    i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.72)); };
+    i.src = src;
+  });
+  ANV.muestraConductor = async (id, conFotos) => {
+    try {
+      const d = { color: (ANV.driver && ANV.driver.color) || '' };
+      if (conFotos) for (const [k, de, max] of [['foto', 'perfil', 320], ['auto', 'autoLado', 480]]) {
+        const s = await getDoc(doc(db, 'drivers', ANV.user.uid, 'docs', de)), v = s.exists() && s.data();
+        const f = v && v.tipo === 'image/jpeg' ? await achica(v.data, max) : ''; if (f) d[k] = f;
+      }
+      await setDoc(doc(db, 'trips', id, 'privado', 'conductor'), d);
+    } catch (e) { console.warn('ficha del conductor', e); }
+  };
+  ANV.watchConductor = (id, cb) => onSnapshot(doc(db, 'trips', id, 'privado', 'conductor'), (s) => cb(s.exists() ? s.data() : {}), () => cb({}));
+  ANV.comentaAuto = (t, d) => setDoc(doc(db, 'comentariosAuto', t.id), { ...d, conductor: t.conductor, creado: serverTimestamp() })
+    .then(() => ({ ok: true }), (e) => ({ ok: false, error: e.code === 'permission-denied' ? 'No se pudo guardar: los comentarios todavía no están activos en este viaje.' : 'No se pudo enviar. Revisa tu internet e inténtalo otra vez.' }));
+
   // ---------- Juego y puntos ----------
   function misPuntos() { return doc(db, 'puntos', ANV.user.uid); }
   const juego = (id) => doc(db, 'trips', id, 'privado', 'juego');
@@ -687,6 +719,16 @@ if (ANV.real) {
   ANV.cancellations = async () => {
     const l = []; (await getDocs(query(collection(db, 'cancelaciones'), orderBy('creado', 'desc'), limit(50)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
     return Promise.all(l.map(async (c) => { const t = await getDoc(doc(db, 'trips', c.id)); return { ...c, viaje: t.exists() ? t.data() : null }; }));
+  };
+  // Comentarios sobre los autos, juntos por conductor.
+  ANV.carComments = async () => {
+    const g = {};
+    (await getDocs(query(collection(db, 'comentariosAuto'), orderBy('creado', 'desc'), limit(200)))).forEach((s) => {
+      const c = s.data(), x = g[c.conductor] = g[c.conductor] || { conductor: c.conductor, n: 0, textos: [], si: {}, no: {} };
+      x.n++; ['general', 'limpieza', 'olor', 'temperatura'].forEach((k) => { if (k in c) { const y = c[k] ? x.si : x.no; y[k] = (y[k] || 0) + 1; } });
+      if (c.texto && x.textos.length < 3) x.textos.push(c.texto);
+    });
+    return Object.values(g);
   };
   // Alertas SOS en vivo, de la más nueva a la más antigua, con los datos del viaje, las dos personas y los contactos.
   ANV.watchAlertas = (cb) => {

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Viaje en vivo · ANAVRIN DRIVE</title>
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+@font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#fff;color:#111;font:16px/1.4 -apple-system,BlinkMacSystemFont,InterApp,Roboto,Arial,sans-serif;letter-spacing:-.01em}
+#mapa{flex:1;min-height:220px;background:#ededE9;z-index:0}#mapa[hidden]{display:none}
+main{position:relative;z-index:1;width:100%;max-width:620px;margin:0 auto;padding:20px 20px 26px;display:flex;flex-direction:column;gap:14px}
+.m{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}.m img{border-radius:8px}
+h1{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}p{margin:0}
+#sub{color:#55555a;font-size:15px}
+#auto{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f2f2f7;border-radius:18px;padding:14px 16px}#auto[hidden]{display:none}
+#auto b{display:block}#auto span span{color:#55555a;font-size:15px}#placa{font-size:25px;font-weight:750;white-space:nowrap}
+.leaflet-control-attribution{font-size:10px}
+.car{width:18px;height:18px;border-radius:50%;background:#1f5fad;border:3px solid #fff;box-shadow:0 0 0 9px rgba(31,95,173,.2),0 2px 6px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){body{background:#111113;color:#fff}#sub,#auto span span{color:#b0b0b5}#auto{background:#232326}.leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95)}}
+</style>
+</head>
+<body>
+<div id="mapa" hidden></div>
+<main>
+<div class="m"><img src="icons/icon-192.png" alt="" width="30" height="30">ANAVRIN DRIVE</div>
+<div role="status"><h1 id="titulo">Buscando el viaje…</h1><p id="sub"></p></div>
+<div id="auto" hidden><span><b id="quien"></b><span id="coche"></span></span><span id="placa"></span></div>
+</main>
+<script src="config.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+// Página pública de un viaje compartido. El id va después de "#", así no queda en los registros del servidor web.
+// Lee un solo documento, seguimiento/{id}, que las reglas dejan abrir hasta que vence.
+(function () {
+  var id = location.hash.slice(1), $ = function (k) { return document.getElementById(k); }, c = window.ANAVRIN_FIREBASE;
+  var prueba = new URLSearchParams(location.search).get('emulador') === '1';
+  var url = (prueba ? 'http://' + location.hostname + ':8080/v1/projects/demo-anavrin' : 'https://firestore.googleapis.com/v1/projects/' + c.projectId) + '/databases/(default)/documents/seguimiento/' + encodeURIComponent(id) + (prueba ? '' : '?key=' + c.apiKey);
+  var mapa = null, punto = null, reloj = null, hubo = false;
+  // Termina en "a. m." o "p. m.": ese punto también cierra la frase.
+  function hora(ms) { return new Date(ms).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true }); }
+  function dice(t, s) { $('titulo').textContent = t; $('sub').textContent = s || ''; }
+  function fin(t, s) { clearInterval(reloj); $('mapa').hidden = true; dice(t, s); }
+  function pinta(d) {
+    var destino = d.destino.split(',')[0];
+    $('auto').hidden = false; $('quien').textContent = d.conductor; $('coche').textContent = d.vehiculo; $('placa').textContent = d.placa;
+    if (d.estado === 'terminado') return fin(d.nombre + ' llegó a ' + destino, 'El viaje terminó.');
+    if (d.estado === 'cancelado') return fin('El viaje se canceló', 'Escribe a ' + d.nombre + ' si necesitas saber más.');
+    var viejo = d.hora && Date.now() - d.hora > 180000;
+    dice({ aceptado: 'El conductor va a recoger a ' + d.nombre, llego: 'El conductor ya llegó al punto de recogida', en_curso: 'En viaje a ' + destino }[d.estado],
+      (d.llegada && !viejo ? 'Llega cerca de las ' + hora(d.llegada) + ' ' : '') + (!d.hora ? 'Todavía no hay ubicación.' : viejo ? 'Última ubicación a las ' + hora(d.hora) + ' No hay datos más nuevos.' : 'Ubicación de las ' + hora(d.hora)));
+    if (mapa) mapa.invalidateSize();
+    if (d.lat == null) return;
+    var p = [d.lat, d.lng];
+    if (!mapa) {
+      $('mapa').hidden = false;
+      mapa = L.map('mapa', { zoomControl: false }).setView(p, 15); mapa.attributionControl.setPrefix('');
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Mapas © Esri, HERE, Garmin, OpenStreetMap' }).addTo(mapa);
+      punto = L.marker(p, { icon: L.divIcon({ className: '', iconSize: [18, 18], html: '<div class="car"></div>' }) }).addTo(mapa);
+    } else { punto.setLatLng(p); if (!mapa.getBounds().pad(-0.2).contains(p)) mapa.panTo(p); }
+  }
+  function lee() {
+    if (document.hidden) return;
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      // 403 o 404: venció, lo apagaron o el enlace está incompleto.
+      if (r.status === 403 || r.status === 404) return $('auto').hidden = true, fin('Este enlace ya no está activo', hubo ? 'La persona dejó de compartir el viaje.' : 'El viaje terminó, o la persona dejó de compartirlo.');
+      if (!r.ok) throw 0;
+      return r.json().then(function (j) {
+        var d = {}, k; for (k in j.fields) { var f = j.fields[k]; d[k] = 'integerValue' in f ? Number(f.integerValue) : 'doubleValue' in f ? f.doubleValue : f.stringValue; }
+        hubo = true; pinta(d);
+      });
+    }).catch(function () { $('sub').textContent = 'Sin conexión. Volveremos a intentarlo.'; });
+  }
+  if (!/^[A-Za-z0-9]{20}$/.test(id)) return fin('El enlace está incompleto', 'Pide que te lo envíen otra vez.');
+  reloj = setInterval(lee, 10000); lee(); document.addEventListener('visibilitychange', lee);
+})();
+</script>
+</body>
+</html>
