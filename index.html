@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225181715"></script>
-<script src="vendor/anv-backend.js?v=20261225181715"></script>
+<script src="config.js?v=20261225182528"></script>
+<script src="vendor/anv-backend.js?v=20261225182528"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -200,13 +200,9 @@ button{font:inherit;cursor:pointer}
 /* Servicios en 3D: sombra suave bajo cada objeto, brillo y animación al tocar */
 .svc3d{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;-webkit-tap-highlight-color:transparent}
 .svc3d:active{transform:scale(.95)}
-/* Modo oscuro: inversión inteligente (como iOS). Fotos, mapas y tarjetas premium conservan sus colores. */
-.anv-dark{filter:invert(1) hue-rotate(180deg);background:#FFFFFF}
+/* La apariencia oscura cambia los colores al dibujar: ver web/tonos.js. */
 .ride-img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
-.anv-dark img:not(.leaflet-tile),.anv-dark .noinv,.anv-dark .svc3d img{filter:invert(1) hue-rotate(180deg)}
-.anv-dark .noinv img,.anv-dark .noinv .noinv{filter:none}
 .promo-card img.cut{filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
-.anv-dark .noinv img.cut{filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
 .svc3d img{filter:drop-shadow(0 7px 6px rgba(0,0,0,.20)) drop-shadow(0 2px 1px rgba(0,0,0,.08));transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .svc3d:active img{transform:translateY(-3px) scale(1.08)}
 @media (hover:hover){.svc3d:hover img{transform:translateY(-3px) scale(1.06)}}
@@ -384,7 +380,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{authBackGo}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 </sc-if>
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
-<div style="background: #000000; color: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 700; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en todo el Perú, al precio que ves</span></div>
+<div style="background: linear-gradient(125deg, #2B2416 0%, #111113 62%); color: #FFFFFF; border-radius: 26px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 700; font-size: 22px; letter-spacing: 0.16em">ANAVRIN</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Viajes premium en todo el Perú, al precio que ves</span></div>
 </sc-if>
 <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">{{authTitle}}</h1>
 <span style="font-size: 14px; color: #6E6E73">{{authSub}}</span>
@@ -404,7 +400,7 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 </sc-if>
 <sc-if value="{{isGoogle}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{pickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #D6D6D6; border-radius: 14px; background: #FFFFFF; text-align: left; color: #000000; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 600">JR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Jesús Rosas Milla</span><span style="font-size: 12px; color: #6E6E73">Cuenta de Google</span></span></button>
+<button onClick="{{pickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #D6D6D6; border-radius: 14px; background: #FFFFFF; text-align: left; color: #000000; flex: none"><span class="noinv" style="width: 40px; height: 40px; border-radius: 50%; background: #1A1712; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 600">JR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Jesús Rosas Milla</span><span style="font-size: 12px; color: #6E6E73">Cuenta de Google</span></span></button>
 <button style="min-height: 52px; border: 1px dashed #B0B0B0; border-radius: 14px; background: #FFFFFF; color: #000000; font-weight: 600; font-size: 14px; flex: none">Usar otra cuenta</button>
 <span style="font-size: 12px; color: #6E6E73">Después te pediremos tu celular para unir las dos formas de ingreso.</span>
 </sc-if>
@@ -586,7 +582,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{goPickMapField}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left; color: #000000; width: 100%"><span style="width: 40px; height: 40px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"></circle><path d="M12 14v7"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Establece la ubicación en el mapa</span><span style="font-size: 12px; color: #6E6E73">{{mapFieldSub}}</span></span></button>
 <button onClick="{{searchGmaps}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 0.5px solid #E5E5EA; background: none; text-align: left; color: #000000; width: 100%; border-bottom: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#EA4335"></path><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"></circle></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Buscar en Google Maps</span><span style="font-size: 12px; color: #6E6E73">Copia el enlace del lugar y pégalo arriba</span></span></button>
 </div>
-<button onClick="{{goChoose}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none; margin-top: auto">Ver opciones de viaje</button>
+<button onClick="{{goChoose}}" style="min-height: 56px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none; margin-top: auto">Ver opciones de viaje</button>
 </sc-if>
 
 <!-- ================= ELEGIR VIAJE ================= -->
@@ -596,7 +592,7 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em">{{pickTitle}}</span><span style="font-size: 13px; color: #6E6E73">{{pickHint}}</span></div>
 </div>
 <sc-if value="{{pickLugar}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; gap: 2px; border: 1.5px solid #E5E5EA; border-radius: 16px; padding: 12px 14px; flex: none"><span style="font-size: 13px; color: #6E6E73">Punto actual</span><span style="font-size: 16px; font-weight: 600">{{pickLugar}}</span></span></sc-if>
-<button onClick="{{confirmPick}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">{{pickCta}}</button>
+<button onClick="{{confirmPick}}" style="min-height: 56px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">{{pickCta}}</button>
 <sc-if value="{{pickNoGps}}" hint-placeholder-val="{{ false }}"><button onClick="{{pickType}}" style="min-height: 50px; border: none; border-radius: 14px; background: #F2F2F7; color: #000000; font-weight: 600; font-size: 16px; flex: none">Escribir mi dirección</button></sc-if>
 </sc-if>
 <sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
@@ -635,7 +631,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{puedeGratis}}" hint-placeholder-val="{{ false }}"><button class="noinv" role="switch" aria-checked="{{gratisOn}}" onClick="{{toggleGratis}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-radius: 16px; background: #0D2B2A; color: #FFFFFF; padding: 9px 14px; text-align: left"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Usar mi viaje gratis</span><span style="font-size: 12.5px; color: #CFE0DC">{{gratisSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{gratisTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{gratisKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button></sc-if>
 <sc-if value="{{rideErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #B71C1C; font-weight: 600">{{rideErr}}</span></sc-if>
 <div style="display: flex; gap: 8px">
-<button onClick="{{goRide}}" style="flex: 1; min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px">{{ctaLabel}}</button>
+<button onClick="{{goRide}}" style="flex: 1; min-height: 56px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px">{{ctaLabel}}</button>
 <button onClick="{{goPlanLater}}" aria-label="Programar viaje" style="width: 56px; min-height: 56px; border: none; border-radius: 14px; background: #F2F2F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>
 </div>
 </div>
@@ -741,8 +737,8 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 14px; background: #F2F2F7; font-weight: 600; font-size: 15px; color: {{cancelColor}}">{{cancelLabel}}</button></sc-if>
-<sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button onClick="{{retryRide}}" style="flex: 1.4; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Pedir otro conductor</button></sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goDone}}" style="flex: 2; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Simular llegada</button></sc-if>
+<sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button onClick="{{retryRide}}" style="flex: 1.4; min-height: 54px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Pedir otro conductor</button></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goDone}}" style="flex: 2; min-height: 54px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Simular llegada</button></sc-if>
 </div>
 </sc-if>
 
@@ -759,7 +755,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">Llevarme ahora con prioridad</button>
 <button onClick="{{toggleNotify}}" style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: none; border-radius: 14px; background: {{notifyBg}}; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">{{notifyLabel}}</span><span style="font-size: 12px; color: #6E6E73">Reciben tu ubicación y datos médicos</span></span></button>
-<button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 14px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #6E6E73">Un profesional de salud va a tu ubicación</span></span><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 600">PRONTO</span></button>
+<button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 14px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #6E6E73">Un profesional de salud va a tu ubicación</span></span><span class="noinv" style="background: #1A1712; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 600">PRONTO</span></button>
 <a href="tel:106" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; background: #F2F2F7; color: #000000; font-weight: 600; font-size: 15px; text-decoration: none; flex: none">Llamar al SAMU 106</a>
 </sc-if>
 
@@ -793,7 +789,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{rated}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 14px; padding: 12px; font-size: 13px"><b>Gracias por calificar.</b> {{ratedMsg}}</div>
 </sc-if>
-<button onClick="{{finishRating}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; margin-top: auto; flex: none">{{finishLabel}}</button>
+<button onClick="{{finishRating}}" style="min-height: 56px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; margin-top: auto; flex: none">{{finishLabel}}</button>
 </sc-if>
 
 <!-- ================= CIUDAD ================= -->
@@ -803,7 +799,7 @@ button{font:inherit;cursor:pointer}
 <span style="font-weight: 700; font-size: 22px; letter-spacing: -0.02em">¿En qué ciudad estás?</span>
 </div>
 <span style="font-size: 13px; color: #6E6E73">ANAVRIN funciona en todo el Perú.</span>
-<button onClick="{{useMyLocation}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; padding: 0 14px; font-weight: 600; font-size: 15px; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"></path></svg>Usar mi ubicación actual</button>
+<button onClick="{{useMyLocation}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; padding: 0 14px; font-weight: 600; font-size: 15px; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"></path></svg>Usar mi ubicación actual</button>
 <sc-if value="{{locMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E6E73">{{locMsg}}</span></sc-if>
 <div style="display: flex; flex-direction: column">
 <sc-for list="{{cities}}" as="c" hint-placeholder-count="6">
@@ -866,7 +862,7 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; align-items: flex-start; gap: 12px">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1">{{acctName}}</h1>
 <div style="display: flex; gap: 6px"><button onClick="{{openMyRating}}" style="border: none; background: #F2F2F7; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 600; min-height: 28px; color: #000000">{{acctStars}}</button><button onClick="{{toggleVerified}}" style="border: none; background: {{verBg}}; color: {{verFg}}; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 600; min-height: 28px">{{verLabel}}</button></div></div>
-<div style="width: 64px; height: 64px; border-radius: 50%; background: #000000; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; flex: none">{{acctInit}}</div>
+<div class="noinv" style="width: 64px; height: 64px; border-radius: 50%; background: #1A1712; color: #D9B97E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; flex: none">{{acctInit}}</div>
 </div>
 <sc-if value="{{hayPuntos}}" hint-placeholder-val="{{ false }}">
 <button class="noinv" onClick="{{openTarjeta}}" aria-label="Tarjeta Ruta del Perú: {{tj.puntos}} puntos. {{tj.frase}}" style="position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 214px; border: none; border-radius: 24px; overflow: hidden; background: linear-gradient(125deg, #0A2322 0%, #17403C 58%, #23544B 100%); color: #FFFFFF; padding: 18px 20px; text-align: left; flex: none">
@@ -900,7 +896,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{c.go}}" style="display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; border: none; border-bottom: 1px solid #E5E5EA; background: none; text-align: left; color: #000000">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">{{c.label}}</span><sc-if value="{{c.sub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #6E6E73">{{c.sub}}</span></sc-if></span>
-<sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}"><span style="background: #000000; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 600">NUEVO</span></sc-if>
+<sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}"><span class="noinv" style="background: #1A1712; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 600">NUEVO</span></sc-if>
 </button>
 </sc-for>
 </div>
@@ -936,7 +932,7 @@ button{font:inherit;cursor:pointer}
 <div style="display: flex; align-items: center; gap: 10px; background: {{detail.banner.bg}}; color: {{detail.banner.fg}}; border-radius: 18px; padding: 12px 14px; flex: none"><span style="flex: 1; font-size: 14px; font-weight: 600">{{detail.banner.text}}</span><button onClick="{{detail.banner.go}}" style="min-height: 36px; border: none; border-radius: 999px; background: #FFFFFF; color: #000000; padding: 0 12px; font-size: 13px; font-weight: 600">{{detail.banner.cta}}</button></div>
 </sc-if>
 <sc-if value="{{detail.hasHero}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; gap: 14px; align-items: center; background: #000000; color: #FFFFFF; border-radius: 18px; padding: 18px; flex: none"><span style="width: 56px; height: 56px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; flex: none">{{detail.hero.badge}}</span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 18px">{{detail.hero.title}}</span><span style="font-size: 13px; color: #DADADA">{{detail.hero.text}}</span></span></div>
+<div style="display: flex; gap: 14px; align-items: center; background: linear-gradient(125deg, #2B2416 0%, #111113 62%); color: #FFFFFF; border-radius: 18px; padding: 18px; flex: none"><span style="width: 56px; height: 56px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; flex: none">{{detail.hero.badge}}</span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 18px">{{detail.hero.title}}</span><span style="font-size: 13px; color: #DADADA">{{detail.hero.text}}</span></span></div>
 </sc-if>
 <sc-if value="{{detail.hasInput}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 8px; flex: none"><input aria-label="{{detail.input.placeholder}}" placeholder="{{detail.input.placeholder}}" onInput="{{detail.input.type}}" value="{{detail.input.value}}" style="flex: 1; min-height: 48px; border-radius: 14px; border: 2px solid #D1D1D6; background: #F2F2F7; padding: 0 12px; font: inherit; font-size: 15px; color: #000000; min-width: 0"><button onClick="{{detail.input.go}}" style="min-height: 48px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; padding: 0 16px; font-weight: 600; font-size: 14px">{{detail.input.cta}}</button></div>
@@ -969,7 +965,7 @@ button{font:inherit;cursor:pointer}
 <sc-for list="{{detail.quick}}" as="q" hint-placeholder-count="3"><button onClick="{{q.pick}}" style="min-height: 40px; border: 1px solid #BDBDBD; border-radius: 999px; background: #FFFFFF; padding: 0 14px; font-size: 13px; font-weight: 600; color: #000000; text-align: left">{{q.label}}</button></sc-for>
 </div>
 </sc-if>
-<sc-if value="{{detail.cta}}" hint-placeholder-val="{{ false }}"><button onClick="{{detail.ctaGo}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">{{detail.cta}}</button></sc-if>
+<sc-if value="{{detail.cta}}" hint-placeholder-val="{{ false }}"><button onClick="{{detail.ctaGo}}" style="min-height: 56px; border: none; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">{{detail.cta}}</button></sc-if>
 <sc-if value="{{detail.foot}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #6E6E73">{{detail.foot}}</span></sc-if>
 </sc-if>
 
@@ -1012,63 +1008,63 @@ button{font:inherit;cursor:pointer}
 <div style="border: 1px solid #D9B97E; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; flex: none"><span style="font-weight: 600; font-size: 20px; letter-spacing: 0.16em">ANAVRIN · DRIVER</span><span style="font-size: 14px; color: #D9B97E; font-weight: 600">Gana manejando en tu ciudad, con 0% de comisión</span></div>
 </sc-if>
 <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">{{regTitle}}</h1>
-<span style="font-size: 14px; color: #98989F">{{regSub}}</span>
+<span style="font-size: 14px; color: #A6A6AD">{{regSub}}</span>
 <sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Continuar con número de celular</button>
+<button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Continuar con número de celular</button>
 <button onClick="{{regGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid #3A3A3C; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">G</span>Continuar con Google</button>
-<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #98989F; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Quiero pedir viajes: usar ANAVRIN como pasajero</button></sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #98989F; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button></sc-if>
+<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Quiero pedir viajes: usar ANAVRIN como pasajero</button></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button></sc-if>
 </sc-if>
 <sc-if value="{{regIsGoogle}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{regPickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #3A3A3C; border-radius: 14px; background: #1C1C1E; text-align: left; color: #FFFFFF; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600">LR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Luis Ramírez</span><span style="font-size: 12px; color: #98989F">Cuenta de Google</span></span></button>
+<button onClick="{{regPickGoogle}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border: 1px solid #3A3A3C; border-radius: 14px; background: #1C1C1E; text-align: left; color: #FFFFFF; flex: none"><span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600">LR</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Luis Ramírez</span><span style="font-size: 12px; color: #A6A6AD">Cuenta de Google</span></span></button>
 </sc-if>
 <sc-if value="{{regIsPhone}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{regGoogleOn}}" hint-placeholder-val="{{ false }}"><div style="background: #1B3A24; color: #B9E5C4; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600">Google conectado{{regGoogleWho}}. Ahora vincula tu celular.</div></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 8px"><div style="display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #2C2C2E; font-weight: 600">PE +51</div><div style="flex: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 14px; border: 2px solid #D9B97E; font-weight: 600; font-size: 18px">912 345 678</div></div>
 <div style="display: flex; gap: 10px"><sc-for list="{{regOtp}}" as="o" hint-placeholder-count="4"><div style="width: 52px; height: 56px; border-radius: 14px; background: #2C2C2E; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">{{o}}</div></sc-for></div>
-<span style="font-size: 12px; color: #98989F">Código de prueba enviado por SMS: 2468</span>
-<button onClick="{{regVerify}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">Verificar y continuar</button>
+<span style="font-size: 12px; color: #A6A6AD">Código de prueba enviado por SMS: 2468</span>
+<button onClick="{{regVerify}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">Verificar y continuar</button>
 </sc-if>
 <sc-if value="{{real}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; gap: 8px"><div style="display: flex; align-items: center; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #2C2C2E; font-weight: 600">PE +51</div><input aria-label="Número de celular" onInput="{{typePhone}}" value="{{phoneDraft}}" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="9•• ••• •••" style="min-height: 56px; padding: 0 14px; border-radius: 14px; border: 2px solid #D9B97E; background: #2C2C2E; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></div>
-<sc-if value="{{codeSent}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Código de 6 dígitos que te llegó por SMS<input onInput="{{typeCode}}" value="{{codeDraft}}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="min-height: 56px; padding: 0 14px; border-radius: 14px; border: 2px solid #D9B97E; background: #2C2C2E; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label></sc-if>
+<sc-if value="{{codeSent}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Código de 6 dígitos que te llegó por SMS<input onInput="{{typeCode}}" value="{{codeDraft}}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="min-height: 56px; padding: 0 14px; border-radius: 14px; border: 2px solid #D9B97E; background: #2C2C2E; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label></sc-if>
 <sc-if value="{{regErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{regErr}}</span></sc-if>
-<button onClick="{{regPhoneCta}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">{{regPhoneLabel}}</button>
+<button onClick="{{regPhoneCta}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">{{regPhoneLabel}}</button>
 </sc-if>
 </sc-if>
 <sc-if value="{{regIsDocs}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{regDocs}}" as="d" hint-placeholder-count="5">
-<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 14px; background: #1C1C1E"><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 14px">{{d.label}}</span><span style="font-size: 12px; color: #98989F">{{d.value}}</span></span><span style="color: #7BD88F; font-weight: 600; font-size: 13px">Subido ✓</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 14px; background: #1C1C1E"><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 14px">{{d.label}}</span><span style="font-size: 12px; color: #A6A6AD">{{d.value}}</span></span><span style="color: #7BD88F; font-weight: 600; font-size: 13px">Subido ✓</span></div>
 </sc-for>
 </sc-if>
 <sc-if value="{{real}}" hint-placeholder-val="{{ false }}">
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Nombre y apellidos<input onInput="{{typeNombre}}" value="{{nombreDraft}}" autocomplete="name" maxlength="80" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Vehículo (marca, modelo y año)<input onInput="{{typeVehiculo}}" value="{{vehiculoDraft}}" maxlength="60" placeholder="Toyota Yaris 2021" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Placa<input onInput="{{typePlaca}}" value="{{placaDraft}}" maxlength="10" placeholder="ABC-123" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Color del vehículo<input onInput="{{typeColor}}" value="{{colorDraft}}" maxlength="20" placeholder="Gris" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Número de DNI<input onInput="{{typeDni}}" value="{{dniDraft}}" inputmode="numeric" maxlength="8" placeholder="8 dígitos" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Nombre y apellidos<input onInput="{{typeNombre}}" value="{{nombreDraft}}" autocomplete="name" maxlength="80" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Vehículo (marca, modelo y año)<input onInput="{{typeVehiculo}}" value="{{vehiculoDraft}}" maxlength="60" placeholder="Toyota Yaris 2021" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Placa<input onInput="{{typePlaca}}" value="{{placaDraft}}" maxlength="10" placeholder="ABC-123" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Color del vehículo<input onInput="{{typeColor}}" value="{{colorDraft}}" maxlength="20" placeholder="Gris" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Número de DNI<input onInput="{{typeDni}}" value="{{dniDraft}}" inputmode="numeric" maxlength="8" placeholder="8 dígitos" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
 <button onClick="{{regMujer}}" role="switch" aria-checked="{{mujerOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Soy conductora mujer</span><span style="font-size: 13px; color: {{mujerColor}}">{{mujerSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{mujerTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{mujerKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <button onClick="{{regCycleLic}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFFFFF; flex: none"><span style="font-weight: 600; font-size: 14px">Categoría de tu licencia</span><span style="font-weight: 600; color: #D9B97E">{{regLic}} ▾</span></button>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">Tu licencia vence el<input type="date" onInput="{{typeLicVence}}" value="{{licVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #98989F">El SOAT vence el<input type="date" onInput="{{typeSoatVence}}" value="{{soatVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">Tu licencia vence el<input type="date" onInput="{{typeLicVence}}" value="{{licVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #A6A6AD">El SOAT vence el<input type="date" onInput="{{typeSoatVence}}" value="{{soatVenceDraft}}" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid #3A3A3C; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; width: 100%; box-sizing: border-box; color-scheme: dark"></label>
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; flex: none"><span style="font-weight: 600; font-size: 17px">Fotos y documentos</span><span style="font-size: 13px; font-weight: 600; color: #D9B97E">{{regDocsCount}}</span></div>
-<span style="font-size: 12px; color: #98989F">Toma fotos nítidas, sin reflejos y con los cuatro bordes visibles. Solo las ve el equipo de ANAVRIN. Tú decides si tu pasajero ve tu foto y la de tu auto.</span>
+<span style="font-size: 12px; color: #A6A6AD">Toma fotos nítidas, sin reflejos y con los cuatro bordes visibles. Solo las ve el equipo de ANAVRIN. Tú decides si tu pasajero ve tu foto y la de tu auto.</span>
 <sc-for list="{{regUploads}}" as="u" hint-placeholder-count="4">
-<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 8px 14px; border-radius: 14px; background: #1C1C1E; cursor: pointer; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">{{u.label}}</span><span style="font-size: 12px; color: #98989F">{{u.hint}}</span></span><span style="font-weight: 600; font-size: 13px; color: {{u.color}}; white-space: nowrap">{{u.status}}</span><input type="file" accept="{{u.accept}}" onChange="{{u.pick}}" aria-label="{{u.label}}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 8px 14px; border-radius: 14px; background: #1C1C1E; cursor: pointer; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">{{u.label}}</span><span style="font-size: 12px; color: #A6A6AD">{{u.hint}}</span></span><span style="font-weight: 600; font-size: 13px; color: {{u.color}}; white-space: nowrap">{{u.status}}</span><input type="file" accept="{{u.accept}}" onChange="{{u.pick}}" aria-label="{{u.label}}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
 </sc-for>
 </sc-if>
 <button onClick="{{regCycleCity}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFFFFF"><span style="font-weight: 600; font-size: 14px">Ciudad donde manejarás</span><span style="font-weight: 600; color: #D9B97E">{{regCity}} ▾</span></button>
 <button onClick="{{regLinkGoogle}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border: 1px solid #3A3A3C; border-radius: 14px; background: none; color: #FFFFFF; padding: 0 14px; font-weight: 600; font-size: 14px; text-align: left"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">G</span>{{regGoogleLabel}}</button>
 <sc-if value="{{regErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{regErr}}</span></sc-if>
-<button onClick="{{regSend}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">{{regSendLabel}}</button>
+<button onClick="{{regSend}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">{{regSendLabel}}</button>
 </sc-if>
 <sc-if value="{{regIsPending}}" hint-placeholder-val="{{ false }}">
-<div style="border: 1px solid #333333; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; color: {{regStateColor}}">{{regState}}</span><span style="font-size: 13px; color: #98989F">Celular {{regPhoneShown}} · Google {{regGoogleShort}} · {{regCity}}</span></div>
+<div style="border: 1px solid #333333; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; color: {{regStateColor}}">{{regState}}</span><span style="font-size: 13px; color: #A6A6AD">Celular {{regPhoneShown}} · Google {{regGoogleShort}} · {{regCity}}</span></div>
 <button onClick="{{regCheck}}" style="min-height: 52px; border: 1px solid #3A3A3C; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px; flex: none">Revisar estado</button>
-<sc-if value="{{regCanFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{regFix}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Corregir y volver a enviar</button></sc-if>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button></sc-if>
+<sc-if value="{{regCanFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{regFix}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Corregir y volver a enviar</button></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button></sc-if>
 </sc-if>
 </div>
 </sc-if>
@@ -1170,14 +1166,14 @@ button{font:inherit;cursor:pointer}
 <path d="M0 0 H82 C76 150 92 300 78 450 C72 520 84 570 80 600 H0 Z" fill="#1B2A1E"></path>
 <path d="M0 0 H62 C56 150 72 300 58 450 C52 520 64 570 60 600 H0 Z" fill="#0E1822"></path>
 <path d="M72 0 C66 150 82 300 68 450 C62 520 74 570 70 600" stroke="#2B2B30" stroke-width="7" fill="none"></path>
-<text x="143" y="260" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 143 260)">AV. AREQUIPA</text>
-<text x="283" y="470" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 283 470)">AV. LARCO</text>
-<text x="292" y="143" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JAVIER PRADO</text>
-<text x="150" y="333" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JOSÉ PARDO</text>
-<text x="75" y="240" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 75 240)">MALECÓN</text>
-<text x="34" y="420" font-size="10" font-weight="600" letter-spacing="0.04em" fill="#8C8C94" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 34 420)">OCÉANO PACÍFICO</text>
-<text x="212" y="268" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Parque</text>
-<text x="212" y="278" font-size="9" fill="#8C8C94" font-family="Inter, sans-serif" text-anchor="middle">Kennedy</text>
+<text x="143" y="260" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 143 260)">AV. AREQUIPA</text>
+<text x="283" y="470" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 283 470)">AV. LARCO</text>
+<text x="292" y="143" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JAVIER PRADO</text>
+<text x="150" y="333" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif">AV. JOSÉ PARDO</text>
+<text x="75" y="240" font-size="9" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 75 240)">MALECÓN</text>
+<text x="34" y="420" font-size="10" font-weight="600" letter-spacing="0.04em" fill="#9A9AA2" stroke="#2B2B30" stroke-width="3" paint-order="stroke" font-family="Inter, sans-serif" transform="rotate(-90 34 420)">OCÉANO PACÍFICO</text>
+<text x="212" y="268" font-size="9" fill="#9A9AA2" font-family="Inter, sans-serif" text-anchor="middle">Parque</text>
+<text x="212" y="278" font-size="9" fill="#9A9AA2" font-family="Inter, sans-serif" text-anchor="middle">Kennedy</text>
 <sc-if value="{{showHeat}}" hint-placeholder-val="{{ true }}">
 <g fill="#D9B97E">
 <rect x="287" y="97" width="31" height="40" rx="3" fill-opacity="0.55"></rect>
@@ -1208,44 +1204,44 @@ button{font:inherit;cursor:pointer}
 <button data-asa="1" type="button" aria-label="Subir o bajar la hoja"><i></i></button>
 
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes{{enLinea}} · 0% comisión</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #A6A6AD; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #A6A6AD">{{trips}} viajes{{enLinea}} · 0% comisión</span></div>
+<button onClick="{{goOnline}}" style="min-height: 60px; border: none; border-radius: 999px; background: linear-gradient(180deg, #E8CD9A, #CFAC6C); color: #000000; font-weight: 700; font-size: 18px; box-shadow: 0 10px 30px rgba(217,185,126,0.22); flex: none">Conectarme</button>
 <div style="background: #1C1C1E; border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center">
 <span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none">S/</span>
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #98989F">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #A6A6AD">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
 </div>
 <button onClick="{{toggleHome}}" aria-pressed="{{homeMode}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Modo regreso a casa</span><span style="font-size: 12px; color: #98989F">Solo viajes que van hacia tu destino</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Modo regreso a casa</span><span style="font-size: 12px; color: #A6A6AD">Solo viajes que van hacia tu destino</span></span>
 <span style="width: 48px; height: 28px; border-radius: 999px; background: {{homeTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{homeKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
 </button>
 <sc-if value="{{real}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleWa}}" aria-pressed="{{waOn}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Recibir también WhatsApp</span><span style="font-size: 12px; color: #98989F">Tu pasajero verá tu número durante el viaje</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Recibir también WhatsApp</span><span style="font-size: 12px; color: #A6A6AD">Tu pasajero verá tu número durante el viaje</span></span>
 <span style="width: 48px; height: 28px; border-radius: 999px; background: {{waTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{waKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span>
 </button>
-<button onClick="{{toggleFoto}}" role="switch" aria-checked="{{fotoOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Mostrar mi foto y la de mi auto</span><span style="font-size: 13px; color: #98989F">Tu pasajero te reconoce más rápido. Solo las ve durante el viaje.</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{fotoTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{fotoKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+<button onClick="{{toggleFoto}}" role="switch" aria-checked="{{fotoOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Mostrar mi foto y la de mi auto</span><span style="font-size: 13px; color: #A6A6AD">Tu pasajero te reconoce más rápido. Solo las ve durante el viaje.</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{fotoTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{fotoKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <button onClick="{{toggleMujer}}" role="switch" aria-checked="{{mujerOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Soy conductora mujer</span><span style="font-size: 13px; color: {{mujerColor}}">{{mujerSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{mujerTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{mujerKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <sc-if value="{{mujerErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{mujerErr}}</span></sc-if></sc-if>
-<button onClick="{{goOnline}}" style="align-self: center; width: 88px; height: 88px; border: 4px solid #000000; outline: 2px solid #D9B97E; border-radius: 50%; background: #D9B97E; color: #000000; font-weight: 600; font-size: 20px; margin-top: auto; flex: none">GO</button>
-<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #98989F; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Cambiar a pasajero</button></sc-if>
+<sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Cambiar a pasajero</button></sc-if>
 </sc-if>
 
 <sc-if value="{{isWaiting}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 700">Estás en línea</span><span style="font-size: 14px; color: #98989F">{{waitSub}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 700">Estás en línea</span><span style="font-size: 14px; color: #A6A6AD">{{waitSub}}</span></div>
 <div style="height: 4px; border-radius: 2px; background: #222222; overflow: hidden"><div style="width: 40%; height: 100%; background: #D9B97E"></div></div>
-<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 14px; background: #FFFFFF; color: #000000; font-weight: 600; font-size: 16px; margin-top: auto">Simular un pedido</button></sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{goRequest}}" style="min-height: 56px; border: none; border-radius: 999px; background: #FFFFFF; color: #000000; font-weight: 600; font-size: 16px; margin-top: auto">Simular un pedido</button></sc-if>
 <sc-if value="{{onlineErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{onlineErr}}</span></sc-if>
 
-<button onClick="{{goOff}}" style="min-height: 52px; border: 1px solid #333333; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Desconectarme</button>
+<button onClick="{{goOff}}" style="min-height: 52px; border: 1px solid #3A3A3E; border-radius: 999px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Desconectarme</button>
 </sc-if>
 
 <sc-if value="{{isRequest}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">ANAVRIN {{reqService}}</span><span style="font-size: 13px; color: #98989F; font-weight: 600">{{reqTimer}}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="background: #D9B97E; color: #000000; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">ANAVRIN {{reqService}}</span><span style="font-size: 13px; color: #A6A6AD; font-weight: 600">{{reqTimer}}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: flex-end">
-<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #98989F">Ganas exactamente</span><span style="font-size: 38px; font-weight: 700; letter-spacing: -0.03em">{{reqPrice}}</span><sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #D9B97E">{{freeTxt}}</span></sc-if></div>
-<div style="text-align: right; font-size: 13px; color: #98989F; line-height: 1.5">{{reqDist}}<br>{{reqPax}}</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A6A6AD">Ganas exactamente</span><span style="font-size: 38px; font-weight: 700; letter-spacing: -0.03em">{{reqPrice}}</span><sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #D9B97E">{{freeTxt}}</span></sc-if></div>
+<div style="text-align: right; font-size: 13px; color: #A6A6AD; line-height: 1.5">{{reqDist}}<br>{{reqPax}}</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; background: #1C1C1E; border-radius: 18px; padding: 14px">
-<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqPickupTitle}}</b><span style="color: #98989F">{{reqPickup}}</span></span></div>
-<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqDestTitle}}</b><span style="color: #98989F">{{reqDestSub}}</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; border: 3px solid #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqPickupTitle}}</b><span style="color: #A6A6AD">{{reqPickup}}</span></span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 12px; height: 12px; background: #FFFFFF; margin-top: 3px; flex: none"></span><span style="font-size: 14px; display: flex; flex-direction: column"><b>{{reqDestTitle}}</b><span style="color: #A6A6AD">{{reqDestSub}}</span></span></div>
 </div>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -1255,13 +1251,13 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 <sc-if value="{{onlineErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{onlineErr}}</span></sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
-<button onClick="{{goWaiting}}" aria-label="Rechazar" style="width: 56px; min-height: 56px; border: none; border-radius: 14px; background: #2C2C2E; color: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-<button onClick="{{goTrip}}" style="flex: 1; min-height: 56px; border: none; border-radius: 14px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 17px">Aceptar</button>
+<button onClick="{{goWaiting}}" aria-label="Rechazar" style="width: 56px; min-height: 56px; border: none; border-radius: 999px; background: #2C2C2E; color: #FFFFFF; flex: none; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button onClick="{{goTrip}}" style="flex: 1; min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 17px">Aceptar</button>
 </div>
 </sc-if>
 
 <sc-if value="{{isTrip}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 700">{{tripTitle}}</span><span style="font-size: 14px; color: #98989F">{{tripSub}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 22px; font-weight: 700">{{tripTitle}}</span><span style="font-size: 14px; color: #A6A6AD">{{tripSub}}</span></div>
 <div style="display: flex; gap: 8px">
 <sc-if value="{{showChat}}" hint-placeholder-val="{{ true }}"><button onClick="{{openCall}}" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: #1C1C1E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg>Llamar</button>
 <button onClick="{{openChat}}" style="min-height: 64px; min-width: 0; border: none; border-radius: 16px; color: #FFFFFF; font-weight: 600; font-size: 12.500px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; padding: 0; flex: 1; position: relative; background: #1C1C1E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span aria-label="{{unread}} sin leer" style="position: absolute; right: 10px; top: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #E53935; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button></sc-if>
@@ -1278,16 +1274,16 @@ button{font:inherit;cursor:pointer}
 </div>
 </sc-if>
 <sc-if value="{{tripErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{tripErr}}</span></sc-if>
-<sc-if value="{{showTripCta}}" hint-placeholder-val="{{ true }}"><button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 14px; background: {{tripBg}}; color: #000000; font-weight: 600; font-size: 17px; margin-top: auto">{{tripCta}}</button></sc-if>
+<sc-if value="{{showTripCta}}" hint-placeholder-val="{{ true }}"><button onClick="{{advanceTrip}}" style="min-height: 58px; border: none; border-radius: 999px; background: {{tripBg}}; color: #000000; font-weight: 600; font-size: 17px; margin-top: auto">{{tripCta}}</button></sc-if>
 <sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{cancelRide}}" style="min-height: 48px; border: none; border-radius: 14px; background: #1C1C1E; color: #FFB4AB; font-weight: 600; font-size: 15px; flex: none">Cancelar viaje</button></sc-if>
 </sc-if>
 
 <sc-if value="{{isPaid}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #98989F; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 700; color: #D9B97E; letter-spacing: -0.03em">+{{paidPrice}}</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; color: #A6A6AD; font-weight: 600">Viaje completado</span><span style="font-size: 40px; font-weight: 700; color: #D9B97E; letter-spacing: -0.03em">+{{paidPrice}}</span></div>
 <div style="background: #1C1C1E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Tarifa del viaje</span><span>{{paidPrice}}</span></div>
-<sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Cobra al pasajero</span><span>{{freeCobra}}</span></div><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Te paga ANAVRIN (viaje gratis)</span><span>{{freePaga}}</span></div></sc-if>
-<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #98989F">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A6A6AD">Tarifa del viaje</span><span>{{paidPrice}}</span></div>
+<sc-if value="{{freeTxt}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A6A6AD">Cobra al pasajero</span><span>{{freeCobra}}</span></div><div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A6A6AD">Te paga ANAVRIN (viaje gratis)</span><span>{{freePaga}}</span></div></sc-if>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #A6A6AD">Comisión ANAVRIN</span><span>S/ 0.00</span></div>
 <div style="height: 1px; background: #2A2A2A"></div>
 <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 16px"><span>Para ti</span><span>{{paidPrice}}</span></div>
 </div>
@@ -1310,12 +1306,12 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 </sc-if>
 <sc-if value="{{rateSent}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 13px; color: #98989F">Gracias. Calificaste a {{paxName}} con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>.{{paxAvgMsg}}</span>
+<span style="font-size: 13px; color: #A6A6AD">Gracias. Calificaste a {{paxName}} con <b style="color: #D9B97E">{{paxStarsN}} estrellas</b>.{{paxAvgMsg}}</span>
 </sc-if>
 </div>
 <div style="display: flex; gap: 8px; margin-top: auto">
-<button style="flex: 1; min-height: 56px; border: 1px solid #333333; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Retirar hoy</button>
-<button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 14px; background: #FFFFFF; color: #000000; font-weight: 600; font-size: 15px">Siguiente viaje</button>
+<button style="flex: 1; min-height: 56px; border: 1px solid #3A3A3E; border-radius: 999px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px">Retirar hoy</button>
+<button onClick="{{goWaitingAfter}}" style="flex: 1; min-height: 56px; border: none; border-radius: 999px; background: #FFFFFF; color: #000000; font-weight: 600; font-size: 15px">Siguiente viaje</button>
 </div>
 </sc-if>
 
@@ -1406,7 +1402,7 @@ class Component extends DCLogic {
       balance: 0, cardOk: false, coupon: false, verified: false, safety: 1,
       actAcct: 'mine', actType: 'all', rateTags: {}, tip: 0, rated: false, detail: 'help', toggles: { autoshare: true, alerta: !window.ANV_seguridad || ANV_seguridad.activa(), audioNoche: !!window.ANV_grabar && ANV_grabar.noche() }, conductora: (() => { try { return localStorage.getItem('anv-conductora') === '1'; } catch (e) { return false; } })(), ellaEspera: false, completed: [],
       authErr: '', busy: false, phoneMode: false, linkingPhone: false, trip: null, rideErr: '', rateErr: '',
-      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', pickWarn: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', code: '', senal: null, unread: 0, puntos: null, juego: null, gratis: false, codeBusy: false, theme: (() => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } })(), myTrips: []
+      dstack: [], dfrom: 'account', inboxF: 'all', acctTab: 'home', chatMsgs: [], chatOpen: false, promoMsg: '', promoOk: false, cash: 0, homeKind: 'ride', q: '', readMsgs: {}, here: null, hereMsg: '', hereBusy: false, gpsAsk: '', gpsTried: '', pickWarn: false, authOut: '', pq: null, suggFor: 'dest', pickFor: 'dest', field: 'dest', showSaved: false, lugares: (() => { try { return JSON.parse(localStorage.getItem('anv-lugares')) || {}; } catch (e) { return {}; } })(), recientes: (() => { try { return JSON.parse(localStorage.getItem('anv-recientes')) || []; } catch (e) { return []; } })(), dq: '', sugg: [], suggMsg: '', code: '', senal: null, unread: 0, puntos: null, juego: null, gratis: false, codeBusy: false, theme: (() => { try { return localStorage.getItem('anv-theme') || 'dark'; } catch (e) { return 'dark'; } })(), myTrips: []
     };
     this._promo = '';
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.setState({}); }); } catch (e) {}
@@ -2557,7 +2553,7 @@ class Component extends DCLogic {
         { label: 'Buzón', icon: I.mail, go: openDetail('inbox') }
       ],
       acctCards: [
-        { title: 'ANAVRIN Club', sub: 'Prueba 1 mes gratis: 10% de vuelta en puntos', badge: 'A', bg: '#000000', fg: '#FFFFFF', ring: '#D9B97E', go: openDetail('club') },
+        { title: 'ANAVRIN Club', sub: 'Prueba 1 mes gratis: 10% de vuelta en puntos', badge: 'A', bg: 'linear-gradient(125deg, #2B2416 0%, #111113 62%)', fg: '#FFFFFF', ring: '#D9B97E', go: openDetail('club') },
         { title: 'Pase Viajero', sub: 'Ahorra en viajes al aeropuerto y fuera de Lima', badge: '%', go: openDetail('pass') },
         { title: 'Control de seguridad', sub: 'Aprende a viajar más seguro. Toca para avanzar', badge: s.safety + '/5', ring: '#1F5FAD', go: () => this.setState({ safety: s.safety < 5 ? s.safety + 1 : 5 }) },
         { title: 'Revisión de privacidad', sub: 'Recorre tu configuración de privacidad', badge: 'OK', go: openDetail('privacy') },
@@ -2763,7 +2759,7 @@ class Component extends DCLogic {
         // En el registro vale lo marcado en el formulario; en el inicio, lo guardado en la ficha.
         const enReg = s.reg !== 'done', on = enReg ? s.mujer : !!(d && d.mujer), ok = !enReg && on && !!(d && d.mujerOk);
         return {
-          mujerOn: on ? 'true' : 'false', mujerTrack: on ? '#D9B97E' : '#3A3A3A', mujerKnob: on ? 23 : 3, mujerErr: s.mujerErr, mujerColor: ok ? '#7BD88F' : '#98989F',
+          mujerOn: on ? 'true' : 'false', mujerTrack: on ? '#D9B97E' : '#3A3A3A', mujerKnob: on ? 23 : 3, mujerErr: s.mujerErr, mujerColor: ok ? '#7BD88F' : '#A6A6AD',
           mujerSub: ok ? 'Verificada. Recibes pedidos que prefieren conductora.' : on ? (enReg ? 'ANAVRIN lo verificará con tu DNI y tu foto.' : 'En verificación. ANAVRIN revisa tu DNI y tu foto.') : 'Para recibir pedidos que prefieren conductora. ANAVRIN lo verifica.',
           regMujer: () => this.setState({ mujer: !s.mujer }),
           toggleMujer: () => ANV.setMujer(!on).then((r) => this.setState({ mujerErr: r.ok ? '' : r.error, mujer: r.ok ? !on : on }))
@@ -2909,6 +2905,8 @@ class Component extends DCLogic {
   function fill(str, ctx) {
     return str.replace(HOLE, (_, e) => { const v = lookup(ctx, e); return v == null ? '' : String(v); });
   }
+  let tono = null; // ANV_tono mientras se dibuja en oscuro (web/tonos.js)
+  const conTono = (key) => (tono = key === 'pasajero' && document.getElementById('app-pasajero').classList.contains('anv-dark') ? window.ANV_tono || null : null);
   function renderNodes(nodes, ctx, out) { nodes.forEach((n) => renderNode(n, ctx, out)); }
   function renderNode(node, ctx, out) {
     if (node.nodeType === 3) { out.push(document.createTextNode(fill(node.nodeValue, ctx))); return; }
@@ -2928,6 +2926,9 @@ class Component extends DCLogic {
       return;
     }
     const el = document.createElementNS(node.namespaceURI, node.localName); el._de = node; // de qué parte de la plantilla salió (web/hoja.js)
+    const antes = tono;
+    const propia = tono && tono.propia(node.getAttribute('class'), fill(node.getAttribute('style') || '', ctx)), oro = propia === 'oro';
+    if (propia) tono = null;
     for (const a of Array.from(node.attributes)) {
       const name = a.name;
       if (/^hint-/.test(name)) continue;
@@ -2936,11 +2937,13 @@ class Component extends DCLogic {
         if (typeof fn === 'function') el.addEventListener(name.slice(2).toLowerCase(), fn);
         continue;
       }
-      el.setAttribute(name, fill(a.value, ctx));
+      const v = fill(a.value, ctx);
+      el.setAttribute(name, tono && /^(style|fill|stroke|stop-color)$/.test(name) ? tono.cambia(v) : oro && name === 'style' ? v.replace(/background:\s*#000(000)?\b/, 'background: #2A251B') : v);
     }
     const kids = [];
     renderNodes(Array.from((node.content || node).childNodes), ctx, kids);
     kids.forEach((k) => el.appendChild(k));
+    tono = antes;
     out.push(el);
   }
 
@@ -3126,7 +3129,7 @@ class Component extends DCLogic {
   function attachMap(key, comp, svg) {
     const box = svg.parentNode;
     svg.style.display = 'none';
-    const dark = key === 'conductor';
+    const chofer = key === 'conductor', dark = chofer || document.getElementById('app-pasajero').classList.contains('anv-dark');
     let M = maps[key];
     if (!M) {
       const el = document.createElement('div');
@@ -3134,9 +3137,14 @@ class Component extends DCLogic {
       const map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
       const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
       const attr = 'Mapas © Esri, HERE, Garmin, OpenStreetMap';
-      const streets = dark
-        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
-        : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
+      ['calles', 'cerca', 'rotulos'].forEach((n) => map.createPane(n));
+      // Mapa negro: hasta el zoom 16 el lienzo oscuro, con el doble de detalle en pantallas finas; más cerca, las calles completas en negro.
+      const negras = L.layerGroup([
+        L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { pane: 'calles', detectRetina: true, maxZoom: L.Browser.retina ? 17.49 : 16.49, maxNativeZoom: L.Browser.retina ? 15 : 16, attribution: attr }),
+        L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'rotulos', maxZoom: 16.49 }),
+        L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { pane: 'cerca', minZoom: 16.5, maxZoom: 20, maxNativeZoom: 19, attribution: attr })
+      ]);
+      const claras = L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
       // Satélite: fotos con sus colores reales también en modo oscuro (noinv) y al doble de detalle en pantallas finas.
       const fine = L.Browser.retina;
       const photo = L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', detectRetina: true, maxZoom: fine ? 21 : 20, maxNativeZoom: fine ? 18 : 19, attribution: 'Imágenes © Esri, Maxar' });
@@ -3146,9 +3154,8 @@ class Component extends DCLogic {
         photo,
         L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', maxZoom: 20, maxNativeZoom: 19 })
       ]);
-      streets.addTo(map);
       map.attributionControl.setPrefix('');
-      M = maps[key] = { el, map, sat, streets, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
+      M = maps[key] = { el, map, sat, claras, negras, streets: null, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
       M.badge = { style: {} };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
@@ -3159,7 +3166,7 @@ class Component extends DCLogic {
       if (key === 'pasajero') {
         const TI = { auto: SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'), light: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') };
         const TL = { auto: 'Apariencia: automática', light: 'Apariencia: clara', dark: 'Apariencia: oscura' };
-        const cur = () => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } };
+        const cur = () => { try { return localStorage.getItem('anv-theme') || 'dark'; } catch (e) { return 'dark'; } };
         const paint = (b) => { const t = cur(); b.innerHTML = TI[t] || TI.auto; b.setAttribute('aria-label', TL[t] + '. Toca para cambiar'); };
         const tb = mk(grp(), '', '', () => { const nx = { auto: 'light', light: 'dark', dark: 'auto' }[cur()] || 'light'; if (window.ANV_setTheme) window.ANV_setTheme(nx); paint(tb); });
         paint(tb); window.ANV_paintTheme = () => paint(tb);
@@ -3172,7 +3179,7 @@ class Component extends DCLogic {
       map.on('dragstart', () => { comp._onGps = null; }); // si mueve el mapa a mano, no se lo cambiamos
       const tog = mk(g2, SV('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'), 'Cambiar entre satélite y calles', (b) => {
         M.isSat = !M.isSat; b.setAttribute('aria-pressed', M.isSat ? 'true' : 'false');
-        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); } else { map.removeLayer(sat); streets.addTo(map); }
+        if (M.isSat) { map.removeLayer(M.streets); sat.addTo(map); } else { map.removeLayer(sat); M.streets.addTo(map); }
       });
       tog.setAttribute('aria-pressed', 'false');
       mk(g2, SV('<path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'), 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z', '_blank', 'noopener'); });
@@ -3189,6 +3196,11 @@ class Component extends DCLogic {
       L.DomEvent.disableClickPropagation(ctr); L.DomEvent.disableScrollPropagation(ctr);
     }
     box.insertBefore(M.el, box.firstChild);
+    if (M.dark !== dark) {
+      if (M.streets) M.map.removeLayer(M.streets);
+      M.dark = dark; M.streets = dark ? M.negras : M.claras; M.scene = null; M.el.classList.toggle('negro', dark); M.el.style.backgroundColor = dark ? '#0b0b0c' : '#EDEDE9';
+      if (!M.isSat) M.streets.addTo(M.map);
+    }
     const draw = () => {
       const sc = sceneOf(key, comp.state);
       if (M.scene === sc.id) { requestAnimationFrame(() => M.map.invalidateSize()); return; }
@@ -3196,7 +3208,7 @@ class Component extends DCLogic {
       cancelAnimationFrame(M.anim);
       M.layer.clearLayers();
       M.vivo = sc.vivo ? { capa: L.layerGroup().addTo(M.layer) } : null;
-      const line = dark ? '#D9B97E' : '#111';
+      const line = chofer ? '#D9B97E' : dark ? '#FFFFFF' : '#111';
       if (sc.heat) [[-12.0962, -77.0365, 'x1.4'], [-12.0985, -77.0290, 'x1.2']].forEach((p) => {
         L.circle([p[0], p[1]], { radius: 500, color: '#D9B97E', fillColor: '#D9B97E', fillOpacity: 0.25, weight: 1.5 }).addTo(M.layer);
         L.marker([p[0], p[1]], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);background:#D9B97E;color:#000;font:800 11px Inter,sans-serif;padding:3px 6px;border-radius:6px">' + p[2] + '</div>' }) }).addTo(M.layer);
@@ -3224,11 +3236,11 @@ class Component extends DCLogic {
         const [a, b] = sc.route;
         const id = sc.id;
         if (sc.from) L.marker(a, { icon: pin(sc.from, '#1F5FAD', '#fff') }).addTo(M.layer);
-        L.marker(b, { icon: pin(sc.to, sc.hospital ? '#D32F2F' : (dark ? '#D9B97E' : '#000'), sc.hospital ? '#fff' : (dark ? '#000' : '#fff')) }).addTo(M.layer);
+        L.marker(b, { icon: pin(sc.to, sc.hospital ? '#D32F2F' : (chofer ? '#D9B97E' : dark ? '#FFFFFF' : '#000'), sc.hospital ? '#fff' : (dark ? '#000' : '#fff')) }).addTo(M.layer);
         M.pending = () => fitPts([a, b]);
         getRoute(a, b).then((r) => {
           if (M.scene !== id) return;
-          L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
+          L.polyline(r.pts, { color: dark ? '#000' : '#fff', weight: 10, opacity: dark ? 0.6 : 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           const via = L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           M.pending = null; fitPts(r.pts);
           // La ruta se dibuja de la recogida al destino.
@@ -3239,7 +3251,7 @@ class Component extends DCLogic {
             getRoute(sc.approach, a).then((r2) => {
               if (M.scene !== id) return;
               L.polyline(r2.pts, { color: line, weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(M.layer);
-              const m = L.marker(r2.pts[0], { icon: car(dark ? '#D9B97E' : '#111') }).addTo(M.layer);
+              const m = L.marker(r2.pts[0], { icon: car(chofer ? '#D9B97E' : '#111') }).addTo(M.layer);
               animateAlong(M, m, r2.pts, 12000);
             });
           }
@@ -3311,7 +3323,8 @@ class Component extends DCLogic {
       const keep = ae && host.contains(ae) && ae.tagName === 'INPUT' && ae.getAttribute('aria-label') ? { label: ae.getAttribute('aria-label'), a: ae.selectionStart, b: ae.selectionEnd } : null;
       const mv = window.ANV_mueve; if (mv) mv.antes(key, host);
       const out = [];
-      renderNodes(src, comp.renderVals(), out);
+      const vals = comp.renderVals(); conTono(key);
+      renderNodes(src, vals, out); tono = null;
       host.replaceChildren(...out);
       if (keep) {
         const el = Array.from(host.querySelectorAll('input[aria-label]')).find((e) => e.getAttribute('aria-label') === keep.label);
@@ -3329,7 +3342,8 @@ class Component extends DCLogic {
   // cambios = { state, campos }: estado y campos propios de la copia. extra: valores que reemplazan a los calculados.
   window.ANV_pinta = (key, cambios, extra) => {
     const copia = Object.assign(Object.create(comps[key]), cambios.campos, { state: { ...comps[key].state, ...cambios.state }, setState() {} }), out = [];
-    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), { ...copia.renderVals(), ...extra }, out);
+    const vals = { ...copia.renderVals(), ...extra }; conTono(key);
+    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), vals, out); tono = null;
     return out;
   };
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
@@ -3614,7 +3628,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225181715';
+  const CURRENT = '20261225182528';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

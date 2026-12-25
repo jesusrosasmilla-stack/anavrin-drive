@@ -279,6 +279,8 @@ const REG = {
   function fill(str, ctx) {
     return str.replace(HOLE, (_, e) => { const v = lookup(ctx, e); return v == null ? '' : String(v); });
   }
+  let tono = null; // ANV_tono mientras se dibuja en oscuro (web/tonos.js)
+  const conTono = (key) => (tono = key === 'pasajero' && document.getElementById('app-pasajero').classList.contains('anv-dark') ? window.ANV_tono || null : null);
   function renderNodes(nodes, ctx, out) { nodes.forEach((n) => renderNode(n, ctx, out)); }
   function renderNode(node, ctx, out) {
     if (node.nodeType === 3) { out.push(document.createTextNode(fill(node.nodeValue, ctx))); return; }
@@ -298,6 +300,9 @@ const REG = {
       return;
     }
     const el = document.createElementNS(node.namespaceURI, node.localName); el._de = node; // de qué parte de la plantilla salió (web/hoja.js)
+    const antes = tono;
+    const propia = tono && tono.propia(node.getAttribute('class'), fill(node.getAttribute('style') || '', ctx)), oro = propia === 'oro';
+    if (propia) tono = null;
     for (const a of Array.from(node.attributes)) {
       const name = a.name;
       if (/^hint-/.test(name)) continue;
@@ -306,11 +311,13 @@ const REG = {
         if (typeof fn === 'function') el.addEventListener(name.slice(2).toLowerCase(), fn);
         continue;
       }
-      el.setAttribute(name, fill(a.value, ctx));
+      const v = fill(a.value, ctx);
+      el.setAttribute(name, tono && /^(style|fill|stroke|stop-color)$/.test(name) ? tono.cambia(v) : oro && name === 'style' ? v.replace(/background:\s*#000(000)?\b/, 'background: #2A251B') : v);
     }
     const kids = [];
     renderNodes(Array.from((node.content || node).childNodes), ctx, kids);
     kids.forEach((k) => el.appendChild(k));
+    tono = antes;
     out.push(el);
   }
 
@@ -496,7 +503,7 @@ const REG = {
   function attachMap(key, comp, svg) {
     const box = svg.parentNode;
     svg.style.display = 'none';
-    const dark = key === 'conductor';
+    const chofer = key === 'conductor', dark = chofer || document.getElementById('app-pasajero').classList.contains('anv-dark');
     let M = maps[key];
     if (!M) {
       const el = document.createElement('div');
@@ -504,9 +511,14 @@ const REG = {
       const map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
       const E = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
       const attr = 'Mapas © Esri, HERE, Garmin, OpenStreetMap';
-      const streets = dark
-        ? L.layerGroup([L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: attr }), L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16 })])
-        : L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
+      ['calles', 'cerca', 'rotulos'].forEach((n) => map.createPane(n));
+      // Mapa negro: hasta el zoom 16 el lienzo oscuro, con el doble de detalle en pantallas finas; más cerca, las calles completas en negro.
+      const negras = L.layerGroup([
+        L.tileLayer(E + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { pane: 'calles', detectRetina: true, maxZoom: L.Browser.retina ? 17.49 : 16.49, maxNativeZoom: L.Browser.retina ? 15 : 16, attribution: attr }),
+        L.tileLayer(E + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'rotulos', maxZoom: 16.49 }),
+        L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { pane: 'cerca', minZoom: 16.5, maxZoom: 20, maxNativeZoom: 19, attribution: attr })
+      ]);
+      const claras = L.tileLayer(E + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: attr });
       // Satélite: fotos con sus colores reales también en modo oscuro (noinv) y al doble de detalle en pantallas finas.
       const fine = L.Browser.retina;
       const photo = L.tileLayer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', detectRetina: true, maxZoom: fine ? 21 : 20, maxNativeZoom: fine ? 18 : 19, attribution: 'Imágenes © Esri, Maxar' });
@@ -516,9 +528,8 @@ const REG = {
         photo,
         L.tileLayer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { className: 'noinv', maxZoom: 20, maxNativeZoom: 19 })
       ]);
-      streets.addTo(map);
       map.attributionControl.setPrefix('');
-      M = maps[key] = { el, map, sat, streets, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
+      M = maps[key] = { el, map, sat, claras, negras, streets: null, isSat: false, layer: L.layerGroup().addTo(map), scene: null };
       M.badge = { style: {} };
       const ctr = document.createElement('div');
       ctr.className = 'zoomctl';
@@ -529,7 +540,7 @@ const REG = {
       if (key === 'pasajero') {
         const TI = { auto: SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'), light: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') };
         const TL = { auto: 'Apariencia: automática', light: 'Apariencia: clara', dark: 'Apariencia: oscura' };
-        const cur = () => { try { return localStorage.getItem('anv-theme') || 'auto'; } catch (e) { return 'auto'; } };
+        const cur = () => { try { return localStorage.getItem('anv-theme') || 'dark'; } catch (e) { return 'dark'; } };
         const paint = (b) => { const t = cur(); b.innerHTML = TI[t] || TI.auto; b.setAttribute('aria-label', TL[t] + '. Toca para cambiar'); };
         const tb = mk(grp(), '', '', () => { const nx = { auto: 'light', light: 'dark', dark: 'auto' }[cur()] || 'light'; if (window.ANV_setTheme) window.ANV_setTheme(nx); paint(tb); });
         paint(tb); window.ANV_paintTheme = () => paint(tb);
@@ -542,7 +553,7 @@ const REG = {
       map.on('dragstart', () => { comp._onGps = null; }); // si mueve el mapa a mano, no se lo cambiamos
       const tog = mk(g2, SV('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'), 'Cambiar entre satélite y calles', (b) => {
         M.isSat = !M.isSat; b.setAttribute('aria-pressed', M.isSat ? 'true' : 'false');
-        if (M.isSat) { map.removeLayer(streets); sat.addTo(map); } else { map.removeLayer(sat); streets.addTo(map); }
+        if (M.isSat) { map.removeLayer(M.streets); sat.addTo(map); } else { map.removeLayer(sat); M.streets.addTo(map); }
       });
       tog.setAttribute('aria-pressed', 'false');
       mk(g2, SV('<path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'), 'Abrir en Google Maps', () => { const c = map.getCenter(); window.open('https://www.google.com/maps/@' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + Math.round(map.getZoom()) + 'z', '_blank', 'noopener'); });
@@ -559,6 +570,11 @@ const REG = {
       L.DomEvent.disableClickPropagation(ctr); L.DomEvent.disableScrollPropagation(ctr);
     }
     box.insertBefore(M.el, box.firstChild);
+    if (M.dark !== dark) {
+      if (M.streets) M.map.removeLayer(M.streets);
+      M.dark = dark; M.streets = dark ? M.negras : M.claras; M.scene = null; M.el.classList.toggle('negro', dark); M.el.style.backgroundColor = dark ? '#0b0b0c' : '#EDEDE9';
+      if (!M.isSat) M.streets.addTo(M.map);
+    }
     const draw = () => {
       const sc = sceneOf(key, comp.state);
       if (M.scene === sc.id) { requestAnimationFrame(() => M.map.invalidateSize()); return; }
@@ -566,7 +582,7 @@ const REG = {
       cancelAnimationFrame(M.anim);
       M.layer.clearLayers();
       M.vivo = sc.vivo ? { capa: L.layerGroup().addTo(M.layer) } : null;
-      const line = dark ? '#D9B97E' : '#111';
+      const line = chofer ? '#D9B97E' : dark ? '#FFFFFF' : '#111';
       if (sc.heat) [[-12.0962, -77.0365, 'x1.4'], [-12.0985, -77.0290, 'x1.2']].forEach((p) => {
         L.circle([p[0], p[1]], { radius: 500, color: '#D9B97E', fillColor: '#D9B97E', fillOpacity: 0.25, weight: 1.5 }).addTo(M.layer);
         L.marker([p[0], p[1]], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div style="position:absolute;transform:translate(-50%,-50%);background:#D9B97E;color:#000;font:800 11px Inter,sans-serif;padding:3px 6px;border-radius:6px">' + p[2] + '</div>' }) }).addTo(M.layer);
@@ -594,11 +610,11 @@ const REG = {
         const [a, b] = sc.route;
         const id = sc.id;
         if (sc.from) L.marker(a, { icon: pin(sc.from, '#1F5FAD', '#fff') }).addTo(M.layer);
-        L.marker(b, { icon: pin(sc.to, sc.hospital ? '#D32F2F' : (dark ? '#D9B97E' : '#000'), sc.hospital ? '#fff' : (dark ? '#000' : '#fff')) }).addTo(M.layer);
+        L.marker(b, { icon: pin(sc.to, sc.hospital ? '#D32F2F' : (chofer ? '#D9B97E' : dark ? '#FFFFFF' : '#000'), sc.hospital ? '#fff' : (dark ? '#000' : '#fff')) }).addTo(M.layer);
         M.pending = () => fitPts([a, b]);
         getRoute(a, b).then((r) => {
           if (M.scene !== id) return;
-          L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
+          L.polyline(r.pts, { color: dark ? '#000' : '#fff', weight: 10, opacity: dark ? 0.6 : 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           const via = L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           M.pending = null; fitPts(r.pts);
           // La ruta se dibuja de la recogida al destino.
@@ -609,7 +625,7 @@ const REG = {
             getRoute(sc.approach, a).then((r2) => {
               if (M.scene !== id) return;
               L.polyline(r2.pts, { color: line, weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(M.layer);
-              const m = L.marker(r2.pts[0], { icon: car(dark ? '#D9B97E' : '#111') }).addTo(M.layer);
+              const m = L.marker(r2.pts[0], { icon: car(chofer ? '#D9B97E' : '#111') }).addTo(M.layer);
               animateAlong(M, m, r2.pts, 12000);
             });
           }
@@ -681,7 +697,8 @@ const REG = {
       const keep = ae && host.contains(ae) && ae.tagName === 'INPUT' && ae.getAttribute('aria-label') ? { label: ae.getAttribute('aria-label'), a: ae.selectionStart, b: ae.selectionEnd } : null;
       const mv = window.ANV_mueve; if (mv) mv.antes(key, host);
       const out = [];
-      renderNodes(src, comp.renderVals(), out);
+      const vals = comp.renderVals(); conTono(key);
+      renderNodes(src, vals, out); tono = null;
       host.replaceChildren(...out);
       if (keep) {
         const el = Array.from(host.querySelectorAll('input[aria-label]')).find((e) => e.getAttribute('aria-label') === keep.label);
@@ -699,7 +716,8 @@ const REG = {
   // cambios = { state, campos }: estado y campos propios de la copia. extra: valores que reemplazan a los calculados.
   window.ANV_pinta = (key, cambios, extra) => {
     const copia = Object.assign(Object.create(comps[key]), cambios.campos, { state: { ...comps[key].state, ...cambios.state }, setState() {} }), out = [];
-    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), { ...copia.renderVals(), ...extra }, out);
+    const vals = { ...copia.renderVals(), ...extra }; conTono(key);
+    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), vals, out); tono = null;
     return out;
   };
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
