@@ -20,6 +20,11 @@ const CSS = `
 .sg-f{display:flex;align-items:center;gap:6px;min-height:56px}.sg-f+.sg-f{border-top:1px solid rgba(128,128,128,.25)}
 .sg-f span{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.sg-f small{display:block;font-size:13px;font-weight:400;opacity:.75}
 .cv-sh .sg-f a,.cv-sh .sg-f button{min-height:44px;padding:0 13px;font-size:14px;background:#fff;color:#111}.cv-sh.dk .sg-f a,.cv-sh.dk .sg-f button{background:#48484a;color:#fff}
+.sg-m{padding:14px!important;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.sg-o{display:flex;flex-direction:column;gap:10px}
+.cv-sh .sg-o button{min-height:84px;border-radius:18px;background:none;border:2px solid #d1d1d6;color:inherit;padding:12px 14px;text-align:left;font-weight:400;font-size:14px;line-height:1.35;gap:12px}.cv-sh.dk .sg-o button{border-color:#48484a}
+.sg-o span{flex:1}.sg-o b{display:block;font-size:16px;margin-bottom:2px}.sg-o i{width:24px;height:24px;border-radius:50%;border:2px solid #8e8e93;box-sizing:border-box;flex:none}
+.cv-sh .sg-o button[aria-checked=true]{border-color:#111}.cv-sh.dk .sg-o button[aria-checked=true]{border-color:#fff}.sg-o button[aria-checked=true] i{border:8px solid #111}.dk .sg-o button[aria-checked=true] i{border-color:#fff}
 .sg form{display:flex;flex-direction:column;gap:10px}
 .sg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .sg input{min-height:50px;border-radius:14px;border:2px solid #d1d1d6;background:#f2f2f7;color:inherit;padding:0 14px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}.dk.sg input{background:#2c2c2e;border-color:#48484a}
@@ -134,12 +139,19 @@ function mensaje(ayuda) {
   const t = viaje || {}, nombre = ((window.ANV.profile && window.ANV.profile.nombre) || '').split(/\s+/)[0], v = [t.vehiculo, t.placa && 'placa ' + t.placa].filter(Boolean).join(', ');
   return (ayuda ? 'NECESITO AYUDA. ' : '') + (nombre ? 'Soy ' + nombre + '. ' : '') + 'Estoy en un viaje de ANAVRIN'
     + (t.destino && t.destino.nombre ? ' hacia ' + t.destino.nombre : '') + '.' + (t.conductorNombre ? ' Conductor: ' + t.conductorNombre + (v ? ', ' + v : '') + '.' : '')
-    + (fresca(yo, 600000) ? ' Mi ubicación a las ' + hhmm(yo.hora) + ': ' + gmaps(yo) : '');
+    + (fresca(yo, 600000) ? ' Mi ubicación a las ' + hhmm(yo.hora) + ': ' + gmaps(yo) : '') + sigue();
 }
-function contactos(c, ayuda) {
+const sigue = () => { const e = window.ANV_viaje.enlace(); return e ? ' Mira el viaje en vivo: ' + e : ''; };
+// Para quien va a subir al auto cuando otra persona pidió el viaje: necesita la placa y el código, no la ubicación de quien pidió.
+function mensajeViajero() {
+  const t = viaje, cod = window.ANV_viaje.codigoDe();
+  return 'Te pedí un viaje de ANAVRIN a ' + t.destino.nombre + '. Te recogen en ' + t.origen.nombre + '. Conductor: ' + t.conductorNombre + ', ' + t.vehiculo + ', placa ' + t.placa + '.'
+    + (cod ? ' Tu código es ' + cod + ': dáselo al conductor solo cuando estés en el auto correcto.' : '') + sigue();
+}
+function contactos(c, ayuda, texto = mensaje(ayuda), volver = () => (ayuda ? estado() : compartir())) {
   const l = window.ANV.contactos;
-  if (!l.length) return c.append(boton('s', 'Agregar un contacto de confianza', () => editar(() => (ayuda ? estado() : compartir()))));
-  const caja = el('div', 'sg-c'), txt = encodeURIComponent(mensaje(ayuda));
+  if (!l.length) return c.append(boton('s', 'Agregar un contacto de confianza', () => editar(volver)));
+  const caja = el('div', 'sg-c'), txt = encodeURIComponent(texto);
   l.forEach((x) => {
     const f = el('div', 'sg-f'), n = el('span', '', x.nombre); n.append(el('small', '', x.celular));
     const w = enlace('', 'WhatsApp', 'https://wa.me/51' + x.celular + '?text=' + txt), m = enlace('', 'SMS', 'sms:+51' + x.celular + '?body=' + txt);
@@ -168,14 +180,34 @@ function estado() {
   c.append(boton('p', 'Volver a mi viaje', cierra));
   c.scrollTop = hoja.pos;
 }
+// Compartir: primero para quién es, porque cada persona necesita datos distintos. Luego a quién se le envía.
+let para = 'otras';
 function compartir() {
   sigueGps();
-  const c = abre('compartir', 'Compartir mi viaje');
-  c.append(el('p', '', 'Envía a alguien de confianza tu conductor, la placa, tu destino y dónde estás ahora.'));
-  if (viaje && viaje.id === DEMO) return c.append(el('p', '', 'En la demostración no se envía nada.'), boton('p', 'Cerrar', cierra));
-  contactos(c, false);
-  if (navigator.share) c.append(boton('s', 'Enviar a otra persona', () => navigator.share({ text: mensaje(false) }).catch(() => {})));
-  c.append(boton('p', 'Cerrar', cierra));
+  const c = abre('compartir', 'Comparte los detalles de tu viaje'), con = viaje && viaje.conductor, caja = el('div', 'sg-o'); caja.setAttribute('role', 'radiogroup');
+  if (!con) { c.append(el('p', '', 'Podrás compartirlo apenas un conductor acepte tu viaje.'), boton('p', 'Cerrar', cierra)); return; }
+  const ops = [['viajero', 'Con quien viaja', 'Si pediste el viaje para otra persona: recibe el conductor, la placa, el código y el seguimiento en vivo.'], ['otras', 'Con otras personas', 'Ven tu conductor, la placa, tu destino y por dónde vas, en vivo.']].map(([k, t, d]) => {
+    const b = btn('', '', '', () => { para = k; ops.forEach((o) => o.setAttribute('aria-checked', o === b)); }), s = el('span'); s.append(el('b', '', t), d); b.append(s, el('i')); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', para === k); return b;
+  });
+  caja.append(...ops); c.append(caja);
+  const sig = boton('p', 'Elegir contacto', async () => {
+    if (viaje.id !== DEMO) { sig.disabled = true; sig.textContent = 'Preparando el enlace…'; await window.ANV_viaje.comparte(); }
+    if (hoja && hoja.tipo === 'compartir' && viaje) enviar();
+  });
+  c.append(sig);
+  if (window.ANV_viaje.enlace()) c.append(boton('s', 'Dejar de compartir en vivo', async () => { if (await window.ANV_viaje.deja()) compartir(); else c.append(el('div', 'sg-e no', 'No se pudo apagar el enlace. Revisa tu internet e inténtalo otra vez.')); }));
+  c.append(boton('s', 'No compartir', cierra));
+}
+function enviar() {
+  const demo = viaje.id === DEMO, vivo = window.ANV_viaje.enlace(), c = abre('enviar', para === 'viajero' ? 'Enviar a quien viaja' : 'Enviar a otras personas'), txt = para === 'viajero' ? mensajeViajero() : mensaje(false);
+  if (demo) c.append(el('p', '', 'Este es el mensaje que recibirían. En la demostración no se envía nada.'), el('div', 'sg-c sg-m', para === 'viajero' ? txt : txt + ' Mira el viaje en vivo: (enlace)'));
+  else {
+    c.append(el('div', 'sg-e' + (vivo ? '' : ' va'), vivo ? 'Quien abra el enlace verá el auto en el mapa hasta que termine el viaje. Se actualiza mientras tengas la app abierta.' : 'El seguimiento en vivo no está disponible ahora. El mensaje lleva los datos del viaje' + (para === 'otras' && fresca(yo, 600000) ? ' y tu ubicación actual.' : '.')));
+    contactos(c, false, txt, enviar);
+    if (navigator.share) c.append(boton('s', 'Enviar a otra persona', () => navigator.share({ text: txt }).catch(() => {})));
+    else c.append(enlace('s', 'Enviar a otra persona', 'https://wa.me/?text=' + encodeURIComponent(txt)));
+  }
+  c.append(boton('p', 'Listo', cierra));
 }
 // Contactos de confianza: agregar y quitar, hasta 3.
 function editar(volver = cierra, aviso = '') {
@@ -244,7 +276,7 @@ function pregunta(motivo) {
 
 // ---------- Vigilancia de la ruta ----------
 function revisa() {
-  if (!ruta || !ruta.vigia || (hoja && hoja.tipo !== 'compartir' && hoja.tipo !== 'contactos') || abierta()) return;
+  if (!ruta || !ruta.vigia || (hoja && !['compartir', 'enviar', 'contactos'].includes(hoja.tipo)) || abierta()) return;
   const ahora = Date.now();
   // Manda el GPS del conductor. Si dejó de publicarlo, sirve el del celular del pasajero, si es preciso.
   const p = auto && ahora - autoVisto < GPS_VIEJO ? auto : fresca(yo) && yo.precision < 200 ? yo : null;
@@ -265,6 +297,7 @@ function descansa() { if (!ruta) return; clearInterval(ruta.reloj); ruta = null;
 
 window.ANV_seguridad = {
   sos, compartir, contactos: () => editar(),
+  yo: () => (fresca(yo) && yo.precision < 200 ? yo : null),
   // Cada cambio del viaje. alCambiar: la app se vuelve a dibujar.
   viaje(t, alCambiar) {
     const nuevo = !viaje || viaje.id !== t.id, empieza = !nuevo && viaje.estado === 'aceptado' && t.estado === 'en_curso';

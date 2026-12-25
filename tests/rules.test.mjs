@@ -403,3 +403,50 @@ test('conductora: la verifica solo el administrador, y solo ella toma los viajes
   await assertSucceeds(toma('t2'));
   await assertSucceeds(updateDoc(suya, { mujer: false, actualizado: serverTimestamp() }));
 });
+
+test('viaje en vivo: lo abre quien tiene el enlace hasta que vence, y solo lo escribe su pasajero', async () => {
+  await conCodigo('en_curso');
+  const nadie = env.unauthenticatedContext().firestore(), en = (h) => new Date(Date.now() + h * 3600000);
+  const s = (extra = {}) => ({ uid: 'ana', viaje: 't1', nombre: 'Ana', conductor: 'Luis', vehiculo: 'Yaris', placa: 'ANV-482', destino: 'Larcomar', estado: 'en_curso', lat: -12.1, lng: -77, hora: Date.now(), llegada: Date.now(), vence: en(2), actualizado: serverTimestamp(), ...extra });
+  const d = (x) => doc(x, 'seguimiento/abc');
+  await assertFails(setDoc(d(db('luis')), s({ uid: 'luis' })));
+  await assertFails(setDoc(d(db('ana')), s({ vence: en(48) })));
+  await assertFails(setDoc(d(db('ana')), s({ celular: '+51987654321' })));
+  await assertSucceeds(setDoc(d(db('ana')), s()));
+  await assertSucceeds(getDoc(d(nadie)));
+  await assertFails(getDocs(collection(nadie, 'seguimiento')));
+  await assertFails(setDoc(d(db('luis')), s()));
+  await assertFails(deleteDoc(d(db('luis'))));
+  const { lat, lng, hora, llegada, ...fin } = s({ estado: 'terminado', vence: en(0.5) });
+  await assertSucceeds(setDoc(d(db('ana')), fin));
+  await seed((x) => updateDoc(d(x), { vence: en(-1) }));
+  await assertFails(getDoc(d(nadie)));
+  await assertSucceeds(deleteDoc(d(db('ana'))));
+});
+
+test('fotos del conductor: las pone él y el pasajero las ve solo durante el viaje', async () => {
+  await conCodigo('aceptado');
+  const c = (u) => doc(db(u), 'trips/t1/privado/conductor'), foto = 'data:image/jpeg;base64,AAAA';
+  await assertFails(setDoc(c('ana'), { color: 'Gris' }));
+  await assertFails(setDoc(c('luis'), { color: 'Gris', foto: 'data:text/html;base64,AAAA' }));
+  await assertFails(setDoc(c('luis'), { color: 'Gris', dni: '45678912' }));
+  await assertSucceeds(setDoc(c('luis'), { color: 'Gris', foto, auto: foto }));
+  await assertSucceeds(getDoc(c('ana'))); await assertFails(getDoc(c('otro')));
+  await seed((d) => updateDoc(doc(d, 'trips/t1'), { estado: 'terminado' }));
+  await assertFails(getDoc(c('ana')));
+});
+
+test('comentarios sobre el auto: uno por viaje, el conductor no los lee', async () => {
+  await conCodigo('aceptado');
+  const c = (u) => doc(db(u), 'comentariosAuto/t1'), x = (extra = {}) => ({ conductor: 'luis', limpieza: true, texto: 'Muy limpio', creado: serverTimestamp(), ...extra });
+  await assertFails(setDoc(c('ana'), x())); // aún no sube
+  await seed((d) => Promise.all([updateDoc(doc(d, 'trips/t1'), { estado: 'en_curso' }), setDoc(doc(d, 'admins/jefe'), {})]));
+  await assertFails(setDoc(c('luis'), x()));
+  await assertFails(setDoc(c('ana'), x({ conductor: 'otro' })));
+  await assertFails(setDoc(c('ana'), x({ olor: 'feo' })));
+  await assertFails(setDoc(c('ana'), x({ texto: 'x'.repeat(301) })));
+  await assertSucceeds(setDoc(c('ana'), x({ olor: false })));
+  await assertFails(setDoc(c('ana'), x({ limpieza: false })));
+  await assertFails(getDoc(c('luis')));
+  await assertSucceeds(getDocs(collection(db('jefe'), 'comentariosAuto')));
+});

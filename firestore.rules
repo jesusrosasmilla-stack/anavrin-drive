@@ -23,6 +23,9 @@ rules_version = '2';
 //   ni las cierra desde la app del pasajero: solo el administrador.
 // - Contactos de confianza: los ve su dueño y el administrador, para llamarlos si hay una alerta.
 // - Conductora mujer: ella lo indica y solo el administrador lo verifica. Un viaje que pide conductora solo lo toma una verificada.
+// - Viaje en vivo (seguimiento): lo abre quien tenga el enlace, que no se puede adivinar ni listar, y solo hasta que vence.
+// - Foto del conductor y de su auto: él decide mostrarlas y el pasajero las ve solo durante el viaje.
+// - Comentarios sobre el auto: los escribe el pasajero una vez por viaje y solo los lee el administrador, nunca el conductor.
 // - Contadores (stats) y perfiles públicos (public) solo los escriben las Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -252,6 +255,39 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Viaje compartido en vivo. Sin celulares ni código: nombre, auto, destino y última ubicación.
+    match /seguimiento/{id} {
+      function dueno(d) { return d.uid == me() && get(/databases/$(database)/documents/trips/$(d.viaje)).data.pasajero == me(); }
+      allow get: if resource.data.vence > request.time || (signedIn() && resource.data.uid == me());
+      allow list: if false;
+      allow create, update: if signedIn()
+        && (resource == null || (resource.data.uid == me() && resource.data.viaje == request.resource.data.viaje))
+        && request.resource.data.keys().hasOnly(['uid', 'viaje', 'nombre', 'conductor', 'vehiculo', 'placa', 'destino', 'estado', 'lat', 'lng', 'hora', 'llegada', 'vence', 'actualizado'])
+        && request.resource.data.viaje is string && dueno(request.resource.data)
+        && shortText(request.resource.data.nombre, 40) && shortText(request.resource.data.conductor, 40)
+        && shortText(request.resource.data.vehiculo, 60) && shortText(request.resource.data.placa, 10)
+        && shortText(request.resource.data.destino, 120)
+        && request.resource.data.estado in ['aceptado', 'llego', 'en_curso', 'terminado', 'cancelado']
+        && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lng is number && request.resource.data.hora is number))
+        && (!('llegada' in request.resource.data) || request.resource.data.llegada is number)
+        && request.resource.data.vence is timestamp && request.resource.data.vence < request.time + duration.value(3, 'h')
+        && request.resource.data.actualizado == request.time;
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /comentariosAuto/{tripId} {
+      function v() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+      function pulgar(k) { return !(k in request.resource.data) || request.resource.data[k] is bool; }
+      allow read: if isAdmin();
+      allow create: if signedIn() && v().pasajero == me() && v().estado in ['en_curso', 'terminado']
+        && request.resource.data.keys().hasOnly(['conductor', 'general', 'limpieza', 'olor', 'temperatura', 'texto', 'creado'])
+        && request.resource.data.conductor == v().conductor
+        && pulgar('general') && pulgar('limpieza') && pulgar('olor') && pulgar('temperatura')
+        && (!('texto' in request.resource.data) || shortText(request.resource.data.texto, 300))
+        && request.resource.data.creado == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /trips/{tripId} {
       function puntosDoc() { return /databases/$(database)/documents/puntos/$(me()); }
       // Viaje gratis: cubre el precio hasta S/ 15 y solo vale si en el mismo paso se descuentan los puntos.
@@ -405,6 +441,17 @@ service cloud.firestore {
           && request.resource.data.ok - resource.data.ok in [0, 1]
           && request.time > resource.data.actualizado + duration.value(3, 's')
           && request.resource.data.actualizado == request.time;
+      }
+
+      // Color del auto y, si el conductor quiere, su foto y la de su auto.
+      match /privado/conductor {
+        function imagen(k, max) { return !(k in request.resource.data) || (request.resource.data[k] is string && request.resource.data[k].size() < max && request.resource.data[k].matches('^data:image/jpeg;base64,.*')); }
+        allow read: if signedIn() && (esConductor() || (esPasajero() && activo()));
+        allow create, update: if signedIn() && esConductor() && activo()
+          && request.resource.data.keys().hasOnly(['color', 'foto', 'auto'])
+          && request.resource.data.color is string && request.resource.data.color.size() <= 20
+          && imagen('foto', 200000) && imagen('auto', 300000);
+        allow delete: if signedIn() && esConductor();
       }
 
       // WhatsApp del conductor: lo comparte solo si quiere y el pasajero lo ve solo durante el viaje.

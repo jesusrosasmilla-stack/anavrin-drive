@@ -2,10 +2,11 @@
 // Todo ocurre en este celular. El viaje "demo" nunca llega a Firestore: las funciones de ANV que reciben ese
 // id se responden aquí, y así la pantalla del viaje, el chat, la llamada y el juego son los mismos de siempre.
 export const DEMO = 'demo';
+import { metros } from './ruta.js';
 const COND = 'demo-conductor';
 const PASOS = [
   { txt: 'Buscando conductor', ms: 4000, v: { estado: 'buscando' } },
-  { txt: 'En camino', ms: 15000, v: { estado: 'aceptado', conductor: COND, conductorNombre: 'Luis (demo)', vehiculo: 'Toyota Yaris gris', placa: 'DEMO-01', eta: 3 } },
+  { txt: 'En camino', ms: 15000, v: { estado: 'aceptado', conductor: COND, conductorNombre: 'Luis (demo)', vehiculo: 'Toyota Yaris gris', placa: 'DEMO-01' } },
   { txt: 'Ya llegó', ms: 10000, v: { llego: true } },
   { txt: 'En viaje', ms: 15000, v: { estado: 'en_curso' } },
   { txt: 'Llegaste', v: { estado: 'terminado' } }
@@ -38,14 +39,26 @@ function tic() {
   if (!p.ms || document.hidden || marco().querySelector(ENCIMA)) return;
   d.va += 500;
   if (d.va >= p.ms) return paso(d.paso + 1);
-  const eta = d.paso === 1 ? 3 - Math.floor(d.va / (p.ms / 3)) : 0;
-  if (eta && eta !== d.viaje.eta) cambia({ eta });
+  mueve();
+}
+// El auto de ejemplo recorre las calles reales: primero hacia la recogida y luego hacia el destino.
+async function rutas() {
+  const x = d, { origen: o, destino: f } = x.viaje, a = [o.lat, o.lng];
+  [x.ida, x.viajeRuta] = await Promise.all([window.ANV_ruta([o.lat + 0.009, o.lng + 0.006], a), window.ANV_ruta(a, [f.lat, f.lng])]);
+}
+function mueve() {
+  const r = d.paso === 1 ? d.ida : d.paso === 3 ? d.viajeRuta : null; if (!r) return;
+  const largos = r.pts.slice(1).map((p, i) => metros(r.pts[i], p)); let m = largos.reduce((s, x) => s + x, 0) * Math.min(1, d.va / PASOS[d.paso].ms), i = 0;
+  while (i < largos.length - 1 && m > largos[i]) m -= largos[i++];
+  const a = r.pts[i], b = r.pts[i + 1], k = largos[i] ? m / largos[i] : 0;
+  d.pos = { lat: a[0] + (b[0] - a[0]) * k, lng: a[1] + (b[1] - a[1]) * k, hora: Date.now() }; avisa('pos');
 }
 
 const LOCAL = {
   watchTrip: mira('viaje'), watchCode: mira('codigo'), watchContact: mira('contacto'), watchMessages: mira('mensajes'),
   watchCalls: mira('llamadas'), watchJuego: mira('juego'),
   watchPeer: (id, uid, cb) => mira(uid === COND ? 'otro' : 'yo')(id, cb),
+  watchConductor: mira('ficha'),
   tripSignal: async () => ({ animal: 0, color: 0 }),
   cancelTrip: async () => ({ ok: true }),
   rate: async () => ({ ok: true }),
@@ -68,6 +81,7 @@ export function conDemo(ANV) {
     const real = ANV[k];
     ANV[k] = (id, ...a) => ((id && id.id ? id.id : id) === DEMO ? LOCAL[k](id, ...a) : real(id, ...a));
   });
+  const pos = ANV.watchPos; ANV.watchPos = (uid, cb) => (uid === COND ? mira('pos')(uid, cb) : pos(uid, cb));
 }
 
 window.ANV_demo = {
@@ -79,11 +93,11 @@ window.ANV_demo = {
     marco().classList.add('con-demo');
     const nada = { recibido: 0, leido: 0, escribiendo: 0 };
     d = {
-      viaje: { ...viaje, id: DEMO, ...PASOS[0].v }, codigo: '4821', contacto: '', mensajes: [], llamadas: [], juego: { n: 0, ok: 0 }, yo: nada, otro: nada,
+      viaje: { ...viaje, id: DEMO, ...PASOS[0].v }, codigo: '4821', contacto: '', mensajes: [], llamadas: [], juego: { n: 0, ok: 0 }, ficha: {}, pos: null, yo: nada, otro: nada,
       paso: 0, va: 0, relojes: [], subs: {}
     };
-    ['viaje', 'codigo', 'contacto', 'mensajes', 'llamadas', 'juego', 'yo', 'otro'].forEach((k) => { d.subs[k] = new Set(); });
-    d.tic = setInterval(tic, 500);
+    ['viaje', 'codigo', 'contacto', 'mensajes', 'llamadas', 'juego', 'ficha', 'pos', 'yo', 'otro'].forEach((k) => { d.subs[k] = new Set(); });
+    d.tic = setInterval(tic, 500); rutas();
     return d.viaje;
   },
   stop() { if (!d) return; clearInterval(d.tic); d.relojes.forEach(clearTimeout); d = null; marco().classList.remove('con-demo'); },
