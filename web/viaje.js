@@ -73,6 +73,8 @@ function etapas(antes) {
     if (t.llego) avisa('llego', G.auto, 'Tu conductor ya llegó', quien + ' te espera en ' + corto(t.origen && t.origen.nombre) + '. Procura salir en 2 minutos.');
   }
   if (t.estado === 'en_curso') {
+    // Los avisos de la recogida ya no sirven: el del cinturón sale enseguida.
+    if (antes === 'aceptado') { cola.length = 0; if (mostrando) mostrando.remove(); mostrando = null; }
     avisa('cinturon', G.cinturon, 'Ponte el cinturón', 'También en viajes cortos y en el asiento de atrás.');
     if (antes !== 'en_curso') luego(() => { v.pregunta = true; v.cambio(); }, demo ? 4000 : 60000);
   }
@@ -229,7 +231,12 @@ window.ANV_viaje = {
   fin() { if (!v) return; clearInterval(v.reloj); v.relojes.forEach(clearTimeout); v.subs.forEach((u) => u()); v = null; cola.length = 0; if (mostrando) mostrando.remove(); mostrando = null; cierra(); },
   info, conductor, comentar,
   // Para el mapa: posición del auto, tramo que le falta y etiqueta.
-  mapa: () => (v && v.a ? { p: v.aqui, pts: v.a.pts, txt: v.fase === 'recogida' ? dist(v.a.resta) : '', fase: v.fase } : null),
+  mapa() {
+    if (v && v.a) return { p: v.aqui, pts: v.a.pts, txt: v.fase === 'recogida' ? dist(v.a.resta) : '' };
+    // Ya llegó: el auto queda donde está, sin tramo ni distancia.
+    const p = v && v.t.estado === 'aceptado' && v.t.llego && posicion();
+    return p ? { p: [p.lat, p.lng], pts: [[p.lat, p.lng]], txt: '' } : null;
+  },
   // Crea el enlace en vivo. Devuelve '' si el servidor no lo guardó.
   async comparte() {
     if (!v || v.t.id === DEMO || !v.t.conductor) return '';

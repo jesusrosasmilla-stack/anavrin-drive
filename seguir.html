@@ -42,6 +42,7 @@ h1{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.02em;text-wrap:balan
   var prueba = new URLSearchParams(location.search).get('emulador') === '1';
   var url = (prueba ? 'http://' + location.hostname + ':8080/v1/projects/demo-anavrin' : 'https://firestore.googleapis.com/v1/projects/' + c.projectId) + '/databases/(default)/documents/seguimiento/' + encodeURIComponent(id) + (prueba ? '' : '?key=' + c.apiKey);
   var mapa = null, punto = null, reloj = null, hubo = false;
+  // Termina en "a. m." o "p. m.": ese punto también cierra la frase.
   function hora(ms) { return new Date(ms).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', hour12: true }); }
   function dice(t, s) { $('titulo').textContent = t; $('sub').textContent = s || ''; }
   function fin(t, s) { clearInterval(reloj); $('mapa').hidden = true; dice(t, s); }
@@ -51,8 +52,9 @@ h1{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.02em;text-wrap:balan
     if (d.estado === 'terminado') return fin(d.nombre + ' llegó a ' + destino, 'El viaje terminó.');
     if (d.estado === 'cancelado') return fin('El viaje se canceló', 'Escribe a ' + d.nombre + ' si necesitas saber más.');
     var viejo = d.hora && Date.now() - d.hora > 180000;
-    dice({ aceptado: 'El conductor va a recoger el viaje de ' + d.nombre, llego: 'El conductor ya llegó al punto de recogida', en_curso: 'En viaje a ' + destino }[d.estado],
-      (d.llegada && !viejo ? 'Llega cerca de las ' + hora(d.llegada) + '. ' : '') + (!d.hora ? 'Todavía no hay ubicación.' : viejo ? 'Última ubicación a las ' + hora(d.hora) + '. No hay datos más nuevos.' : 'Ubicación de las ' + hora(d.hora) + '.'));
+    dice({ aceptado: 'El conductor va a recoger a ' + d.nombre, llego: 'El conductor ya llegó al punto de recogida', en_curso: 'En viaje a ' + destino }[d.estado],
+      (d.llegada && !viejo ? 'Llega cerca de las ' + hora(d.llegada) + ' ' : '') + (!d.hora ? 'Todavía no hay ubicación.' : viejo ? 'Última ubicación a las ' + hora(d.hora) + ' No hay datos más nuevos.' : 'Ubicación de las ' + hora(d.hora)));
+    if (mapa) mapa.invalidateSize();
     if (d.lat == null) return;
     var p = [d.lat, d.lng];
     if (!mapa) {

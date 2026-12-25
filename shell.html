@@ -463,7 +463,8 @@ const REG = {
       c.linea = L.polyline(m.pts, { color: '#1F5FAD', weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(c.capa);
       c.auto = L.marker(m.p, { icon: car('#111'), interactive: false, zIndexOffset: 500 }).addTo(c.capa);
       if (m.txt) c.auto.bindTooltip(m.txt, { permanent: true, direction: 'bottom', offset: [0, 16], className: 'auto-dist' });
-    } else if (m.txt) c.auto.setTooltipContent(m.txt);
+    } else if (!m.txt) c.auto.unbindTooltip();
+    else if (c.auto.getTooltip()) c.auto.setTooltipContent(m.txt);
     c.linea.setLatLngs(m.pts);
     // Encuadra al auto y su meta la primera vez, y cuando sale de la vista.
     if (!M.encuadra || !M.map.getBounds().contains(m.p)) { M.encuadra = true; M.map.fitBounds(L.latLngBounds(m.pts), { paddingTopLeft: [50, 80], paddingBottomRight: [60, 70], maxZoom: 17 }); }

@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225171621"></script>
-<script src="vendor/anv-backend.js?v=20261225171621"></script>
+<script src="config.js?v=20261225172227"></script>
+<script src="vendor/anv-backend.js?v=20261225172227"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -3040,7 +3040,8 @@ class Component extends DCLogic {
       c.linea = L.polyline(m.pts, { color: '#1F5FAD', weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(c.capa);
       c.auto = L.marker(m.p, { icon: car('#111'), interactive: false, zIndexOffset: 500 }).addTo(c.capa);
       if (m.txt) c.auto.bindTooltip(m.txt, { permanent: true, direction: 'bottom', offset: [0, 16], className: 'auto-dist' });
-    } else if (m.txt) c.auto.setTooltipContent(m.txt);
+    } else if (!m.txt) c.auto.unbindTooltip();
+    else if (c.auto.getTooltip()) c.auto.setTooltipContent(m.txt);
     c.linea.setLatLngs(m.pts);
     // Encuadra al auto y su meta la primera vez, y cuando sale de la vista.
     if (!M.encuadra || !M.map.getBounds().contains(m.p)) { M.encuadra = true; M.map.fitBounds(L.latLngBounds(m.pts), { paddingTopLeft: [50, 80], paddingBottomRight: [60, 70], maxZoom: 17 }); }
@@ -3529,7 +3530,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225171621';
+  const CURRENT = '20261225172227';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
