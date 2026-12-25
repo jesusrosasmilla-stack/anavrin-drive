@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANAVRIN DRIVE</title>
 <script>
 // En el dominio propio, si se abre sin candado (http), pasa a https apenas el certificado responda.
@@ -122,6 +122,11 @@ html.en-app main{padding:0}
 html.en-app .frame{border-radius:0;box-shadow:none}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 html.en-app header{display:none}
+/* En el celular la página no se desplaza nunca: solo se mueve la hoja o la lista que se toca. Así no queda una franja vacía debajo. */
+html.en-app,html.en-app body{position:fixed;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+html.en-app main:not([hidden]){position:fixed;inset:0;height:100vh;height:100dvh;gap:0;overflow:hidden;display:block}
+html.en-app footer{display:none}
+html.en-app #admin:not([hidden]){position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
 .rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
 .rol[hidden]{display:none}
 .rol img{width:72px;height:72px;border-radius:18px}
@@ -292,7 +297,7 @@ const REG = {
       });
       return;
     }
-    const el = document.createElementNS(node.namespaceURI, node.localName);
+    const el = document.createElementNS(node.namespaceURI, node.localName); el._de = node; // de qué parte de la plantilla salió (web/hoja.js)
     for (const a of Array.from(node.attributes)) {
       const name = a.name;
       if (/^hint-/.test(name)) continue;
@@ -465,19 +470,26 @@ const REG = {
       if (m.txt) c.auto.bindTooltip(m.txt, { permanent: true, direction: 'bottom', offset: [0, 16], className: 'auto-dist' });
     } else if (!m.txt) c.auto.unbindTooltip();
     else if (c.auto.getTooltip()) c.auto.setTooltipContent(m.txt);
-    c.linea.setLatLngs(m.pts);
+    // La misma posición otra vez: el auto sigue su camino.
+    if (c.meta && c.meta[0] === m.p[0] && c.meta[1] === m.p[1] && c.pts && c.pts.length === m.pts.length) return;
+    const ahora = performance.now(), dura = c.ult ? Math.max(480, Math.min(10000, ahora - c.ult)) : 1; c.ult = ahora; c.meta = m.p; c.pts = m.pts;
     // Encuadra al auto y su meta la primera vez, y cuando sale de la vista.
     if (!M.encuadra || !M.map.getBounds().contains(m.p)) { M.encuadra = true; M.map.fitBounds(L.latLngBounds(m.pts), { paddingTopLeft: [50, 80], paddingBottomRight: [60, 70], maxZoom: 17 }); }
     const a = c.auto.getLatLng(), t0 = performance.now(), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; cancelAnimationFrame(M.anim);
-    if (metrosEntre(a, m.p) > 3) c.rumbo = bearing([a.lat, a.lng], m.p);
+    // Gira por el lado más corto.
+    if (metrosEntre(a, m.p) > 3) { const r = bearing([a.lat, a.lng], m.p); c.rumbo = c.rumbo == null ? r : c.rumbo + ((r - c.rumbo) % 360 + 540) % 360 - 180; }
+    let n = 0;
     const paso = (now) => {
-      const f = quieto ? 1 : Math.max(0, Math.min(1, (now - t0) / 480)); c.auto.setLatLng([a.lat + (m.p[0] - a.lat) * f, a.lng + (m.p[1] - a.lng) * f]);
+      const f = quieto ? 1 : Math.max(0, Math.min(1, (now - t0) / dura)); if (n++ % 4 === 0 || f === 1) { const q = c.auto.getLatLng(); c.linea.setLatLngs(f === 1 ? m.pts : [[q.lat, q.lng], ...m.pts]); }
+      c.auto.setLatLng([a.lat + (m.p[0] - a.lat) * f, a.lng + (m.p[1] - a.lng) * f]);
       const el = c.auto.getElement() && c.auto.getElement().querySelector('.anv-car'); if (el && c.rumbo != null) el.style.transform = 'translate(-50%,-50%) rotate(' + c.rumbo + 'deg)';
       if (f < 1) M.anim = requestAnimationFrame(paso);
     };
     M.anim = requestAnimationFrame(paso);
   }
   const metrosEntre = (a, b) => Math.hypot(a.lat - b[0], a.lng - b[1]) * 111000;
+  // La hoja cambió de altura: el mapa toma el espacio nuevo sin moverse de lugar.
+  window.addEventListener('anv-mapa', (e) => { const M = maps[e.detail]; if (M) M.map.invalidateSize({ pan: false, animate: false }); });
   window.addEventListener('anv-auto', () => { const M = maps.pasajero; if (M && M.vivo) pintaVivo(M); });
   // Centro del mapa (para "elegir destino en el mapa").
   window.ANV_mapCenter = (key) => { const M = maps[key]; if (!M) return null; const c = M.map.getCenter(); return [c.lat, c.lng]; };
@@ -587,8 +599,11 @@ const REG = {
         getRoute(a, b).then((r) => {
           if (M.scene !== id) return;
           L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
-          L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
+          const via = L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           M.pending = null; fitPts(r.pts);
+          // La ruta se dibuja de la recogida al destino.
+          const tr = via.getElement();
+          if (tr && tr.animate && !sc.vivo && !matchMedia('(prefers-reduced-motion: reduce)').matches) { tr.setAttribute('pathLength', '1'); tr.animate([{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 900, easing: 'ease-in-out', fill: 'backwards' }); }
           if (sc.vivo) { M.encuadra = false; pintaVivo(M); }
           if (sc.approach) {
             getRoute(sc.approach, a).then((r2) => {
@@ -664,6 +679,7 @@ const REG = {
       // Si la persona está escribiendo en un campo, lo mantenemos enfocado tras redibujar.
       const ae = document.activeElement;
       const keep = ae && host.contains(ae) && ae.tagName === 'INPUT' && ae.getAttribute('aria-label') ? { label: ae.getAttribute('aria-label'), a: ae.selectionStart, b: ae.selectionEnd } : null;
+      const mv = window.ANV_mueve; if (mv) mv.antes(key, host);
       const out = [];
       renderNodes(src, comp.renderVals(), out);
       host.replaceChildren(...out);
@@ -673,6 +689,7 @@ const REG = {
       }
       if (document.documentElement.classList.contains('en-app')) fit();
       Array.from(host.querySelectorAll(sel)).forEach((b, i) => { if (scrolls[i]) b.scrollTop = scrolls[i]; });
+      if (mv) mv.despues(key, key === 'pasajero' ? comp.state.screen : comp.state.reg !== 'done' && comp.state.reg ? 'registro' : 'paso' + comp.state.step);
       host.querySelectorAll('svg[preserveAspectRatio="xMidYMid slice"]').forEach((svg) => (window.L ? attachMap(key, comp, svg) : enableZoom(key, svg)));
     };
     comp._render();
@@ -694,16 +711,30 @@ const REG = {
   function fit() {
     const w = window.innerWidth;
     const app = document.documentElement.classList.contains('en-app');
-    const top = app ? document.querySelector('header').offsetHeight : 0;
+    const alto = app ? document.querySelector('main').clientHeight || window.innerHeight : 0;
+    // El fondo de la página toma el color de la app: es lo que Safari deja ver detrás de sus barras.
+    if (app) { const pj = document.getElementById('app-pasajero'), claro = !pj.closest('.phone').hidden && !pj.classList.contains('anv-dark') && !document.querySelector('main').hidden; document.body.style.background = document.documentElement.style.background = claro ? '#FFFFFF' : '#000000'; }
     document.querySelectorAll('.frame').forEach((f) => {
       // En la app instalada el teléfono ocupa toda la pantalla; en la web se ve como maqueta.
       const s = app ? w / 390 : Math.min(1, w / 390);
       f.style.zoom = s !== 1 ? s : '';
       const root = f.firstElementChild && f.firstElementChild.firstElementChild;
-      if (root) root.style.height = app ? Math.floor((window.innerHeight - top) / s) + 'px' : '';
+      if (root) root.style.height = app ? Math.ceil(alto / s) + 'px' : '';
     });
   }
   window.addEventListener('resize', fit); fit();
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  // Safari puede dejar la página corrida al cerrar el teclado, y arrastrarla entera si se toca algo que no se desplaza.
+  document.addEventListener('focusout', () => setTimeout(() => { if (document.documentElement.classList.contains('en-app') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) window.scrollTo(0, 0); }, 60));
+  document.addEventListener('touchmove', (e) => {
+    if (!e.cancelable || e.touches.length > 1 || !document.documentElement.classList.contains('en-app')) return;
+    for (let n = e.target; n && n !== document.body; n = n.parentElement) {
+      if (n.type === 'range' || n.classList.contains('leaflet-container')) return;
+      const c = getComputedStyle(n);
+      if ((/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1)) return;
+    }
+    e.preventDefault();
+  }, { passive: false });
 
 
   // Panel de administrador.
