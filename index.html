@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225210025"></script>
-<script src="vendor/anv-backend.js?v=20261225210025"></script>
+<script src="config.js?v=20261225210414"></script>
+<script src="vendor/anv-backend.js?v=20261225210414"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -756,7 +756,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <a href="tel:106" style="display: flex; align-items: center; justify-content: center; min-height: 58px; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-weight: 600; font-size: 17px; text-decoration: none; flex: none">Llamar al SAMU 106</a>
 <sc-if value="{{saludAutoOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{goHospital}}" style="min-height: 58px; border: none; border-radius: 14px; background: #D32F2F; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">Llevarme ahora con prioridad</button></sc-if>
-<button onClick="{{toggleNotify}}" style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: none; border-radius: 14px; background: {{notifyBg}}; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">{{notifyLabel}}</span><span style="font-size: 12px; color: #6E6E73">Reciben tu ubicación y datos médicos</span></span></button>
+<sc-if value="{{saludAvisoOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleNotify}}" style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: none; border-radius: 14px; background: {{notifyBg}}; color: #000000; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">{{notifyLabel}}</span><span style="font-size: 12px; color: #6E6E73">Reciben tu ubicación y datos médicos</span></span></button></sc-if>
 <button style="display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1px dashed #B0B0B0; border-radius: 14px; background: #FFFFFF; color: #000000; text-align: left; flex: none"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Médico o enfermera a domicilio</span><span style="font-size: 12px; color: #6E6E73">Un profesional de salud va a tu ubicación</span></span><span class="noinv" style="background: #1A1712; color: #D9B97E; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 600">PRONTO</span></button>
 </sc-if>
 
@@ -2050,7 +2050,8 @@ class Component extends DCLogic {
     };
     // Ocultos hasta que de verdad pidan un auto. Hoy "Reservar" no crea ningún viaje y
     // "Llevarme ahora con prioridad" abre la pantalla del viaje sin avisar a ningún conductor.
-    const RESERVAS = false, SALUD_AUTO = false;
+    // "Avisar al hospital que voy" decía "Hospital avisado" sin avisar a nadie.
+    const RESERVAS = false, SALUD_AUTO = false, SALUD_AVISO = false;
     const GOLD = '#D9B97E';
     const LIGHT = 'radial-gradient(120% 90% at 50% 28%, #FFFFFF 0%, #F4F4F7 62%, #ECECF1 100%)';
     const tile = (c) => ({ cls: '', card: LIGHT, home: LIGHT, edge: '#E9E9EE', text: '#000000', badge: '', badgeBg: '#F2F2F7', badgeFg: '#6E6E73', ...c });
@@ -2440,7 +2441,7 @@ class Component extends DCLogic {
       demoInicio: R && !viva, demoBuscando: R && !enDemo && viva && s.trip.estado === 'buscando',
       showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); if (s.field !== 'dest') this.setState({ field: 'dest' }); },
       hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '', screen: 'choose' })) })), goEmerg: set({ screen: 'emerg' }),
-      reservasOn: RESERVAS, saludAutoOn: SALUD_AUTO, planChips: RESERVAS || !R,
+      reservasOn: RESERVAS, saludAutoOn: SALUD_AUTO, saludAvisoOn: SALUD_AVISO, planChips: RESERVAS || !R,
       whenLater: later, whenLabel: later ? 'Programado · hoy ' + s.slot : 'Salir ahora',
       toggleWhen: () => this.setState({ when: later ? 'now' : 'later' }),
       slots: ['16:00', '16:30', '17:00', '18:00', 'Mañana 07:00'].map((t) => ({ label: t, ...chip(t === s.slot), pick: () => this.setState({ slot: t }) })),
@@ -3639,7 +3640,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225210025';
+  const CURRENT = '20261225210414';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
