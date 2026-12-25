@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225063405"></script>
-<script src="vendor/anv-backend.js?v=20261225063405"></script>
+<script src="config.js?v=20261225170805"></script>
+<script src="vendor/anv-backend.js?v=20261225170805"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -121,16 +121,16 @@ html.en-app main{padding:0}
 html.en-app .frame{border-radius:0;box-shadow:none}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 html.en-app header{display:none}
-#rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
-#rol[hidden]{display:none}
-#rol img{width:72px;height:72px;border-radius:18px}
-#rol h1{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}
-#rol p{margin:0 0 8px;color:#A8A8A8;font-size:15px}
-#rol button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;border-radius:18px;padding:18px;text-align:left;border:none}
-#rol button b{font-size:20px;font-weight:800}
-#rol button span{font-size:14px;opacity:.75}
-#rol .pax{background:#fff;color:#000}
-#rol .drv{background:#D9B97E;color:#000}
+.rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
+.rol[hidden]{display:none}
+.rol img{width:72px;height:72px;border-radius:18px}
+.rol h1{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.rol p{margin:0 0 8px;color:#A8A8A8;font-size:15px}
+.rol button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;border-radius:18px;padding:18px;text-align:left;border:none}
+.rol button b{font-size:20px;font-weight:800}
+.rol button span{font-size:14px;opacity:.75}
+.rol .pax{background:#fff;color:#000}
+.rol .drv{background:#D9B97E;color:#000}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 .sos-l{display:flex;flex-direction:column;gap:12px;margin:18px 0}
 .sos-c{background:#1F1F21;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -176,7 +176,7 @@ html.en-app header{display:none}
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
 </div>
 </section>
-<section id="rol" hidden aria-labelledby="rol-t"><img src="icons/icon-192.png" alt=""><h1 id="rol-t">Bienvenido a ANAVRIN</h1><p>¿Cómo quieres usar la app?</p>
+<section id="rol" class="rol" hidden aria-labelledby="rol-t"><img src="icons/icon-192.png" alt=""><h1 id="rol-t">Bienvenido a ANAVRIN</h1><p>¿Cómo quieres usar la app?</p>
 <button type="button" class="pax" data-rol="pasajero"><b>Soy pasajero</b><span>Pide viajes, motos y envíos en todo el Perú</span></button>
 <button type="button" class="drv" data-rol="conductor"><b>Soy conductor</b><span>Maneja con ANAVRIN y gana con 0% de comisión</span></button>
 <p style="font-size:12px;margin-top:6px">Puedes cambiarlo después desde tu cuenta.</p></section>
@@ -450,7 +450,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{goPlanLater}}" style="display: flex; align-items: center; gap: 6px; min-height: 42px; border: none; background: #FFFFFF; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #000000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Más tarde</button>
 </div>
 <sc-if value="{{hereMsg}}" hint-placeholder-val="{{ false }}"><button onClick="{{locateMe}}" style="width: 100%; border: none; text-align: left; display: flex; align-items: flex-start; gap: 10px; background: #FFF8E6; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: #5C4400; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><path d="M12 8v3M12 14h.01"></path></svg><span role="status">{{hereMsg}}</span></button></sc-if>
-<sc-if value="{{demoInicio}}" hint-placeholder-val="{{ false }}"><button onClick="{{verDemo}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: 1.5px solid #D9B97E; border-radius: 18px; background: #FFFFFF; color: #000000; padding: 8px 14px; text-align: left; flex: none; width: 100%"><span class="noinv" style="width: 38px; height: 38px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600; font-size: 15px">Ver demostración</span><span style="font-size: 13px; color: #6E6E73">Mira un viaje completo con un conductor de ejemplo</span></span></button></sc-if>
+<sc-if value="{{demoInicio}}" hint-placeholder-val="{{ false }}"><button onClick="{{verDemo}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: 1.5px solid #D9B97E; border-radius: 18px; background: #FFFFFF; color: #000000; padding: 8px 14px; text-align: left; flex: none; width: 100%"><span class="noinv" style="width: 38px; height: 38px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600; font-size: 15px">Ver demostración</span><span style="font-size: 13px; color: #6E6E73">Registro de pasajero y conductor, y un viaje completo</span></span></button></sc-if>
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; flex: none"><span style="font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Sugerencias</span><button onClick="{{goServices}}" style="border: none; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: #000000">Ver todo</button></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px">
 <sc-for list="{{homeShortcuts}}" as="c" hint-placeholder-count="4">
@@ -1176,7 +1176,7 @@ button{font:inherit;cursor:pointer}
 <div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A3A; align-self: center; flex: none"></div>
 
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes · 6 h 20 min en línea · 0% comisión</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes{{enLinea}} · 0% comisión</span></div>
 <div style="background: #1C1C1E; border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center">
 <span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none">S/</span>
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #98989F">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
@@ -1402,7 +1402,7 @@ class Component extends DCLogic {
         }
       });
       ANV.onChange(() => this.seguirPuntos());
-      ANV.onChange(() => { if (!ANV.user) ANV_seguridad.limpia(); else this.setState({}); });
+      ANV.onChange(() => { if (!ANV.user) { ANV_seguridad.limpia(); ANV_afilia.stop(); } else this.setState({}); });
       ANV.onChange(() => { if (!ANV.user && this.state.screen !== 'welcome' && !['otp'].includes(this.state.screen)) this.setState({ screen: 'welcome', phone: '', google: false }); });
     }
   }
@@ -1598,6 +1598,7 @@ class Component extends DCLogic {
   // Sigue un viaje real: estado, código, señal de encuentro y chat con el conductor.
   followTrip(trip) {
     this.unfollow();
+    if (window.ANV_afilia) ANV_afilia.stop();
     this.setState({ screen: 'ride', gpsAsk: '', rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, ellaEspera: false, trip });
     const id = trip.id, mine = () => this.state.trip && this.state.trip.id === id;
     if (trip.soloMujer) this.esperaElla(60000);
@@ -1635,10 +1636,18 @@ class Component extends DCLogic {
     const { trip, screen, share, fav, gratis } = this.state;
     const real = this._demoReal = screen === 'ride' && trip && trip.estado === 'buscando' ? trip : null;
     this._demoAntes = { share, fav, gratis };
-    this.runDemo(viaje);
+    // Desde el inicio, primero se ve cómo se afilian el pasajero y el conductor.
+    this._demoRegistro = !real;
+    if (real) this.runDemo(viaje); else this.afiliaDemo(viaje);
     if (real) this._demoVigila = ANV.watchTrip(real.id, (t) => { this._demoReal = t; if (t.estado !== 'buscando') this.endDemo(); });
   }
   runDemo(viaje) { this._demoViaje = viaje; this.unfollow(); this.followTrip(ANV_demo.start(viaje)); }
+  afiliaDemo(viaje) { ANV_afilia.start({ alViaje: () => this.runDemo(viaje), alSalir: () => this.setState({}) }); }
+  repiteDemo() {
+    const viaje = this._demoViaje;
+    if (!this._demoRegistro) return this.runDemo(viaje);
+    this.endDemo(); this.afiliaDemo(viaje);
+  }
   endDemo() {
     const real = this._demoReal;
     if (this._demoVigila) this._demoVigila();
@@ -2362,7 +2371,7 @@ class Component extends DCLogic {
       searchGmaps: () => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.dq || '').trim() || (CITIES.find((c) => c.name === s.city) || CITIES[0]).name + ', Perú'), '_blank', 'noopener'),
       hasDest: !!(s.dq && s.dq === s.dest),
       esDemo: enDemo, demoTxt: paso.n ? paso.n + '/' + ANV_demo.total + ' · ' + paso.txt : '', demoSigTxt: paso.fin ? 'Repetir' : 'Siguiente', verDemo,
-      demoSig: () => (paso.fin ? this.runDemo(this._demoViaje) : ANV_demo.next()), demoSalir: () => this.endDemo(),
+      demoSig: () => (paso.fin ? this.repiteDemo() : ANV_demo.next()), demoSalir: () => this.endDemo(),
       demoInicio: R && !viva, demoBuscando: R && !enDemo && viva && s.trip.estado === 'buscando',
       showDemand: !R, showDemo: !R, earnedTxt: R ? '' : ' Ganaste 145 puntos.', dq: s.dq, typeDest: (e) => this.searchDest(e.target.value), focusDest: (e) => { if (s.dq === s.dest) e.target.select(); if (s.field !== 'dest') this.setState({ field: 'dest' }); },
       hasSugg: s.sugg.length > 0, sugg: s.sugg.map((g) => ({ ...g, pick: () => (s.suggFor === 'pickup' ? this.setState({ here: { ll: g.ll, label: g.name, manual: true }, pq: null, sugg: [], suggMsg: '' }) : this.setState({ dest: g.name, destLL: g.ll, destSub: g.sub || '', dq: g.name, sugg: [], suggMsg: '', screen: 'choose' })) })), goEmerg: set({ screen: 'emerg' }),
@@ -2712,7 +2721,7 @@ class Component extends DCLogic {
       isOff: s.step === 0, isWaiting: s.step === 1, isRequest: s.step === 2, isTrip: s.step === 3, isPaid: s.step === 4,
       statusLabel: online ? 'En línea' : 'Desconectado',
       statusBg: online ? '#FFFFFF' : '#2C2C2E', statusFg: online ? '#000000' : '#FFFFFF', statusDot: online ? '#2E9E5B' : '#777777',
-      earned: s.earned.toFixed(2), trips: s.trips,
+      earned: s.earned.toFixed(2), trips: s.trips, enLinea: R ? '' : ' · 6 h 20 min en línea',
       homeMode: s.homeMode, homeTrack: s.homeMode ? '#D9B97E' : '#3A3A3A', homeKnob: s.homeMode ? 23 : 3,
       toggleHome: () => this.setState({ homeMode: !s.homeMode }),
       goOnline: go(1), goOff: go(0), goRequest: go(2), goWaiting: go(1),
@@ -3169,10 +3178,11 @@ class Component extends DCLogic {
     });
     box.appendChild(ctr);
   }
+  const comps = {};
   function mount(key) {
     const tpl = document.getElementById('tpl-' + key);
     const host = document.getElementById('app-' + key);
-    const comp = new APPS[key]({});
+    const comp = comps[key] = new APPS[key]({});
     const src = Array.from(tpl.content.childNodes);
     comp._render = function () {
       const sel = '[style*="overflow-y: auto"]';
@@ -3194,6 +3204,13 @@ class Component extends DCLogic {
     comp._render();
   }
   Object.keys(APPS).forEach(mount);
+  // Dibuja una pantalla con otros datos sin tocar la app abierta (web/afilia.js).
+  // cambios = { state, campos }: estado y campos propios de la copia. extra: valores que reemplazan a los calculados.
+  window.ANV_pinta = (key, cambios, extra) => {
+    const copia = Object.assign(Object.create(comps[key]), cambios.campos, { state: { ...comps[key].state, ...cambios.state }, setState() {} }), out = [];
+    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), { ...copia.renderVals(), ...extra }, out);
+    return out;
+  };
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
   // En celulares la dirección normal también abre la app real a pantalla completa (sin la maqueta de escritorio).
   const qp = new URLSearchParams(location.search);
@@ -3355,31 +3372,25 @@ class Component extends DCLogic {
   });
   // Ficha del conductor: datos, fotos y documentos para revisar antes de aprobar.
   const fiDlg = document.getElementById('adm-ficha');
-  async function openFicha(uid) {
-    const r = realRows.find((x) => x.id === uid); if (!r) return;
+  const fichaSub = (r) => r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
+  function fichaDatos(r) {
     const fi = r.ficha || { docs: [] };
     const today = new Date().toISOString().slice(0, 10);
     const miss = '<span class="fi-miss">Falta</span>';
     const venc = (v) => v ? esc(v) + (v < today ? ' <b style="color:#F4B4B4">VENCIDO</b>' : '') : miss;
-    document.getElementById('fi-title').textContent = r.nombre;
-    document.getElementById('fi-sub').textContent = r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
-    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)], ['Conductora mujer', !fi.mujer ? 'No lo indicó' : fi.mujerOk ? 'Verificada ✓' : '<b style="color:#F0D7A6">Por verificar con su DNI y foto</b>']]
+    return [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)], ['Conductora mujer', !fi.mujer ? 'No lo indicó' : fi.mujerOk ? 'Verificada ✓' : '<b style="color:#F0D7A6">Por verificar con su DNI y foto</b>']]
       .map((x) => '<div><span>' + x[0] + '</span>' + x[1] + '</div>').join('');
-    const grid = document.getElementById('fi-docs');
-    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
-    document.getElementById('fi-err').textContent = '';
-    document.getElementById('fi-actions').innerHTML = (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
+  }
+  function fichaBotones(r) {
+    const fi = r.ficha || { docs: [] };
+    return (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
       + (r.estado !== 'Rechazado' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="Rechazado">Rechazar</button>' : '')
       + (r.estado !== 'En revisión' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="En revisión">Pedir que corrija</button>' : '')
       + (fi.mujer ? '<button type="button" style="background:#2A2A2A;color:#fff" data-mujer="' + (fi.mujerOk ? '0' : '1') + '">' + (fi.mujerOk ? 'Quitar verificación de conductora' : 'Verificar como conductora') + '</button>' : '')
       + '<button type="button" style="background:#fff;color:#000" data-close="1">Cerrar</button>';
-    fiDlg.dataset.uid = uid;
-    fiDlg._docs = null;
-    if (!fiDlg.open) fiDlg.showModal();
-    let docs = {};
-    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
-    fiDlg._docs = docs;
-    grid.innerHTML = ANV.DRIVER_DOCS.map((x) => {
+  }
+  function fichaDocs(docs) {
+    return ANV.DRIVER_DOCS.map((x) => {
       const d = docs[x.key];
       if (!d) return '<div class="fi-doc"><b>' + esc(x.label) + '</b><span class="fi-miss">No lo subió</span></div>';
       const view = d.tipo === 'application/pdf'
@@ -3387,6 +3398,25 @@ class Component extends DCLogic {
         : '<img alt="' + esc(x.label) + '" src="' + esc(d.data) + '" data-open="' + x.key + '">';
       return '<div class="fi-doc"><b>' + esc(x.label) + '</b>' + view + '</div>';
     }).join('');
+  }
+  // La misma ficha con datos de ejemplo, para la demostración (web/afilia.js).
+  window.ANV_ficha = (r, docs) => '<h3>' + esc(r.nombre) + '</h3><p style="margin:0;color:#A8A8A8;font-size:14px">' + esc(fichaSub(r)) + '</p><div class="fi-data">' + fichaDatos(r) + '</div><div class="fi-grid">' + fichaDocs(docs) + '</div><div class="fi-actions">' + fichaBotones(r) + '</div>';
+  async function openFicha(uid) {
+    const r = realRows.find((x) => x.id === uid); if (!r) return;
+    document.getElementById('fi-title').textContent = r.nombre;
+    document.getElementById('fi-sub').textContent = fichaSub(r);
+    document.getElementById('fi-data').innerHTML = fichaDatos(r);
+    const grid = document.getElementById('fi-docs');
+    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
+    document.getElementById('fi-err').textContent = '';
+    document.getElementById('fi-actions').innerHTML = fichaBotones(r);
+    fiDlg.dataset.uid = uid;
+    fiDlg._docs = null;
+    if (!fiDlg.open) fiDlg.showModal();
+    let docs = {};
+    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
+    fiDlg._docs = docs;
+    grid.innerHTML = fichaDocs(docs);
   }
   fiDlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return fiDlg.close();
@@ -3439,7 +3469,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225063405';
+  const CURRENT = '20261225170805';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
