@@ -14,11 +14,14 @@ const PASOS = [
 ];
 // Funciones que la demostración abre sola. paso y en: cuándo empieza. a: qué toca y en qué momento (ms desde que empieza).
 // mira: solo resalta esa parte de la pantalla, sin tocarla.
+// hoja: sube y baja la hoja del viaje, y al terminar la deja en su lugar.
 // Si la persona toca la pantalla, deja de tocar por ella y espera a que cierre lo que está viendo.
+const nivel = (n) => { if (window.ANV_mueve) window.ANV_mueve.nivel('pasajero', n); };
 const ESCENAS = [
   { paso: 1, en: 3000, ms: 4500, n: 'Tu código está arriba, siempre a la vista. Dilo al conductor solo al subir.', mira: '[data-demo="codigo"]' },
   { paso: 1, en: 5000, ms: 4500, n: 'Dónde esperar y cuánto pagas: el punto de recogida y el efectivo que debes llevar.', mira: '[data-demo="punto"]' },
   { paso: 1, en: 7000, ms: 4500, n: 'Quién viene por ti: placa, modelo y color del auto, con su foto y su calificación.', mira: '[data-demo="conductor"]' },
+  { paso: 1, en: 9500, ms: 7500, hoja: true, n: 'La hoja se achica para ver más mapa y se agranda para ver más datos. Muévela con el dedo.', a: [[0, () => nivel('baja')], [3000, () => nivel('alta')], [6000, () => nivel('media')]] },
   { paso: 1, en: 14000, ms: 7000, n: 'Detalles del conductor: su placa, su auto, su calificación y cómo contactarlo.', a: [[0, '[aria-label="Ver los datos de tu conductor"]']] },
   { paso: 1, en: 15500, ms: 7000, n: 'Detalles del viaje: ruta, código, precio, cómo llegar al punto, compartir y cancelar.', a: [[0, '[aria-label="Detalles del viaje"]']] },
   { paso: 1, en: 16500, ms: 7000, n: 'El botón Seguridad, sobre el mapa: compartir, revisar al conductor, SOS y Policía.', a: [[0, 'Seguridad']] },
@@ -85,7 +88,8 @@ function sube() { const l = document.querySelector('#app-pasajero [style*="overf
 // Cierra lo que abrió la demostración. Devuelve true si se cierra con "atrás" del navegador, que tarda un instante.
 function cierraEscena() {
   if (!d.esc) return false;
-  const mira = d.esc.mira; d.esc = null;
+  const { mira, hoja } = d.esc; d.esc = null;
+  if (hoja) nivel('media');
   if (mira) { avisa('viaje'); sube(); return false; }
   const o = [...marco().querySelectorAll(ENCIMA)].pop();
   if (o) { const b = o.matches('.sg') ? [...o.querySelectorAll('button')].pop() : o.matches('.cv-sh') ? o : o.querySelector('button'); if (b) b.click(); }
