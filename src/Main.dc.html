@@ -1202,7 +1202,7 @@ class Component extends DCLogic {
         banner: s.chatOpen ? { text: 'Chat en progreso', cta: 'Reanudar', go: openDetail('chat'), bg: '#1F5FAD', fg: '#FFFFFF' } : null,
         gridTitle: 'Explora todos los temas de ayuda',
         grid: Object.keys(topics).map((k) => ({ label: topics[k][0], go: openDetail('help_' + k) })),
-        rows: [head('¿Necesitas algo más?'), link('Hablar con soporte', 'Chat con el equipo de ANAVRIN', 'chat', { icon: '?', bg: '#F2F2F7' })]
+        rows: [head('¿Necesitas algo más?'), { label: 'Manual de uso', sub: 'Cada función, paso a paso y con capturas', isSwitch: false, value: '›', icon: 'M', bg: '#F2F2F7', toggle: () => window.ANV_manual.abrir('pasajero') }, link('Hablar con soporte', 'Chat con el equipo de ANAVRIN', 'chat', { icon: '?', bg: '#F2F2F7' })]
       },
       chat: {
         title: 'Soporte ANAVRIN', sub: 'Asistente con apoyo de un agente humano', action: s.chatOpen ? 'Finalizar chat' : '', actionGo: () => this.setState({ chatOpen: false, chatMsgs: [] }),
@@ -1984,6 +1984,7 @@ class Component extends DCLogic {
         { label: 'Buzón', icon: I.mail, go: openDetail('inbox') }
       ],
       acctCards: [
+        { title: 'Manual de uso', sub: 'Aprende a usar cada función, paso a paso', badge: '?', ring: '#D9B97E', go: () => window.ANV_manual.abrir('pasajero') },
         { title: 'ANAVRIN Club', sub: 'Prueba 1 mes gratis: 10% de vuelta en puntos', badge: 'A', bg: 'linear-gradient(125deg, #2B2416 0%, #111113 62%)', fg: '#FFFFFF', ring: '#D9B97E', go: openDetail('club') },
         { title: 'Pase Viajero', sub: 'Ahorra en viajes al aeropuerto y fuera de Lima', badge: '%', go: openDetail('pass') },
         { title: 'Control de seguridad', sub: 'Aprende a viajar más seguro. Toca para avanzar', badge: s.safety + '/5', ring: '#1F5FAD', go: () => this.setState({ safety: s.safety < 5 ? s.safety + 1 : 5 }) },
