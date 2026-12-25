@@ -17,7 +17,7 @@ const PASOS = [
 const ESCENAS = [
   { paso: 1, en: 14000, ms: 7000, n: 'Detalles del conductor: su placa, su auto, su calificación y cómo contactarlo.', a: [[0, '[aria-label="Ver los datos de tu conductor"]']] },
   { paso: 1, en: 16500, ms: 14000, n: 'Comparte el viaje con quien viaja o con tu familia, para que lo sigan en vivo.', a: [[0, 'Compartir'], [3000, 'Con quien viaja'], [5500, 'Con otras personas'], [7500, 'Elegir contacto']] },
-  { paso: 1, en: 19000, ms: 6000, n: 'Chat privado con el conductor. Ninguno ve el número del otro.', a: [[0, 'Chat']] },
+  { paso: 1, en: 19000, ms: 6000, n: 'Chat privado con el conductor. Ninguno ve el número del otro.', a: [[0, 'Mensaje']] },
   { paso: 2, en: 7000, ms: 5000, n: 'La señal de encuentro: el celular del conductor debe mostrar la misma.', a: [[0, 'Tu señal']] },
   { paso: 3, en: 7000, ms: 14500, n: 'Comenta cómo está el auto. El conductor no lo ve: lo lee solo ANAVRIN.', a: [[0, '[aria-label="El auto está bien"]'], [2500, '[aria-label="Limpieza: bien"]'], [4000, '[aria-label="Olor en el auto: bien"]'], [5500, '[aria-label="Temperatura: bien"]'], [7000, (m) => { const t = m.querySelector('.vj textarea'); if (t) { t.value = 'Auto muy limpio y cómodo.'; t.dispatchEvent(new Event('input')); } }], [9000, 'Enviar']] },
   { paso: 3, en: 10500, ms: 10000, n: 'De noche (9 p. m. a 5 a. m.) puedes grabar el audio. Se avisa al conductor y queda solo en tu celular.', a: [[0, 'Grabar audio'], [7000, '.gb button.p'], [7500, sube]] },

@@ -25,6 +25,9 @@ const CSS = `
 .cv-sh .sg-o button{min-height:84px;border-radius:18px;background:none;border:2px solid #d1d1d6;color:inherit;padding:12px 14px;text-align:left;font-weight:400;font-size:14px;line-height:1.35;gap:12px}.cv-sh.dk .sg-o button{border-color:#48484a}
 .sg-o span{flex:1}.sg-o b{display:block;font-size:16px;margin-bottom:2px}.sg-o i{width:24px;height:24px;border-radius:50%;border:2px solid #8e8e93;box-sizing:border-box;flex:none}
 .cv-sh .sg-o button[aria-checked=true]{border-color:#111}.cv-sh.dk .sg-o button[aria-checked=true]{border-color:#fff}.sg-o button[aria-checked=true] i{border:8px solid #111}.dk .sg-o button[aria-checked=true] i{border-color:#fff}
+.sg-l{display:flex;flex-direction:column;border-radius:18px;background:#f2f2f7;padding:2px 14px;flex:none}.dk .sg-l{background:#2c2c2e}
+.cv-sh .sg-l button{min-height:66px;border-radius:0;background:none;color:inherit;padding:10px 0;gap:14px;justify-content:flex-start;text-align:left;font-weight:400;font-size:14px;line-height:1.3}.sg-l button+button{border-top:1px solid rgba(128,128,128,.25)!important}
+.sg-l svg{flex:none}.sg-l span{flex:1;min-width:0}.sg-l b{display:block;font-size:16px;font-weight:650}
 .sg form{display:flex;flex-direction:column;gap:10px}
 .sg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .sg input{min-height:50px;border-radius:14px;border:2px solid #d1d1d6;background:#f2f2f7;color:inherit;padding:0 14px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}.dk.sg input{background:#2c2c2e;border-color:#48484a}
@@ -295,8 +298,20 @@ function vigila(t, empieza) {
 }
 function descansa() { if (!ruta) return; clearInterval(ruta.reloj); ruta = null; sueltaGps(); }
 
+// Todo lo de seguridad en un solo lugar, desde el botón que está sobre el mapa.
+function centro() {
+  if (hoja && hoja.tipo === 'pregunta') return;
+  const c = abre('centro', 'Seguridad'), caja = el('div', 'sg-l'), t = viaje || {}, G = window.ANV_grabar, vivo = !!window.ANV_viaje.enlace();
+  const fila = (ic, titulo, txt, fn) => { const b = btn('', '', svg(ic, 24), fn), s = el('span'); b.removeAttribute('aria-label'); s.append(el('b', '', titulo), txt); b.append(s); caja.append(b); };
+  fila('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/>', 'Compartir mi viaje', vivo ? 'Lo estás compartiendo en vivo' : 'Alguien de confianza ve por dónde vas', () => compartir());
+  if (t.estado === 'en_curso') fila('<path d="M3 11v2M7 8v8M11 4v16M15 8v8M19 10v4"/>', G.info().on ? 'Grabando audio' : 'Grabar audio', 'Se guarda solo en tu celular', () => { cierra(); G.boton(); });
+  if (t.conductor) fila('<path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>', 'Revisar conductor y placa', t.conductorNombre + ', ' + t.placa, () => { cierra(); window.ANV_viaje.conductor(); });
+  if (t.id !== DEMO) fila('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M18 8v6M15 11h6"/>', 'Contactos de confianza', window.ANV.contactos.length ? window.ANV.contactos.map((x) => x.nombre).join(', ') : 'Agrega hasta 3 personas', () => editar(centro));
+  c.append(caja, boton('r', abierta() ? 'Ver mi alerta SOS' : 'Enviar alerta SOS', sos), policia(), boton('s', 'Cerrar', cierra));
+}
+
 window.ANV_seguridad = {
-  sos, compartir, contactos: () => editar(),
+  sos, compartir, centro, contactos: () => editar(),
   yo: () => (fresca(yo) && yo.precision < 200 ? yo : null),
   // Cada cambio del viaje. alCambiar: la app se vuelve a dibujar.
   viaje(t, alCambiar) {

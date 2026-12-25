@@ -36,6 +36,7 @@ const CSS = `
 .cn-l button:active{opacity:.6}
 .cn textarea{box-sizing:border-box;width:100%;min-height:104px;margin:8px 0 14px;border:none;border-radius:16px;background:#f2f2f7;color:inherit;padding:14px;font:inherit;font-size:16px;line-height:1.4;resize:none}.cn.dk textarea{background:#2c2c2e}
 .cn-c{padding:18px 0 16px}.cn-c b{display:block;font-size:18px;line-height:1.3}.cn .cn-c p{margin:6px 0 0}
+.cn-p{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:16px;font-weight:600}.cn-p span{flex:1}.cn .cn-p button{min-height:44px;padding:0 18px;background:#f2f2f7;color:#111;font-size:15px}.cn.dk .cn-p button{background:#48484a;color:#fff}
 .cn-b{display:flex;flex-direction:column;gap:9px}
 .cn .cn-b .r{background:#fdecec;color:#b71c1c}.cn.dk .cn-b .r{background:#4a1d1d;color:#ffc4be}
 .cn .cn-b button:disabled{opacity:.5}
@@ -46,6 +47,7 @@ const CSS = `
 const abiertas = {};
 
 class Hoja {
+  // op.corregir (opcional): arregla el punto de recogida en vez de cancelar.
   // op: estado, nombre (de la otra persona), gratis, alCancelar({motivo, detalle, buscarOtro}) → {ok, error}
   constructor(app, op) {
     this.app = app; this.op = op; this.motivo = SIN_MOTIVO; this.detalle = '';
@@ -92,6 +94,11 @@ class Hoja {
     this.bs = [this.boton('r', 'Sí, cancelar', () => this.envia(false))];
     if (con) this.bs.push(this.boton('p', 'Buscar otro conductor', () => this.envia(true)));
     this.bs.push(this.boton('s', 'No', () => this.cerrar()));
+    // Antes de cancelar por un punto mal puesto, se puede corregir.
+    if (this.op.corregir) {
+      const p = el('div', 'cn-p'), k = this.boton('', con ? 'Avisarle' : 'Corregir', async () => { k.disabled = true; const r = await this.op.corregir(estado); if (r && !r.ok) { k.disabled = false; return this.error(r.error); } this.cerrar(); });
+      p.append(el('span', '', '¿El punto de recogida está mal?'), k); c.append(p);
+    }
     this.pinta(btn('', 'Volver', IC.back, () => (this.motivo === OTRO[0] ? this.otro() : this.lista())), btn('', 'Cerrar', IC.x, () => this.cerrar()), c, err, this.pie(...this.bs));
   }
   error(t) { this.err.textContent = t; this.err.hidden = false; }

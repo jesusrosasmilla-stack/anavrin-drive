@@ -31,6 +31,10 @@ const CSS = `
 .cv-sh.vj .vj-p button{width:52px;min-height:52px;background:#f2f2f7;color:#111;flex:none}.cv-sh.vj.dk .vj-p button{background:#2c2c2e;color:#fff}
 .cv-sh.vj .vj-p button[aria-pressed=true]{background:#111;color:#fff}.cv-sh.vj.dk .vj-p button[aria-pressed=true]{background:#d9b97e;color:#111}
 .vj textarea{box-sizing:border-box;width:100%;min-height:92px;flex:none;border:none;border-radius:16px;background:#f2f2f7;color:inherit;padding:14px;font:inherit;font-size:16px;line-height:1.4;resize:none}.vj.dk textarea{background:#2c2c2e}
+.vj-l{display:flex;flex-direction:column;flex:none}.cv-sh.vj .vj-l button{justify-content:flex-start;gap:14px;min-height:58px;border-radius:0;background:none;color:inherit;padding:0 2px;font-size:17px;font-weight:600;text-align:left}.cv-sh.vj .vj-l button+button{border-top:1px solid rgba(128,128,128,.25)}.cv-sh.vj .vj-l button.no{color:#c62828}.cv-sh.vj.dk .vj-l button.no{color:#ff8a80}
+.vj-v{display:grid;grid-template-columns:14px 1fr;gap:12px;align-items:center;font-size:16px;font-weight:600;line-height:1.3;flex:none}.vj-v i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:3px solid currentColor}.vj-v i.d{border-radius:3px}
+.vj small{display:block;font-size:13px;font-weight:400;opacity:.7}
+.vj-d{border-radius:18px;background:#f2f2f7;padding:2px 14px;flex:none}.dk .vj-d{background:#2c2c2e}.vj-d div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;font-size:16px;font-weight:600}.vj-d div+div{border-top:1px solid rgba(128,128,128,.25)}.vj-d b{font-size:20px;font-weight:750;white-space:nowrap}
 .vj-e{font-size:14px;font-weight:600;color:#b71c1c}.dk .vj-e{color:#ffc4be}
 .cv-to.vj-t{align-items:flex-start}.vj-t .cv-av svg{width:20px;height:20px}.cv-to.vj-t em{white-space:normal;line-height:1.35}
 `;
@@ -64,6 +68,22 @@ function avisa(clave, ic, titulo, txt) {
   }
   cola.push({ ic, titulo, txt }); siguiente();
 }
+// Con la app en segundo plano, una sola notificación sin sonido lleva el estado del viaje (en Android también en la pantalla
+// de bloqueo). Dice la hora y no los minutos: si el celular pausa la app, lo escrito sigue siendo cierto.
+const puedeAvisar = () => 'Notification' in window && !!navigator.serviceWorker;
+let fijo = '';
+function quitaFijo() { if (!fijo) return; fijo = ''; navigator.serviceWorker.getRegistration().then((r) => r && r.getNotifications({ tag: 'viaje-vivo' }).then((l) => l.forEach((n) => n.close()))).catch(() => {}); }
+function pintaFijo() {
+  if (!v || !document.hidden || !['aceptado', 'en_curso'].includes(v.t.estado)) return quitaFijo();
+  if (v.t.id === DEMO || !puedeAvisar() || Notification.permission !== 'granted') return;
+  const t = v.t, a = v.a, hora = a ? hora12(Date.now() + a.min * 60000) : '', en = t.estado === 'en_curso';
+  const titulo = en ? (a ? 'Llegas cerca de las ' + hora : 'En viaje') : t.llego ? 'Tu conductor ya llegó' : a ? 'Tu conductor llega cerca de las ' + hora : 'Tu conductor está en camino';
+  const body = en ? 'A ' + corto(t.destino.nombre) + ' · ' + t.placa : t.vehiculo + ' · ' + t.placa + (v.codigo ? ' · Código ' + v.codigo : '');
+  if (fijo === titulo + body) return;
+  fijo = titulo + body;
+  navigator.serviceWorker.getRegistration().then((r) => r && r.showNotification(titulo, { body, icon: 'icons/icon-192.png', tag: 'viaje-vivo', silent: true })).catch(() => {});
+}
+document.addEventListener('visibilitychange', pintaFijo);
 const luego = (fn, ms) => { const x = v; x.relojes.push(setTimeout(() => { if (v === x) fn(); }, ms)); };
 function etapas(antes) {
   const t = v.t, demo = t.id === DEMO, quien = t.conductorNombre || 'tu conductor', pagas = Number(t.precio || 0) - Number(t.descuento || 0);
@@ -111,11 +131,20 @@ async function calcula() {
   pinta(); publica();
 }
 // Lo que dicen el título, la línea de abajo y la barra.
+// Mientras busca: una barra que avanza hasta los 3 minutos y frases que explican qué pasa. No promete una hora.
+const BUSCA = 180000;
+function busca(t) {
+  const va = Date.now() - v.desde, quien = t.soloMujer ? 'conductoras verificadas' : 'conductores';
+  const l = ['Avisamos a los ' + quien + ' conectados en tu ciudad', 'Solo recibe tu pedido quien ANAVRIN ya aprobó', 'Antes de subir, compara la placa y tu señal', 'Podrás compartir el viaje en vivo con quien quieras', 'Podrás grabar el audio del viaje si lo necesitas'];
+  if (t.soloMujer) l[0] = l[0].replace('a los', 'a las').replace('conectados', 'conectadas');
+  return { barra: Math.min(0.96, va / BUSCA), hay: true, sub: va > BUSCA ? 'Está tardando más de lo normal. Puedes seguir esperando o cancelar sin costo.' : l[Math.floor(va / 7000) % l.length] };
+}
 function info() {
   if (!v) return {};
-  const t = v.t, a = v.a, r = { barra: 0, hay: !!a, pregunta: !!v.pregunta && t.estado === 'en_curso' && !v.hechos.auto, comentado: !!v.hechos.auto, enVivo: !!(vivo && vivo.viaje === t.id), foto: (v.ficha || {}).foto || '' };
+  const t = v.t, a = v.a, r = { barra: 0, hay: !!a, pregunta: !!v.pregunta && t.estado === 'en_curso' && !v.hechos.auto, comentado: !!v.hechos.auto, enVivo: !!(vivo && vivo.viaje === t.id), foto: (v.ficha || {}).foto || '', auto: (v.ficha || {}).auto || '' };
+  if (t.estado === 'buscando') return { ...r, ...busca(t) };
   if (t.estado === 'aceptado' && t.llego) return { ...r, hay: true, barra: 1, titulo: 'Tu conductor ya llegó', sub: 'Te espera en ' + corto(t.origen && t.origen.nombre) + '. Procura salir en 2 minutos.' };
-  if (t.estado === 'aceptado') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llega en ' + a.min + ' min' : '', sub: a ? 'Está a ' + dist(a.resta) + '. Espera en ' + corto(t.origen.nombre) + '.' : 'Esperando la ubicación de tu conductor' };
+  if (t.estado === 'aceptado') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llega en ' + a.min + ' min' : '', sub: a ? 'Está a ' + dist(a.resta) + '. Espera en ' + corto(t.origen.nombre).replace(/^Tu /, 'tu ') + '.' : 'Esperando la ubicación de tu conductor' };
   if (t.estado === 'en_curso') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llegas a las ' + hora12(Date.now() + a.min * 60000) : '', sub: a ? 'En camino a ' + corto(t.destino.nombre) + '. Faltan ' + dist(a.resta) + '.' : 'Esperando la señal de ubicación del viaje' };
   return r;
 }
@@ -125,6 +154,7 @@ function pinta() {
   if (v.hay !== i.hay) { v.hay = i.hay; v.cambio(); }
   if (i.titulo) pon('titulo', (e) => { if (e.textContent !== i.titulo) e.textContent = i.titulo; });
   if (i.sub) pon('sub', (e) => { if (e.textContent !== i.sub) e.textContent = i.sub; });
+  pintaFijo();
   pon('barra', (e) => { e.style.width = (i.barra * 100).toFixed(1) + '%'; }); pon('auto', (e) => { e.style.left = (i.barra * 100).toFixed(1) + '%'; });
   window.dispatchEvent(new Event('anv-auto'));
 }
@@ -180,6 +210,32 @@ function conductor() {
   else window.ANV.publicOf(t.conductor).then((p) => { const n = p && p.comoConductor; if (v === x) nota.textContent = n && n.total ? '★ ' + n.promedio.toFixed(2) + ' · ' + n.total + (n.total === 1 ? ' calificación' : ' calificaciones') + (n.total >= 20 && n.promedio >= 4.9 ? ' · De los mejor calificados' : '') : 'Todavía sin calificaciones'; });
 }
 
+// Opciones del punto de recogida y del conductor.
+function filas(c, l) { const d = el('div', 'vj-l'); l.filter(Boolean).forEach(([ic, txt, fn, cls]) => { const b = btn(cls || '', '', svg(ic, 24), () => { cierra(); fn(); }); b.removeAttribute('aria-label'); b.append(txt); d.append(b); }); c.append(d, boton('s', 'Cerrar', cierra)); }
+const I = { pie: '<circle cx="13" cy="4.500" r="2"/><path d="M9 21l2.500-6-2-3 1-4.500 3.500 1.500 1 2.500 3 1M11.500 15l3 2 1 4M7 12l3.500-4.500"/>', comp: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/>', no: '<circle cx="12" cy="12" r="9"/><path d="M8.500 8.500l7 7M15.500 8.500l-7 7"/>', msj: '<path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"/>', ficha: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/>' };
+const dato2 = (k, t) => { const s = el('span'); s.append(el('small', '', k), t || ''); return s; };
+const par = (k, val, nota) => { const d = el('div'), s = dato2(nota, k); s.append(s.firstChild); d.append(s, el('b', '', val)); return d; };
+function punto(cancelar) {
+  if (!v) return;
+  const t = v.t, en = t.estado === 'en_curso', fin = en ? t.destino : t.origen, c = abre('Detalles del viaje');
+  const via = el('div', 'vj-v'), pagas = Number(t.precio || 0) - Number(t.descuento || 0);
+  via.append(el('i'), dato2('Recogida', (t.origen || {}).nombre), el('i', 'd'), dato2(en && v.a ? 'Destino · llegas a las ' + hora12(Date.now() + v.a.min * 60000) : 'Destino', t.destino.nombre)); c.append(via);
+  const caja = el('div', 'vj-d');
+  if (t.estado === 'aceptado' && v.codigo) caja.append(par('Tu código', v.codigo, 'Dilo solo al subir al auto'));
+  caja.append(par('Precio cerrado', pagas > 0.005 ? 'S/ ' + pagas.toFixed(2) : 'Gratis', pagas > 0.005 ? 'Se paga en efectivo al llegar' : 'Lo cubren tus puntos')); c.append(caja);
+  filas(c, [
+    [I.pie, en ? 'Ver el destino en Google Maps' : 'Cómo llegar a pie al punto', () => window.open(en ? 'https://www.google.com/maps/search/?api=1&query=' + fin.lat + ',' + fin.lng : 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + fin.lat + ',' + fin.lng, '_blank', 'noopener')],
+    t.conductor && !en && [I.msj, 'Decirle a mi conductor dónde estoy', () => window.ANV_chat.open(APP)],
+    t.conductor && [I.comp, 'Compartir los detalles del viaje', () => window.ANV_seguridad.compartir()],
+    cancelar && [I.no, 'Cancelar viaje', cancelar, 'no']
+  ]);
+}
+function mas() {
+  if (!v || !v.t.conductor) return;
+  filas(abre('Más opciones'), [[I.ficha, 'Ver detalles del conductor', conductor], [I.msj, 'Escribir por WhatsApp', () => window.ANV_chat.whatsapp(APP)],
+    v.t.estado === 'en_curso' && !v.hechos.auto && [G.auto, 'Comentar sobre el auto', () => comentar()], [G.escudo, 'Seguridad', () => window.ANV_seguridad.centro()]]);
+}
+
 // Comentarios sobre el auto: pulgares y un texto opcional. general = lo que tocó en la tarjeta del viaje.
 function comentar(general) {
   if (!v || v.hechos.auto) return;
@@ -209,10 +265,12 @@ window.ANV_viaje = {
     if (!v || v.t.id !== t.id) {
       this.fin();
       let h = {}; try { const g = JSON.parse(localStorage.getItem('anv-avisos')); if (g && g.id === t.id) h = g.hechos; } catch (e) {}
-      v = { t, cambio, codigo: '', hechos: h, relojes: [], subs: [], visto: 0, pedida: 0, largo: 0 };
+      v = { t, cambio, codigo: '', hechos: h, relojes: [], subs: [], desde: t.creado && t.creado.toMillis ? t.creado.toMillis() : Date.now(), visto: 0, pedida: 0, largo: 0 };
       if (vivo && vivo.viaje !== t.id) { vivo = null; recuerda(); }
     }
     const x = v, antes = x.t.estado; x.t = t; x.cambio = cambio;
+    if (t.estado === 'buscando' && !x.reloj) x.reloj = setInterval(() => { if (v === x && !document.hidden) pinta(); }, 3500);
+    if (t.estado !== 'buscando' && antes === 'buscando') { clearInterval(x.reloj); x.reloj = null; }
     if (t.conductor && !x.subs.length && ['aceptado', 'en_curso'].includes(t.estado)) {
       let primera = true;
       x.subs = [window.ANV.watchPos(t.conductor, (p) => {
@@ -221,15 +279,17 @@ window.ANV_viaje = {
         if (primera ? Math.abs(Date.now() - p.hora) < 120000 : !x.pos || p.hora !== x.pos.hora) x.visto = Date.now();
         primera = false; x.pos = p; calcula();
       }), window.ANV.watchConductor(t.id, (f) => { if (v !== x) return; x.ficha = f; x.cambio(); })];
-      x.reloj = setInterval(() => { if (v === x && !document.hidden) calcula(); }, 15000);
+      x.reloj = setInterval(() => { if (v === x) calcula(); }, 15000);
     }
     etapas(antes); if (antes !== t.estado || t.llego) publica(true); calcula();
-    if (!['aceptado', 'en_curso'].includes(t.estado)) { clearInterval(x.reloj); x.subs.forEach((u) => u()); x.subs = []; cierra(); }
+    if (!['buscando', 'aceptado', 'en_curso'].includes(t.estado)) { clearInterval(x.reloj); x.subs.forEach((u) => u()); x.subs = []; cierra(); }
   },
   codigo(c) { if (v) { v.codigo = c; etapas(v.t.estado); } },
   // Sale de la pantalla del viaje.
-  fin() { if (!v) return; clearInterval(v.reloj); v.relojes.forEach(clearTimeout); v.subs.forEach((u) => u()); v = null; cola.length = 0; if (mostrando) mostrando.remove(); mostrando = null; cierra(); },
-  info, conductor, comentar,
+  fin() { quitaFijo(); if (!v) return; clearInterval(v.reloj); v.relojes.forEach(clearTimeout); v.subs.forEach((u) => u()); v = null; cola.length = 0; if (mostrando) mostrando.remove(); mostrando = null; cierra(); },
+  info, conductor, comentar, punto, mas,
+  pideAvisos: () => puedeAvisar() && Notification.permission === 'default',
+  activaAvisos: async () => { try { await Notification.requestPermission(); } catch (e) {} },
   // Para el mapa: posición del auto, tramo que le falta y etiqueta.
   mapa() {
     if (v && v.a) return { p: v.aqui, pts: v.a.pts, txt: v.fase === 'recogida' ? dist(v.a.resta) : '' };

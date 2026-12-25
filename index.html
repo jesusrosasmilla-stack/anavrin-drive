@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225173422"></script>
-<script src="vendor/anv-backend.js?v=20261225173422"></script>
+<script src="config.js?v=20261225174334"></script>
+<script src="vendor/anv-backend.js?v=20261225174334"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -352,6 +352,7 @@ button{font:inherit;cursor:pointer}
 <text x="235" y="154" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="Inter, sans-serif">Llega en 3 min</text>
 </sc-if>
 </svg>
+<sc-if value="{{mapaViaje}}" hint-placeholder-val="{{ false }}"><div class="noinv" style="position: absolute; left: 46px; bottom: 32px; z-index: 700; display: flex; gap: 8px"><sc-if value="{{puedeMini}}" hint-placeholder-val="{{ true }}"><button onClick="{{minimiza}}" aria-label="Ir al inicio sin cancelar el viaje" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(12,12,14,0.86); color: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"></path></svg></button></sc-if><button onClick="{{abrirSeguridad}}" style="height: 44px; border: none; border-radius: 999px; background: rgba(12,12,14,0.86); color: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 7px; padding: 0 16px 0 12px; font-size: 15px; font-weight: 600"><svg width="21" height="21" viewBox="0 0 24 24" fill="#5B9BFF" aria-hidden="true"><path d="M12 2.500l8.500 4V12c0 5.300-3.700 8.500-8.500 9.700C7.200 20.500 3.500 17.300 3.500 12V6.500z"></path></svg>Seguridad</button></div></sc-if>
 <sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 600; pointer-events: none; display: flex; flex-direction: column; align-items: center"><div style="background: #000000; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); white-space: nowrap">{{pinLabel}}</div><div style="width: 2px; height: 14px; background: #000000"></div><div style="width: 14px; height: 14px; border-radius: 50%; background: #000000; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.4)"></div></div></sc-if>
 <sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}"><div class="noinv" style="position: absolute; top: 14px; left: 12px; right: 56px; display: flex; align-items: flex-start; gap: 8px; z-index: 700">
 <button onClick="{{goPlan}}" aria-label="Volver a planificar" style="flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(12,12,14,0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 4px 14px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
@@ -586,9 +587,10 @@ button{font:inherit;cursor:pointer}
 <!-- ================= ELEGIR VIAJE ================= -->
 <sc-if value="{{isPickMap}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: center; gap: 12px">
-<button onClick="{{goPlan}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button onClick="{{pickVuelve}}" aria-label="Volver" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #F2F2F7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 20px; letter-spacing: -0.02em">{{pickTitle}}</span><span style="font-size: 13px; color: #6E6E73">{{pickHint}}</span></div>
 </div>
+<sc-if value="{{pickLugar}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; gap: 2px; border: 1.5px solid #E5E5EA; border-radius: 16px; padding: 12px 14px; flex: none"><span style="font-size: 13px; color: #6E6E73">Punto actual</span><span style="font-size: 16px; font-weight: 600">{{pickLugar}}</span></span></sc-if>
 <button onClick="{{confirmPick}}" style="min-height: 56px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 17px; flex: none">{{pickCta}}</button>
 <sc-if value="{{pickNoGps}}" hint-placeholder-val="{{ false }}"><button onClick="{{pickType}}" style="min-height: 50px; border: none; border-radius: 14px; background: #F2F2F7; color: #000000; font-weight: 600; font-size: 16px; flex: none">Escribir mi dirección</button></sc-if>
 </sc-if>
@@ -670,39 +672,46 @@ button{font:inherit;cursor:pointer}
 <!-- ================= EN CAMINO ================= -->
 <sc-if value="{{isRide}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 2px"><span data-vj="titulo" style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em">{{rideHeadline}}</span><sc-if value="{{vjSub}}" hint-placeholder-val="{{ false }}"><span data-vj="sub" role="status" style="font-size: 15px; line-height: 1.35">{{vjSub}}</span></sc-if><span style="font-size: 13px; color: #6E6E73">{{rideSubline}}</span></div>
-<sc-if value="{{vjBarra}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: relative; height: 26px; margin: 0 18px 0 4px; flex: none"><span style="position: absolute; left: 0; right: 0; top: 11px; height: 5px; border-radius: 3px; background: #E5E5EA"></span><span data-vj="barra" style="position: absolute; left: 0; top: 11px; height: 5px; border-radius: 3px; background: #000000; width: {{vjPct}}%"></span><span style="position: absolute; right: -14px; top: 6px; width: 14px; height: 14px; border: 4px solid #000000; box-sizing: border-box; border-radius: 3px"></span><span data-vj="auto" style="position: absolute; top: 3px; left: {{vjPct}}%; width: 38px; height: 20px; transform: translateX(-50%)"><svg width="38" height="20" viewBox="0 0 38 20"><rect x="1" y="1" width="36" height="18" rx="6.500" fill="#000000" stroke="#FFFFFF" stroke-width="2"></rect><path d="M24 4.500l4 1.200v8.600l-4 1.200zM9 5l3.500 1v8L9 15z" fill="#FFFFFF"></path></svg></span></div></sc-if>
-<button onClick="{{verConductor}}" aria-label="Ver los datos de tu conductor" style="display: flex; align-items: center; gap: 14px; border: none; background: none; color: #000000; padding: 0 0 6px; text-align: left; flex: none">
-<span style="width: 56px; height: 56px; border-radius: 50%; background: #1A1A1A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; flex: none; position: relative"><sc-if value="{{vjFoto}}" hint-placeholder-val="{{ false }}"><img src="{{vjFoto}}" alt="" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover"></sc-if><sc-if value="{{vjSinFoto}}" hint-placeholder-val="{{ true }}">{{driverInitial}}</sc-if><sc-if value="{{driverStars}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: #FFFFFF; color: #000000; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.2); white-space: nowrap">{{driverStars}}</span></sc-if></span>
-<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 17px">{{driverName}}</span><span style="font-size: 13px; color: #6E6E73">{{carName}}</span><sc-if value="{{vjVer}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600">Ver detalles ›</span></sc-if></span>
-<span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 700; font-size: 20px; letter-spacing: 0.03em">{{ridePlaca}}</span><span style="font-size: 12px; color: #6E6E73">Placa</span></span>
-</button>
+<sc-if value="{{vjBarra}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: relative; height: 26px; margin: 0 18px 0 4px; flex: none"><span style="position: absolute; left: 0; right: 0; top: 11px; height: 5px; border-radius: 3px; background: #E5E5EA"></span><span data-vj="barra" style="position: absolute; left: 0; top: 11px; height: 5px; border-radius: 3px; background: #000000; width: {{vjPct}}%"></span><sc-if value="{{vjCarro}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: -14px; top: 6px; width: 14px; height: 14px; border: 4px solid #000000; box-sizing: border-box; border-radius: 3px"></span></sc-if><sc-if value="{{vjCarro}}" hint-placeholder-val="{{ true }}"><span data-vj="auto" style="position: absolute; top: 3px; left: {{vjPct}}%; width: 38px; height: 20px; transform: translateX(-50%)"><svg width="38" height="20" viewBox="0 0 38 20"><rect x="1" y="1" width="36" height="18" rx="6.500" fill="#000000" stroke="#FFFFFF" stroke-width="2"></rect><path d="M24 4.500l4 1.200v8.600l-4 1.200zM9 5l3.500 1v8L9 15z" fill="#FFFFFF"></path></svg></span></sc-if></div></sc-if>
 <sc-if value="{{vjPregunta}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: #F2F2F7; padding: 14px; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px; font-weight: 650">¿Cómo está el auto?</b><span style="font-size: 13px; color: #6E6E73">Tu conductor no verá tu respuesta.</span></span><div style="display: flex; gap: 8px"><button onClick="{{autoMal}}" aria-label="El auto está mal" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #000000; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 11v9H4v-9zM7 11l4-8c1.700 0 2.500 1.200 2.200 2.800L12.500 9H19a2 2 0 0 1 2 2.400l-1.300 7A2 2 0 0 1 17.700 20H7"></path></g></svg></button><button onClick="{{autoBien}}" aria-label="El auto está bien" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #000000; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.700 0 2.500 1.200 2.200 2.800L12.500 9H19a2 2 0 0 1 2 2.400l-1.300 7A2 2 0 0 1 17.700 20H7"></path></svg></button></div></div></sc-if>
 <sc-if value="{{audioMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 8px; border-radius: 14px; background: #FDECEC; color: #8E1B1B; padding: 11px 14px; font-size: 14px; font-weight: 600; flex: none">{{audioMsg}}</span></sc-if>
 <sc-if value="{{sosActiva}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleSos}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border: none; border-radius: 14px; background: #FDECEC; color: #8E1B1B; padding: 0 14px; font-size: 14px; font-weight: 600; text-align: left; flex: none"><span role="status">{{sosTxt}}</span><span aria-hidden="true">Ver ›</span></button></sc-if>
 <sc-if value="{{ellaEspera}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 10px; border-radius: 18px; background: #F6EEF9; color: #3D2549; padding: 14px; flex: none"><span style="font-weight: 600; font-size: 16px">Ninguna conductora aceptó todavía</span><span style="font-size: 14px; line-height: 1.4">Puedes seguir esperando o buscar también con conductores, al mismo precio.</span><div style="display: flex; gap: 8px"><button onClick="{{ellaSigue}}" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #6B3F80; color: #FFFFFF; font-weight: 600; font-size: 14px">Seguir esperando</button><button onClick="{{ellaAmplia}}" style="flex: 1; min-height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #3D2549; font-weight: 600; font-size: 14px">Buscar con todos</button></div></div></sc-if>
 <sc-if value="{{rideMsg}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #B71C1C">{{rideMsg}}</span></sc-if>
 <sc-if value="{{demoBuscando}}" hint-placeholder-val="{{ false }}"><button onClick="{{verDemo}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: 1.5px solid #D9B97E; border-radius: 18px; background: #FFFFFF; color: #000000; padding: 8px 14px; text-align: left; flex: none; width: 100%"><span class="noinv" style="width: 38px; height: 38px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600; font-size: 15px">Ver demostración</span><span style="font-size: 13px; color: #6E6E73">Con un conductor de ejemplo. Tu búsqueda real sigue activa.</span></span></button></sc-if>
-<sc-if value="{{showChat}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px">
-<button onClick="{{openCall}}" style="min-height: 52px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg>Llamar</button>
-<button onClick="{{openChat}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Chat<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span class="noinv" aria-label="{{unread}} sin leer" style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #E53935; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button>
-<button onClick="{{openWhatsapp}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 15px; font-weight: 600; padding: 0">WhatsApp</button>
-</div>
-</sc-if>
 <sc-if value="{{showCode}}" hint-placeholder-val="{{ true }}">
 <div class="noinv" style="background: #111113; color: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: center; gap: 12px">
-<span style="flex: 1; font-size: 15px; font-weight: 600; line-height: 1.3">Dile este código a tu conductor al subir</span>
+<span style="flex: 1; font-size: 15px; font-weight: 600; line-height: 1.3"><span style="display: block; font-size: 17px; font-weight: 700">Tu código</span><span style="font-weight: 400; font-size: 13px; opacity: 0.85">Dilo solo al subir</span></span>
 <span role="img" aria-label="Código {{tripCode}}" style="display: flex; gap: 5px"><sc-for list="{{codeDigits}}" as="d" hint-placeholder-count="4"><span style="width: 38px; height: 48px; border-radius: 11px; background: #D9B97E; color: #111113; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{d.n}}</span></sc-for></span>
 </div>
 <sc-if value="{{hasSenal}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{openSenal}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 15px; padding: 9px 12px; background: {{senalHex}}; color: #FFFFFF; text-align: left"><img src="{{senalImg}}" alt="" style="width: 58px; height: 58px; flex: none; border-radius: 12px; object-fit: cover; object-position: {{senalPos}}; box-shadow: 0 0 0 2px #FFFFFF"><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><b style="font-size: 15px">Tu señal: {{senalNombre}}</b><span style="font-size: 12.5px; line-height: 1.3">Sube solo si tu conductor te muestra la misma</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
+<button onClick="{{openSenal}}" style="display: flex; align-items: center; gap: 12px; border: none; border-radius: 15px; padding: 7px 11px; background: {{senalHex}}; color: #FFFFFF; text-align: left"><img src="{{senalImg}}" alt="" style="width: 46px; height: 46px; flex: none; border-radius: 11px; object-fit: cover; object-position: {{senalPos}}; box-shadow: 0 0 0 2px #FFFFFF"><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><b style="font-size: 14.5px; line-height: 1.2">Tu señal: {{senalNombre}}</b><span style="font-size: 12.5px; line-height: 1.3">Sube solo si tu conductor te muestra la misma</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
 </sc-if>
 <sc-if value="{{codeWarn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 600; color: #FFC9A3">{{codeWarn}}</span></sc-if>
 <sc-if value="{{codeLocked}}" hint-placeholder-val="{{ false }}"><button onClick="{{renewCode}}" style="min-height: 46px; border: none; border-radius: 13px; background: #FFFFFF; color: #000000; font-size: 15px; font-weight: 600">Crear un código nuevo</button></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{codeDone}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E3F2E8; color: #1B5E20; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 600">✓ Código correcto. Vas con {{driverName}}, placa {{ridePlaca}}.</div></sc-if>
+<sc-if value="{{ptVer}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: flex-start; gap: 12px; border: 1.5px solid #E5E5EA; border-radius: 22px; padding: 14px; flex: none">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px"><span style="font-size: 14px; color: #6E6E73">{{ptQue}}</span><span style="font-size: 19px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance">{{ptDonde}}</span><span style="margin-top: 6px; display: flex; align-items: center; gap: 6px; border-radius: 9px; background: #E3F2E8; color: #1B5E20; padding: 5px 9px; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.500"></rect><circle cx="12" cy="12" r="2.500"></circle></svg>{{ptPago}}</span></span>
+<sc-if value="{{ptMas}}" hint-placeholder-val="{{ true }}"><button onClick="{{abrirPunto}}" aria-label="Detalles del viaje" style="width: 48px; min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.200"></path></svg></button></sc-if>
+</div></sc-if>
+<sc-if value="{{hayCond}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 12px; border: 1.5px solid #E5E5EA; border-radius: 22px; padding: 14px; flex: none">
+<button onClick="{{verConductor}}" aria-label="Ver los datos de tu conductor" style="display: flex; align-items: center; gap: 10px; border: none; background: none; color: #000000; padding: 0; text-align: left">
+<span style="flex: none; position: relative; display: flex; align-items: center; padding-bottom: 8px"><span class="{{vjNoinv}}" style="width: 68px; height: 68px; border-radius: 50%; background: #1A1A1A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 25px; flex: none; position: relative; z-index: 1; box-shadow: 0 0 0 3px #FFFFFF"><sc-if value="{{vjFoto}}" hint-placeholder-val="{{ false }}"><img src="{{vjFoto}}" alt="" style="width: 68px; height: 68px; border-radius: 50%; object-fit: cover"></sc-if><sc-if value="{{vjSinFoto}}" hint-placeholder-val="{{ true }}">{{driverInitial}}</sc-if></span><sc-if value="{{vjAuto}}" hint-placeholder-val="{{ false }}"><img src="{{vjAuto}}" alt="" style="width: 92px; height: 62px; margin-left: -14px; border-radius: 14px; object-fit: {{vjAutoFit}}"></sc-if><sc-if value="{{driverStars}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; z-index: 2; bottom: 0; left: 34px; transform: translateX(-50%); background: #FFFFFF; color: #000000; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 650; box-shadow: 0 1px 4px rgba(0,0,0,0.2); white-space: nowrap">{{driverStars}}</span></sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px"><span style="font-weight: 750; font-size: 23px; letter-spacing: 0.02em; white-space: nowrap">{{ridePlaca}}</span><span style="font-size: 14px; line-height: 1.3; color: #6E6E73">{{carName}}</span></span>
+</button>
+<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px"><span style="font-weight: 600; font-size: 18px">{{driverName}}</span><sc-if value="{{vjMejor}}" hint-placeholder-val="{{ false }}"><span style="border-radius: 9px; background: #F6EBD5; color: #5C4310; padding: 4px 9px; font-size: 13px; font-weight: 600">★ De los mejor calificados</span></sc-if></div>
+<sc-if value="{{showChat}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 1fr 60px 60px; gap: 8px">
+<button onClick="{{openChat}}" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"></path></svg>Mensaje<sc-if value="{{unread}}" hint-placeholder-val="{{ false }}"><span class="noinv" aria-label="{{unread}} sin leer" style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #E53935; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></sc-if></button>
+<button onClick="{{openCall}}" aria-label="Llamar" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z"></path></svg></button>
+<button onClick="{{abrirMas}}" aria-label="Más opciones con tu conductor" style="min-height: 52px; border: none; border-radius: 16px; background: #F2F2F7; color: #000000; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.200"></path></svg></button>
+</div>
+</sc-if>
+</div></sc-if>
+<sc-if value="{{pideAvisos}}" hint-placeholder-val="{{ false }}"><button onClick="{{activaAvisos}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-radius: 18px; background: #E8F0FA; color: #0D2F5C; padding: 10px 14px; text-align: left; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9zM10 20h4"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><b style="font-size: 15px">Avísame fuera de la app</b><span style="font-size: 13px; line-height: 1.35">Verás a qué hora llega tu conductor en las notificaciones.</span></span><span style="font-size: 14px; font-weight: 700">Activar</span></button></sc-if>
 <sc-if value="{{rutaTxt}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6E6E73"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M8.500 12l2.500 2.500 4.500-5"></path></svg>{{rutaTxt}}</span></sc-if>
 <sc-if value="{{showJuego}}" hint-placeholder-val="{{ false }}">
 <button class="noinv" onClick="{{openJuego}}" style="position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 132px; border: none; border-radius: 20px; overflow: hidden; padding: 14px 16px; background: #0D2B2A; color: #FFFFFF; text-align: left; flex: none"><img src="icons/peru/machu.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%"><span style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,20,20,0.88) 10%, rgba(5,20,20,0.2) 100%)"></span><span style="position: relative; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">{{juegoTitulo}}</span><span style="position: relative; font-size: 14px; line-height: 1.35; max-width: 250px">{{juegoSub}}</span></button>
@@ -716,6 +725,15 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{toggleFav}}" style="min-height: 66px; border: none; border-radius: 18px; background: #F2F2F7; color: #000000; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="#000000" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>{{favLabel}}</button>
 <button onClick="{{toggleSos}}" style="min-height: 66px; border: none; border-radius: 18px; background: #D32F2F; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path><path d="M12 8v5M12 16v.5"></path></svg>SOS</button>
 </div>
+<sc-if value="{{ptEspera}}" hint-placeholder-val="{{ false }}">
+<button class="noinv" onClick="{{openTarjeta}}" style="position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 118px; border: none; border-radius: 20px; overflow: hidden; padding: 14px 16px; background: #0D2B2A; color: #FFFFFF; text-align: left; flex: none"><img src="icons/peru/machu.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%"><span style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,20,20,0.88) 10%, rgba(5,20,20,0.2) 100%)"></span><span style="position: relative; font-size: 20px; font-weight: 700; letter-spacing: -0.02em">Gana puntos en el camino</span><span style="position: relative; font-size: 14px; line-height: 1.35; max-width: 250px">El juego del Perú se abre cuando inicie tu viaje. Mira tu tarjeta ›</span></button>
+<span style="font-weight: 600; font-size: 18px; letter-spacing: -0.02em; margin-top: 4px; flex: none">Para tu próximo viaje</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; flex: none">
+<sc-for list="{{homeShortcuts4}}" as="c" hint-placeholder-count="4">
+<button class="svc3d" onClick="{{c.go}}" style="border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #000000"><span style="width: 100%; max-width: 72px; aspect-ratio: 1; border-radius: 22px; background: {{c.home}}; display: flex; align-items: center; justify-content: center"><img src="{{c.img}}" alt="" width="50" height="50" style="width: 88%; height: auto; display: block"></span>{{c.label}}</button>
+</sc-for>
+</div>
+</sc-if>
 <div style="display: flex; gap: 8px; margin-top: auto">
 <sc-if value="{{canCancel}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}" style="flex: 1; min-height: 54px; border: none; border-radius: 14px; background: #F2F2F7; font-weight: 600; font-size: 15px; color: {{cancelColor}}">{{cancelLabel}}</button></sc-if>
 <sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button onClick="{{retryRide}}" style="flex: 1.4; min-height: 54px; border: none; border-radius: 14px; background: #000000; color: #FFFFFF; font-weight: 600; font-size: 15px">Pedir otro conductor</button></sc-if>
@@ -952,6 +970,7 @@ button{font:inherit;cursor:pointer}
 
 </div>
 
+<sc-if value="{{viajeMini}}" hint-placeholder-val="{{ false }}"><button class="noinv" onClick="{{abreViaje}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 62px; border: none; background: #111113; color: #FFFFFF; padding: 9px 16px; text-align: left"><span style="width: 38px; height: 38px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.500v-4l2-5.500h12l2 5.500v4zM4 12.500h16M6 16.500v2.500M18 16.500v2.500"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><b data-vj="titulo" style="font-size: 16px">{{rideHeadline}}</b><span style="font-size: 13px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{miniTxt}}</span></span><span style="font-size: 14px; font-weight: 700; color: #F0CD8A">Ver viaje</span></button></sc-if>
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
 <nav aria-label="Secciones" style="flex: none; display: flex; justify-content: space-around; align-items: center; padding: 6px 10px 16px; background: rgba(255,255,255,0.92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid #D1D1D6">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
@@ -1608,7 +1627,7 @@ class Component extends DCLogic {
   followTrip(trip) {
     this.unfollow();
     if (window.ANV_afilia) ANV_afilia.stop();
-    this.setState({ screen: 'ride', gpsAsk: '', rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, ellaEspera: false, trip });
+    this.setState({ screen: 'ride', pickBusy: false, pickPara: '', gpsAsk: '', rated: false, stars: 0, rateTags: {}, tip: 0, code: '', senal: null, unread: 0, juego: null, gratis: false, ellaEspera: false, trip });
     const id = trip.id, mine = () => this.state.trip && this.state.trip.id === id;
     if (trip.soloMujer) this.esperaElla(60000);
     this._tripSubs = [
@@ -1620,19 +1639,28 @@ class Component extends DCLogic {
         ANV_cancelar.cambio('pasajero', t);
         const redibuja = () => { if (mine()) this.setState({}); };
         ANV_seguridad.viaje(t, redibuja); ANV_viaje.viaje(t, redibuja); ANV_grabar.viaje(t, redibuja);
-        if (t.conductor && this._estrellasDe !== t.conductor) { this._estrellasDe = t.conductor; this.setState({ estrellas: '' }); if (t.id !== ANV_demo.ID) ANV.publicOf(t.conductor).then((p) => { if (mine() && p && p.comoConductor) this.setState({ estrellas: '★ ' + p.comoConductor.promedio.toFixed(1) }); }); }
+        if (t.conductor && this._estrellasDe !== t.conductor) { this._estrellasDe = t.conductor; this.setState({ estrellas: '', mejor: false }); if (t.id !== ANV_demo.ID) ANV.publicOf(t.conductor).then((p) => { if (mine() && p && p.comoConductor) this.setState({ estrellas: '★ ' + p.comoConductor.promedio.toFixed(1), mejor: p.comoConductor.total >= 20 && p.comoConductor.promedio >= 4.9 }); }); }
         if (t.canceladoPor === 'conductor' && t.descuento) ANV.recuperaPuntos(id);
         if (!activo && this._link) this.unlink();
         // El juego empieza cuando el conductor inicia el viaje y se cierra solo al llegar.
         if (t.estado === 'en_curso') ANV_juego.start(id, { onChange: (juego) => { if (mine()) this.setState({ juego }); }, onSos: () => ANV_seguridad.sos() });
         else ANV_juego.stop();
         if (t.estado === 'terminado' && this.enDemo()) this.setState({ trip: t, screen: 'done' });
-        else if (t.estado === 'terminado' && st.screen === 'ride') {
+        else if (t.estado === 'terminado' && st.trip.estado !== 'terminado') {
           this.setState({ trip: t, screen: 'done', completed: [{ title: t.destino.nombre, when: 'Hoy', type: 'ride', acct: 'mine', price: 'S/ ' + Number(t.precio || 0).toFixed(2), icon: 'M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16v3h-2v-2H7v2H5zM8 14h.01M16 14h.01' }].concat(st.completed) });
-        } else this.setState({ trip: t });
+        } else {
+          // Si estaba en otra pantalla y el viaje se cancela, vuelve a la del viaje para enterarse.
+          if (t.estado === 'cancelado' && st.trip.estado !== 'cancelado' && st.screen !== 'ride') this.abreViaje();
+          this.setState({ trip: t });
+        }
       }),
       ANV.watchCode(id, (code) => { if (mine()) { this.setState({ code }); ANV_viaje.codigo(code); } })
     ];
+  }
+  // Vuelve a la pantalla del viaje. En el inicio pudo mirar otro destino: el mapa recupera el del viaje.
+  abreViaje() {
+    const t = this.state.trip; if (!t) return;
+    this.setState({ screen: 'ride', rideErr: '', dest: t.destino.nombre, destLL: [t.destino.lat, t.destino.lng], ...(t.origen && t.origen.lat != null ? { here: { ll: [t.origen.lat, t.origen.lng], label: t.origen.nombre, manual: true } } : {}) });
   }
   // Pidió conductora: si nadie acepta en un minuto, puede seguir esperando o abrir el pedido a todos.
   esperaElla(ms) {
@@ -1677,6 +1705,13 @@ class Component extends DCLogic {
     if (!R) return ANV_cancelar.abrir('pasajero', { estado: 'aceptado', nombre: 'tu conductor', alCancelar: async ({ buscarOtro }) => { if (!buscarOtro) salir(); return { ok: true }; } });
     ANV_cancelar.abrir('pasajero', {
       estado: t.estado, nombre: t.conductorNombre || 'tu conductor', gratis: !!t.descuento,
+      // Con conductor se le avisa por el chat. Sin conductor, se deja de buscar y se vuelve a pedir con el punto corregido.
+      corregir: async (estado) => {
+        if (estado === 'aceptado') { ANV_chat.open('pasajero'); return { ok: true }; }
+        const r = await ANV.cancelTrip(t.id, { motivo: 'La recogida o el destino están mal' });
+        if (r.ok) { this.unfollow(); this.setState({ trip: null, rideErr: '', screen: 'pickmap', pickFor: 'pickup', pickPara: 'revisar', destPick: this.state.here ? this.state.here.ll : null, pickSeed: Date.now() }); }
+        return r;
+      },
       alCancelar: async ({ motivo, detalle, buscarOtro }) => {
         const actual = this.state.trip || t, r = await ANV.cancelTrip(t.id, { motivo, detalle });
         if (!r.ok) return r;
@@ -2142,16 +2177,17 @@ class Component extends DCLogic {
     };
     // Ella siempre es con conductora; en los demás servicios la persona lo elige.
     const conductora = ride.id === 'ella' || (s.conductora && R && ANV.seguridadLista !== false);
-    const requestRealTrip = () => {
+    const requestRealTrip = (here = s.here) => {
+      if (viva) return this.setState({ rideErr: 'Ya tienes un viaje en marcha. Podrás pedir otro cuando termine.' });
       // Sin GPS no pedimos el auto: el conductor iría a un punto equivocado.
-      if (!s.here) { this.locate(true); return this.setState({ rideErr: 'Primero necesitamos tu ubicación para que el conductor sepa dónde recogerte. Acepta el permiso de ubicación y vuelve a tocar el botón.' }); }
+      if (!here) { this.locate(true); return this.setState({ rideErr: 'Primero necesitamos tu ubicación para que el conductor sepa dónde recogerte. Acepta el permiso de ubicación y vuelve a tocar el botón.' }); }
       this.setState({ rideErr: '' });
       ANV.requestTrip({
         gratis: usaGratis, soloMujer: conductora, ciudad: city.name, servicio: ride.name, precio: Math.round(priceOf(ride) * 100) / 100,
-        origen: s.here ? { lat: s.here.ll[0], lng: s.here.ll[1], nombre: s.here.label } : { lat: city.pickup[0], lng: city.pickup[1], nombre: city.pickupLabel },
+        origen: here ? { lat: here.ll[0], lng: here.ll[1], nombre: here.label } : { lat: city.pickup[0], lng: city.pickup[1], nombre: city.pickupLabel },
         destino: { lat: s.destLL[0], lng: s.destLL[1], nombre: s.dest }
       }).then((r) => {
-        if (!r.ok) return this.setState({ rideErr: r.error });
+        if (!r.ok) return this.setState({ rideErr: r.error, screen: 'choose', pickBusy: false, pickPara: '' });
         this.followTrip({ id: r.id, estado: 'buscando', servicio: ride.name, precio: priceOf(ride), ...(conductora ? { soloMujer: true } : {}), ...(usaGratis ? { descuento: cubre } : {}), destino: { nombre: s.dest } });
       });
     };
@@ -2333,8 +2369,9 @@ class Component extends DCLogic {
         };
       })(),
       goPickMapPickup: () => this.setState({ screen: 'pickmap', pickFor: 'pickup', destPick: s.here ? s.here.ll : null, pickSeed: Date.now(), sugg: [], suggMsg: '' }),
-      pickCta: s.pickBusy ? 'Ubicando…' : ({ pickup: 'Confirmar recogida', casa: 'Guardar casa', trabajo: 'Guardar trabajo' }[s.pickFor] || 'Confirmar destino'),
-      pickTitle: ({ pickup: 'Elige dónde te recogemos', casa: 'Ubica tu casa', trabajo: 'Ubica tu trabajo' }[s.pickFor] || 'Elige tu destino en el mapa'),
+      pickVuelve: () => this.setState({ screen: s.pickPara ? 'choose' : 'plan', pickPara: '' }), pickLugar: s.pickPara && s.here ? s.here.label : '',
+      pickCta: s.pickBusy ? (s.pickPara === 'pidiendo' ? 'Pidiendo tu viaje…' : 'Ubicando…') : ({ pickup: 'Confirmar recogida', casa: 'Guardar casa', trabajo: 'Guardar trabajo' }[s.pickFor] || 'Confirmar destino'),
+      pickTitle: s.pickPara ? 'Confirma dónde te recogemos' : ({ pickup: 'Elige dónde te recogemos', casa: 'Ubica tu casa', trabajo: 'Ubica tu trabajo' }[s.pickFor] || 'Elige tu destino en el mapa'),
       pickNoGps: s.pickFor === 'pickup' && !s.here, pickType: () => { this._gpsRun = null; this._onGps = null; this.setState({ screen: 'plan', field: 'pickup', pq: '', suggFor: 'pickup', sugg: [], suggMsg: '', hereBusy: false, hereMsg: '' }); },
       pickHint: s.hereBusy ? 'Buscando tu ubicación…' : s.pickFor === 'pickup' && !s.here ? s.pickWarn ? 'Primero mueve el mapa hasta donde estás, o escribe tu dirección.' : 'Aún no sabemos dónde estás. Acerca y mueve el mapa hasta tu calle, o escribe tu dirección.' : ({ pickup: 'Mueve el mapa hasta que el punto quede donde te recogen.', casa: 'Mueve el mapa hasta que el punto quede en tu casa.', trabajo: 'Mueve el mapa hasta que el punto quede en tu trabajo.' }[s.pickFor] || 'Mueve el mapa hasta que el punto quede donde vas.'),
       pinLabel: ({ pickup: 'Recogida', casa: 'Casa', trabajo: 'Trabajo' }[s.pickFor] || 'Tu destino'),
@@ -2343,7 +2380,7 @@ class Component extends DCLogic {
       focusPickup: (e) => { if (s.pq === null || s.pq === undefined) e.target.select(); if (s.field !== 'pickup') this.setState({ field: 'pickup' }); },
       confirmPick: () => {
         const c = window.ANV_mapCenter && ANV_mapCenter('pasajero');
-        if (!c) return;
+        if (!c || s.pickPara === 'pidiendo') return;
         // Sin ubicación, el centro inicial es solo una referencia de la ciudad: no vale como recogida.
         if (s.pickFor === 'pickup' && !s.here && hav(c, city.pickup) < 0.05) return this.setState({ pickWarn: true });
         if (s.pickFor === 'casa' || s.pickFor === 'trabajo') {
@@ -2357,9 +2394,15 @@ class Component extends DCLogic {
           }).catch(() => {});
           return;
         }
+        // Antes de pedir se confirma el punto. Si lo movió, el precio puede cambiar: vuelve a verlo antes de pedir.
+        if (s.pickFor === 'pickup' && s.pickPara === 'pedir' && s.here && hav(c, s.here.ll) < 0.03) {
+          const here = { ...s.here, ll: c, ok: true };
+          this.setState({ here, pickPara: 'pidiendo', pickBusy: true });
+          return requestRealTrip(here);
+        }
         if (s.pickFor === 'pickup') {
           // Recogida elegida a mano: reemplaza al GPS hasta que toques "Usar GPS".
-          this.setState({ here: { ll: c, label: 'Punto en el mapa', manual: true }, pq: null, screen: 'plan', pickFor: 'dest' });
+          this.setState({ here: { ll: c, label: 'Punto en el mapa', manual: true, ok: true }, pq: null, pickFor: 'dest', pickPara: '', ...(s.pickPara ? { screen: 'choose', rideErr: 'Cambiaste el punto de recogida. Revisa el precio y elige otra vez.' } : { screen: 'plan' }) });
           fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=es&lat=' + c[0] + '&lon=' + c[1]).then((r) => r.json()).then((j) => {
             const a = (j && j.address) || {};
             const nm = [a.road || a.pedestrian || j.name || a.neighbourhood, a.house_number].filter(Boolean).join(' ') || (j.name || '');
@@ -2414,7 +2457,7 @@ class Component extends DCLogic {
       juegoSub: !s.juego ? '' : s.juego.fin ? s.juego.ok + ' aciertos y ' + s.juego.ganado + ' puntos en este viaje' : s.juego.n ? (s.juego.faltan === 1 ? 'Te falta 1 acierto' : 'Te faltan ' + s.juego.faltan + ' aciertos') + ' para sumar 50 puntos' : 'Adivina lugares y responde sobre el Perú hasta llegar a tu destino',
       juegoGano: (s.juego && s.juego.ganado) || 0,
       pagoTxt: enDemo ? 'En un viaje real pagarías ' + money(Number(s.trip.precio)) + ' con ' + payName + ', el mismo precio que viste al pedir. Hoy no pagas nada.' : desc ? 'Tu viaje gratis cubrió ' + money(desc) + '. ' + (Number(s.trip.precio) - desc > 0.005 ? 'Pagaste ' + money(Number(s.trip.precio) - desc) + ' con ' + payName + '.' : 'No pagaste nada.') : 'Pagaste ' + money((R && s.trip && Number(s.trip.precio)) || priceOf(ride)) + ' con ' + payName + ', el mismo precio que viste al pedir.',
-      goRide: () => (R && !later) ? requestRealTrip() : later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride' }),
+      goRide: () => (R && !later) ? (s.here && !s.here.ok && !viva ? this.setState({ screen: 'pickmap', pickFor: 'pickup', pickPara: 'pedir', destPick: s.here.ll, pickSeed: Date.now(), rideErr: '' }) : requestRealTrip()) : later ? this.setState({ screen: 'activity', scheduled: true, actAcct: 'mine', actType: 'all' }) : this.setState({ screen: 'ride' }),
       // Pago
       personalBg: s.profile === 'personal' ? '#FFFFFF' : 'transparent', businessBg: s.profile === 'business' ? '#FFFFFF' : 'transparent',
       setPersonal: set({ profile: 'personal', pay: s.pay === 'master' ? 'efectivo' : s.pay }), setBusiness: set({ profile: 'business', pay: 'master' }),
@@ -2427,7 +2470,16 @@ class Component extends DCLogic {
       ...(() => {
         const i = R && s.trip ? ANV_viaje.info() : { hay: true, barra: 0.35, titulo: '' }, g = R ? ANV_grabar.info() : {}, va = !!(R && s.trip && s.trip.estado === 'en_curso');
         return {
-          vjSub: i.sub || '', vjBarra: !!i.hay, vjPct: ((i.barra || 0) * 100).toFixed(1), vjFoto: i.foto || '', vjSinFoto: !i.foto, vjVer: !!(R && s.trip && s.trip.conductor), verConductor: () => R && ANV_viaje.conductor(),
+          vjSub: i.sub || '', vjBarra: !!i.hay, vjPct: ((i.barra || 0) * 100).toFixed(1), vjFoto: i.foto || '', vjSinFoto: !i.foto, vjNoinv: i.foto ? '' : 'noinv',
+          vjAuto: i.auto || (enDemo && s.trip.conductor ? 'icons/servicios/viaje.webp' : ''), vjAutoFit: i.auto ? 'cover' : 'contain', vjMejor: !!(R && s.trip && s.trip.conductor && !enDemo && s.mejor),
+          puedeMini: !enDemo, mapaViaje: R && sc === 'ride' && viva, minimiza: () => this.setState({ screen: 'home' }), abrirSeguridad: () => ANV_seguridad.centro(),
+          viajeMini: R && viva && !enDemo && tabScreens.includes(sc), abreViaje: () => this.abreViaje(), miniTxt: !s.trip ? '' : [s.trip.estado === 'aceptado' && s.code ? 'Código ' + s.code : '', s.trip.placa, s.trip.vehiculo].filter(Boolean).join(' · ') || 'A ' + s.trip.destino.nombre.split(',')[0],
+          pideAvisos: !!(R && viva && !enDemo && ANV_viaje.pideAvisos()), activaAvisos: () => ANV_viaje.activaAvisos().then(() => this.setState({})),
+          ptVer: !R || viva, hayCond: !R || !!(s.trip && s.trip.conductor), vjCarro: !(R && s.trip && s.trip.estado === 'buscando'), ptQue: va ? 'Tu destino' : 'Punto de recogida', ptMas: !!(R && viva),
+          ptDonde: va ? s.trip.destino.nombre : 'Espera en ' + ((R && s.trip && s.trip.origen && s.trip.origen.nombre) || (s.here && s.here.label) || city.pickupLabel).replace(/^Tu ubicación/, 'tu ubicación'),
+          ptPago: (() => { const pr = Number((R && s.trip && s.trip.precio) || priceOf(ride)) - desc; return pr > 0.005 ? payName + ' · ' + money(pr) : 'Viaje gratis'; })(),
+          abrirPunto: () => ANV_viaje.punto(va ? null : () => this.askCancel()), abrirMas: () => ANV_viaje.mas(),
+          ptEspera: !!(R && s.trip && s.trip.estado === 'aceptado' && !enDemo), homeShortcuts4: homeShortcuts.slice(0, 4), verConductor: () => R && ANV_viaje.conductor(),
           vjPregunta: !!i.pregunta, autoMal: () => ANV_viaje.comentar(false), autoBien: () => ANV_viaje.comentar(true), comentarAuto: () => ANV_viaje.comentar(),
           autoAlLlegar: !!(R && s.trip && s.trip.estado === 'terminado' && !i.comentado),
           botones: va ? 4 : 3, puedeAudio: va, abrirAudio: () => ANV_grabar.boton(), audioBg: g.on ? '#FDECEC' : '#F2F2F7', audioFg: g.on ? '#C62828' : '#000000', audioLabel: g.on ? 'Grabando' : 'Grabar audio',
@@ -3155,7 +3207,7 @@ class Component extends DCLogic {
         M.badge.style.display = 'flex';
       }
       if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
-      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17 });
+      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17, ...(sc.vivo ? { animate: false } : {}) }); // sin animar: Leaflet ignora el encuadre del auto mientras otra animación sigue
       if (sc.route) {
         const [a, b] = sc.route;
         const id = sc.id;
@@ -3166,7 +3218,7 @@ class Component extends DCLogic {
           if (M.scene !== id) return;
           L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
-          fitPts(r.pts);
+          M.pending = null; fitPts(r.pts);
           if (sc.vivo) { M.encuadra = false; pintaVivo(M); }
           if (sc.approach) {
             getRoute(sc.approach, a).then((r2) => {
@@ -3531,7 +3583,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225173422';
+  const CURRENT = '20261225174334';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());
