@@ -144,7 +144,7 @@ function info() {
   const t = v.t, a = v.a, r = { barra: 0, hay: !!a, pregunta: !!v.pregunta && t.estado === 'en_curso' && !v.hechos.auto, comentado: !!v.hechos.auto, enVivo: !!(vivo && vivo.viaje === t.id), foto: (v.ficha || {}).foto || '', auto: (v.ficha || {}).auto || '' };
   if (t.estado === 'buscando') return { ...r, ...busca(t) };
   if (t.estado === 'aceptado' && t.llego) return { ...r, hay: true, barra: 1, titulo: 'Tu conductor ya llegó', sub: 'Te espera en ' + corto(t.origen && t.origen.nombre) + '. Procura salir en 2 minutos.' };
-  if (t.estado === 'aceptado') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llega en ' + a.min + ' min' : '', sub: a ? 'Está a ' + dist(a.resta) + '. Espera en ' + corto(t.origen.nombre) + '.' : 'Esperando la ubicación de tu conductor' };
+  if (t.estado === 'aceptado') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llega en ' + a.min + ' min' : '', sub: a ? 'Está a ' + dist(a.resta) + '. Espera en ' + corto(t.origen.nombre).replace(/^Tu /, 'tu ') + '.' : 'Esperando la ubicación de tu conductor' };
   if (t.estado === 'en_curso') return { ...r, barra: a ? a.pct : 0, titulo: a ? 'Llegas a las ' + hora12(Date.now() + a.min * 60000) : '', sub: a ? 'En camino a ' + corto(t.destino.nombre) + '. Faltan ' + dist(a.resta) + '.' : 'Esperando la señal de ubicación del viaje' };
   return r;
 }
