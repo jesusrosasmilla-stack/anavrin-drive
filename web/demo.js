@@ -6,17 +6,23 @@ import { metros } from './ruta.js';
 import { foto } from './afilia.js';
 const COND = 'demo-conductor';
 const PASOS = [
-  { txt: 'Buscando conductor', ms: 4000, n: 'El pasajero pide su viaje y la app busca un conductor cerca.', v: { estado: 'buscando' } },
+  { txt: 'Buscando conductor', ms: 5000, n: 'El pasajero pide su viaje. La app busca un conductor cerca y le va contando qué pasa.', v: { estado: 'buscando' } },
   { txt: 'En camino', ms: 26000, n: 'El auto se mueve en el mapa. La app dice a qué distancia está, en cuánto llega y qué debes tener listo.', v: { estado: 'aceptado', conductor: COND, conductorNombre: 'Luis (demo)', vehiculo: 'Toyota Yaris gris', placa: 'DEMO-01' } },
   { txt: 'Ya llegó', ms: 10000, n: 'Antes de subir, compara la placa y la señal. Luego dile tu código al conductor.', v: { llego: true } },
   { txt: 'En viaje', ms: 22000, n: 'La barra avanza con el auto y ves la hora de llegada. La app te recuerda el cinturón.', v: { estado: 'en_curso' } },
   { txt: 'Llegaste', n: 'Pagas en efectivo el precio que viste al pedir, y calificas tu viaje.', v: { estado: 'terminado' } }
 ];
 // Funciones que la demostración abre sola. paso y en: cuándo empieza. a: qué toca y en qué momento (ms desde que empieza).
+// mira: solo resalta esa parte de la pantalla, sin tocarla.
 // Si la persona toca la pantalla, deja de tocar por ella y espera a que cierre lo que está viendo.
 const ESCENAS = [
+  { paso: 1, en: 3000, ms: 4500, n: 'Tu código está arriba, siempre a la vista. Dilo al conductor solo al subir.', mira: '[data-demo="codigo"]' },
+  { paso: 1, en: 5000, ms: 4500, n: 'Dónde esperar y cuánto pagas: el punto de recogida y el efectivo que debes llevar.', mira: '[data-demo="punto"]' },
+  { paso: 1, en: 7000, ms: 4500, n: 'Quién viene por ti: placa, modelo y color del auto, con su foto y su calificación.', mira: '[data-demo="conductor"]' },
   { paso: 1, en: 14000, ms: 7000, n: 'Detalles del conductor: su placa, su auto, su calificación y cómo contactarlo.', a: [[0, '[aria-label="Ver los datos de tu conductor"]']] },
-  { paso: 1, en: 16500, ms: 14000, n: 'Comparte el viaje con quien viaja o con tu familia, para que lo sigan en vivo.', a: [[0, 'Compartir'], [3000, 'Con quien viaja'], [5500, 'Con otras personas'], [7500, 'Elegir contacto']] },
+  { paso: 1, en: 15500, ms: 7000, n: 'Detalles del viaje: ruta, código, precio, cómo llegar al punto, compartir y cancelar.', a: [[0, '[aria-label="Detalles del viaje"]']] },
+  { paso: 1, en: 16500, ms: 7000, n: 'El botón Seguridad, sobre el mapa: compartir, revisar al conductor, SOS y Policía.', a: [[0, 'Seguridad']] },
+  { paso: 1, en: 17500, ms: 14000, n: 'Comparte el viaje con quien viaja o con tu familia, para que lo sigan en vivo.', a: [[0, 'Compartir'], [3000, 'Con quien viaja'], [5500, 'Con otras personas'], [7500, 'Elegir contacto']] },
   { paso: 1, en: 19000, ms: 6000, n: 'Chat privado con el conductor. Ninguno ve el número del otro.', a: [[0, 'Mensaje']] },
   { paso: 2, en: 7000, ms: 5000, n: 'La señal de encuentro: el celular del conductor debe mostrar la misma.', a: [[0, 'Tu señal']] },
   { paso: 3, en: 7000, ms: 14500, n: 'Comenta cómo está el auto. El conductor no lo ve: lo lee solo ANAVRIN.', a: [[0, '[aria-label="El auto está bien"]'], [2500, '[aria-label="Limpieza: bien"]'], [4000, '[aria-label="Olor en el auto: bien"]'], [5500, '[aria-label="Temperatura: bien"]'], [7000, (m) => { const t = m.querySelector('.vj textarea'); if (t) { t.value = 'Auto muy limpio y cómodo.'; t.dispatchEvent(new Event('input')); } }], [9000, 'Enviar']] },
@@ -66,7 +72,8 @@ function resalta(b) {
 function empieza(e) { d.hechas.add(e); d.va = Math.max(d.va, e.en); d.esc = e; d.escVa = -AVISO; avisa('viaje'); escena(); }
 function escena() {
   const e = d.esc;
-  e.a.forEach(([ms, q]) => {
+  if (e.mira) { const b = busca(e.mira); if (b) resalta(b); }
+  (e.a || []).forEach(([ms, q]) => {
     if (typeof q === 'function') { if (d.escVa === ms) q(marco()); return; }
     if (d.escVa === ms) { const b = busca(q); if (b) { b.classList.remove('demo-t'); b.click(); } } else if (d.escVa >= ms - AVISO && d.escVa < ms) { const b = busca(q); if (b) resalta(b); }
   });
@@ -78,7 +85,8 @@ function sube() { const l = document.querySelector('#app-pasajero [style*="overf
 // Cierra lo que abrió la demostración. Devuelve true si se cierra con "atrás" del navegador, que tarda un instante.
 function cierraEscena() {
   if (!d.esc) return false;
-  d.esc = null;
+  const mira = d.esc.mira; d.esc = null;
+  if (mira) { avisa('viaje'); sube(); return false; }
   const o = [...marco().querySelectorAll(ENCIMA)].pop();
   if (o) { const b = o.matches('.sg') ? [...o.querySelectorAll('button')].pop() : o.matches('.cv-sh') ? o : o.querySelector('button'); if (b) b.click(); }
   sube(); avisa('viaje');
