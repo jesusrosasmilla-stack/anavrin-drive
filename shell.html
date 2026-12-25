@@ -577,7 +577,7 @@ const REG = {
         M.badge.style.display = 'flex';
       }
       if (sc.me) L.marker(sc.me, { icon: me() }).addTo(M.layer);
-      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17 });
+      const fitPts = (pts) => M.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, sc.noBadge ? 150 : 80], paddingBottomRight: [40, sc.noBadge ? 30 : 90], maxZoom: 17, ...(sc.vivo ? { animate: false } : {}) }); // sin animar: Leaflet ignora el encuadre del auto mientras otra animación sigue
       if (sc.route) {
         const [a, b] = sc.route;
         const id = sc.id;
@@ -588,7 +588,7 @@ const REG = {
           if (M.scene !== id) return;
           L.polyline(r.pts, { color: '#fff', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
           L.polyline(r.pts, { color: sc.hospital ? '#D32F2F' : line, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(M.layer);
-          fitPts(r.pts);
+          M.pending = null; fitPts(r.pts);
           if (sc.vivo) { M.encuadra = false; pintaVivo(M); }
           if (sc.approach) {
             getRoute(sc.approach, a).then((r2) => {
