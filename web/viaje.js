@@ -287,6 +287,7 @@ window.ANV_viaje = {
   codigo(c) { if (v) { v.codigo = c; etapas(v.t.estado); } },
   // Sale de la pantalla del viaje.
   fin() { quitaFijo(); if (!v) return; clearInterval(v.reloj); v.relojes.forEach(clearTimeout); v.subs.forEach((u) => u()); v = null; cola.length = 0; if (mostrando) mostrando.remove(); mostrando = null; cierra(); },
+  aqui: () => (v ? posicion() : null),
   info, conductor, comentar, punto, mas,
   pideAvisos: () => puedeAvisar() && Notification.permission === 'default',
   activaAvisos: async () => { try { await Notification.requestPermission(); } catch (e) {} },
