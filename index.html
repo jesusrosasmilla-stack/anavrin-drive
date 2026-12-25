@@ -22,8 +22,8 @@ if (location.protocol === 'http:' && location.hostname === 'drive.anavrinenginee
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="config.js?v=20261225204303"></script>
-<script src="vendor/anv-backend.js?v=20261225204303"></script>
+<script src="config.js?v=20261225210414"></script>
+<script src="vendor/anv-backend.js?v=20261225210414"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <style>
 @font-face{font-family:InterApp;src:url(vendor/fonts/inter-opsz.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -1014,6 +1014,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{regStart}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{regPhone}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Continuar con número de celular</button>
 <button onClick="{{regGoogle}}" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid #3A3A3C; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px; flex: none"><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">G</span>Continuar con Google</button>
+<button onClick="{{verManual}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Manual de uso</span><span style="font-size: 13px; color: #A6A6AD">Aprende a usar cada función, paso a paso</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9B97E" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Quiero pedir viajes: usar ANAVRIN como pasajero</button></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regSkip}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Ya tengo cuenta: entrar con la demo</button></sc-if>
 </sc-if>
@@ -1064,6 +1065,7 @@ button{font:inherit;cursor:pointer}
 </sc-if>
 <sc-if value="{{regIsPending}}" hint-placeholder-val="{{ false }}">
 <div style="border: 1px solid #333333; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; color: {{regStateColor}}">{{regState}}</span><span style="font-size: 13px; color: #A6A6AD">Celular {{regPhoneShown}} · Google {{regGoogleShort}} · {{regCity}}</span></div>
+<button onClick="{{verManual}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Manual de uso</span><span style="font-size: 13px; color: #A6A6AD">Aprende a usar cada función, paso a paso</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9B97E" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
 <button onClick="{{regCheck}}" style="min-height: 52px; border: 1px solid #3A3A3C; border-radius: 14px; background: none; color: #FFFFFF; font-weight: 600; font-size: 15px; flex: none">Revisar estado</button>
 <sc-if value="{{regCanFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{regFix}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none">Corregir y volver a enviar</button></sc-if>
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><button onClick="{{regApproveDemo}}" style="min-height: 56px; border: none; border-radius: 999px; background: #D9B97E; color: #000000; font-weight: 600; font-size: 16px; flex: none; margin-top: auto">Simular aprobación</button></sc-if>
@@ -1223,6 +1225,7 @@ button{font:inherit;cursor:pointer}
 <button onClick="{{toggleFoto}}" role="switch" aria-checked="{{fotoOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Mostrar mi foto y la de mi auto</span><span style="font-size: 13px; color: #A6A6AD">Tu pasajero te reconoce más rápido. Solo las ve durante el viaje.</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{fotoTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{fotoKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <button onClick="{{toggleMujer}}" role="switch" aria-checked="{{mujerOn}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Soy conductora mujer</span><span style="font-size: 13px; color: {{mujerColor}}">{{mujerSub}}</span></span><span style="width: 48px; height: 28px; border-radius: 999px; background: {{mujerTrack}}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{mujerKnob}}px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></span></button>
 <sc-if value="{{mujerErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #F4B4B4; font-weight: 600">{{mujerErr}}</span></sc-if></sc-if>
+<button onClick="{{verManual}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 18px; border: none; background: #1C1C1E; color: #FFFFFF; text-align: left; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Manual de uso</span><span style="font-size: 13px; color: #A6A6AD">Aprende a usar cada función, paso a paso</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9B97E" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ false }}"><button onClick="{{toPassenger}}" style="min-height: 44px; border: none; background: none; color: #A6A6AD; font-weight: 600; font-size: 13px; text-decoration: underline; flex: none">Cambiar a pasajero</button></sc-if>
 </sc-if>
 
@@ -1778,7 +1781,7 @@ class Component extends DCLogic {
         banner: s.chatOpen ? { text: 'Chat en progreso', cta: 'Reanudar', go: openDetail('chat'), bg: '#1F5FAD', fg: '#FFFFFF' } : null,
         gridTitle: 'Explora todos los temas de ayuda',
         grid: Object.keys(topics).map((k) => ({ label: topics[k][0], go: openDetail('help_' + k) })),
-        rows: [head('¿Necesitas algo más?'), link('Hablar con soporte', 'Chat con el equipo de ANAVRIN', 'chat', { icon: '?', bg: '#F2F2F7' })]
+        rows: [head('¿Necesitas algo más?'), { label: 'Manual de uso', sub: 'Cada función, paso a paso y con capturas', isSwitch: false, value: '›', icon: 'M', bg: '#F2F2F7', toggle: () => window.ANV_manual.abrir('pasajero') }, link('Hablar con soporte', 'Chat con el equipo de ANAVRIN', 'chat', { icon: '?', bg: '#F2F2F7' })]
       },
       chat: {
         title: 'Soporte ANAVRIN', sub: 'Asistente con apoyo de un agente humano', action: s.chatOpen ? 'Finalizar chat' : '', actionGo: () => this.setState({ chatOpen: false, chatMsgs: [] }),
@@ -2561,6 +2564,7 @@ class Component extends DCLogic {
         { label: 'Buzón', icon: I.mail, go: openDetail('inbox') }
       ],
       acctCards: [
+        { title: 'Manual de uso', sub: 'Aprende a usar cada función, paso a paso', badge: '?', ring: '#D9B97E', go: () => window.ANV_manual.abrir('pasajero') },
         { title: 'ANAVRIN Club', sub: 'Prueba 1 mes gratis: 10% de vuelta en puntos', badge: 'A', bg: 'linear-gradient(125deg, #2B2416 0%, #111113 62%)', fg: '#FFFFFF', ring: '#D9B97E', go: openDetail('club') },
         { title: 'Pase Viajero', sub: 'Ahorra en viajes al aeropuerto y fuera de Lima', badge: '%', go: openDetail('pass') },
         { title: 'Control de seguridad', sub: 'Aprende a viajar más seguro. Toca para avanzar', badge: s.safety + '/5', ring: '#1F5FAD', go: () => this.setState({ safety: s.safety < 5 ? s.safety + 1 : 5 }) },
@@ -2773,7 +2777,7 @@ class Component extends DCLogic {
           toggleMujer: () => ANV.setMujer(!on).then((r) => this.setState({ mujerErr: r.ok ? '' : r.error, mujer: r.ok ? !on : on }))
         };
       })(),
-      inApp: document.documentElement.classList.contains('en-app'), toPassenger: () => window.ANV_rol && window.ANV_rol('pasajero'),
+      inApp: document.documentElement.classList.contains('en-app'), toPassenger: () => window.ANV_rol && window.ANV_rol('pasajero'), verManual: () => window.ANV_manual.abrir('conductor'),
       real: R, demo: !R, regErr: s.regErr, onlineErr: s.onlineErr, ...realReg,
       regGoogleWho: R ? (ANV.googleName() ? ': ' + ANV.googleName() : '') : ': Luis Ramírez',
       regSendLabel: s.busy ? 'Enviando…' : 'Enviar solicitud',
@@ -3636,7 +3640,7 @@ class Component extends DCLogic {
   }
 
   // Aviso de nueva versión: revisa version.json cada minuto y al volver a la pestaña.
-  const CURRENT = '20261225204303';
+  const CURRENT = '20261225210414';
   const box = document.getElementById('update');
   let notified = false;
   document.getElementById('update-btn').addEventListener('click', () => location.reload());

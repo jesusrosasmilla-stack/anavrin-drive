@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // mapas, Firebase y demás: directo a la red
-  if (url.pathname.endsWith('version.json')) return; // siempre fresco
+  if (/version\.json$|\.pdf$/.test(url.pathname)) return; // siempre fresco
   const fresh = req.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.includes('/icons/');
   if (fresh) {
     e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return r; })
