@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild web/backend.js --bundle --format=iife --minify --target=es2019 --outfile=vendor/anv-backend.js && python3 build.py",
+    "manual": "node tools/manual-pdf.mjs",
     "emulators": "firebase emulators:start --project demo-anavrin",
     "test": "firebase emulators:exec --only auth,firestore --project demo-anavrin \"node --test tests/*.test.mjs\""
   },
