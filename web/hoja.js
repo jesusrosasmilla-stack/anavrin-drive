@@ -9,7 +9,10 @@ const CSS = `
 /* Barra flotante: el contenido pasa por detrás. */
 [data-pie]{position:absolute;left:0;right:0;bottom:0;z-index:600;display:flex;flex-direction:column;gap:8px;padding:26px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 34%,rgba(255,255,255,0));pointer-events:none}[data-pie]>*{pointer-events:auto}
 [data-hoja]::after{content:'';flex:none;height:env(safe-area-inset-bottom)}[data-hoja]:has(~[data-pie])::after{height:92px}[data-hoja]:has(~[data-pie]>.noinv)::after{height:162px}
-.cv-sh>div,.cv,.jg{border-bottom:env(safe-area-inset-bottom) solid transparent}
+.cv,.jg{border-bottom:env(safe-area-inset-bottom) solid transparent}
+/* Las hojas que se abren encima también son tarjetas sueltas. */
+.cv-sh>div{width:auto!important;flex:1;min-width:0;margin:0 8px max(8px,env(safe-area-inset-bottom));border-radius:34px!important}
+[data-mapa]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46px;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(to top,#fff,rgba(255,255,255,0))}.anv-dark [data-mapa]::after,#app-conductor [data-mapa]::after{background:linear-gradient(to top,#000,rgba(0,0,0,0))}[data-mapa]:has(~.suelta)::after{opacity:1}
 .zoomctl .grp{transition:opacity .2s}.hoja-alta .zoomctl .grp:nth-child(n+2),.hoja-alta .nearby,.hoja-alta .mapinfo{opacity:0;pointer-events:none}
 [data-vj=barra]{transition:width .9s linear}[data-vj=auto]{transition:left .9s linear}
 .anv-car{transition:transform .5s ease-out}
@@ -37,6 +40,10 @@ function pon(a) {
   if (mapa._alto == null) mapa._alto = parseFloat(mapa.style.height);
   hoja.style.marginTop = -20 - Math.max(0, a.alza) + 'px';
   mapa.style.height = mapa._alto + Math.max(0, -a.alza) + 'px';
+  // Al achicarla se separa de los bordes: queda como una tarjeta suelta, redonda en sus cuatro esquinas.
+  const f = Math.min(1, Math.max(0, -a.alza / 110)), m = 10 * f;
+  hoja.style.marginLeft = hoja.style.marginRight = m + 'px'; hoja.style.marginBottom = f ? 'calc(' + m + 'px + ' + f + ' * env(safe-area-inset-bottom))' : '';
+  const r = 30 + 6 * f + 'px ', b = 36 * f + 'px '; hoja.style.borderRadius = r + r + b + b; hoja.classList.toggle('suelta', f > 0.05);
   const sobre = mapa.querySelector('[data-sobre]'); if (sobre) sobre.style.transform = a.alza > 0 ? 'translateY(' + -Math.min(a.alza, mapa._alto - VER - 20) + 'px)' : '';
   mapa.classList.toggle('hoja-alta', a.alza > 40);
 }
