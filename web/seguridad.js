@@ -83,7 +83,7 @@ function envia(tipo, motivo) {
   listo.then((r) => {
     clearTimeout(lento); if (alerta !== a) return;
     a.fase = r.ok ? 'ok' : 'error'; a.hora = Date.now();
-    if (r.ok) sigueAlerta();
+    if (r.ok) { sigueAlerta(); window.ANV_informe.nota(tipo === 'sin_respuesta' ? 'No respondió a "¿Todo bien?" y se envió una alerta a ANAVRIN' : 'Alerta SOS enviada a ANAVRIN'); }
     pinta();
   });
   estado();
@@ -258,9 +258,10 @@ const quitaAviso = () => navigator.serviceWorker && navigator.serviceWorker.getR
 function pregunta(motivo) {
   const v = ruta.vigia, c = abre('pregunta', '¿Todo bien?'), num = el('b'), p = el('p', '', 'Si no respondes en '); num.setAttribute('role', 'timer');
   p.append(num, ' enviaremos una alerta a ANAVRIN con tu ubicación.');
+  window.ANV_informe.nota(motivo === 'desvio' ? 'El viaje se alejó de la ruta y la app preguntó "¿Todo bien?"' : 'El viaje tardó más de lo esperado y la app preguntó "¿Todo bien?"');
   const fin = () => { document.removeEventListener('visibilitychange', vuelve); quitaAviso(); };
   c.append(el('p', '', motivo === 'desvio' ? 'Tu viaje se alejó de la ruta hacia ' + String(viaje.destino.nombre).split(',')[0] + '.' : 'Tu viaje está tardando mucho más de lo esperado.'),
-    boton('p', 'Sí, todo bien', () => { fin(); v.bien(motivo, Date.now()); cierra(); }),
+    boton('p', 'Sí, todo bien', () => { fin(); window.ANV_informe.nota('El pasajero respondió que todo iba bien'); v.bien(motivo, Date.now()); cierra(); }),
     boton('r', 'No, necesito ayuda', () => { fin(); envia('dijo_no', motivo); }), p);
   // Con el celular bloqueado el reloj se congela. Cada salto cuenta como 1 minuto como máximo, y al volver quedan 30 segundos.
   let quedan = RESPUESTA * 1000, antes = Date.now();
@@ -311,7 +312,7 @@ function centro() {
 }
 
 window.ANV_seguridad = {
-  sos, compartir, centro, contactos: () => editar(),
+  sos, compartir, centro, contactos: (volver) => editar(volver ? () => { cierra(); volver(); } : undefined),
   yo: () => (fresca(yo) && yo.precision < 200 ? yo : null),
   // Cada cambio del viaje. alCambiar: la app se vuelve a dibujar.
   viaje(t, alCambiar) {

@@ -16,6 +16,7 @@ const CSS = `
 .gb-g audio{width:100%;height:40px}.gb-g div{display:flex;gap:8px}.cv-sh.gb .gb-g button{flex:1;min-height:44px;font-size:14px;background:#fff;color:#111}.cv-sh.gb.dk .gb-g button{background:#48484a;color:#fff}
 .gb-e{font-size:14px;font-weight:600;line-height:1.4;color:#b71c1c}.dk .gb-e{color:#ffc4be}
 `;
+const EXT = { 'audio/mp4': '.m4a', 'audio/ogg': '.ogg' };
 const boton = (cls, txt, fn) => { const b = btn(cls, '', '', fn); b.textContent = txt; return b; };
 const linea = (ic, txt) => { const d = el('div', 'gb-i'); d.innerHTML = svg(ic, 24); d.append(el('span', '', txt)); return d; };
 
@@ -34,6 +35,7 @@ const borra = (id) => op(['audios', 'trozos'], 'readwrite', (tx) => { tx.objectS
 const limpia = () => window.indexedDB && lista().then((l) => l.filter((a) => a.inicio < Date.now() - DIAS * 86400000).forEach((a) => borra(a.id)));
 
 // ---------- Grabación ----------
+let ultimo = Promise.resolve(); // la última parte del audio ya quedó guardada
 let viaje = null, cambio = () => {}, rec = null, hoja = null, pidiendo = false, error = '';
 const puede = () => !!(navigator.mediaDevices && window.MediaRecorder && window.indexedDB);
 const noche = () => { try { return localStorage.getItem('anv-audio-noche'); } catch (e) { return null; } };
@@ -48,7 +50,7 @@ async function inicia() {
   try {
     st = await navigator.mediaDevices.getUserMedia({ audio: true });
     await base();
-    const a = await window.ANV.sendMessage(t.id, { tipo: 'texto', texto: 'Aviso de seguridad: estoy grabando el audio de este viaje.' });
+    const a = await window.ANV.sendMessage(t.id, { tipo: 'texto', texto: 'Aviso de seguridad: estoy grabando el audio de este viaje.' + (window.ANV_informe.para() ? ' Al terminar lo enviaré a un contacto de confianza.' : '') });
     if (!a.ok) throw new Error('aviso');
     if (!viaje || viaje.id !== t.id || viaje.estado !== 'en_curso') throw new Error('fin');
   } catch (e) {
@@ -62,12 +64,13 @@ async function inicia() {
   const m = new MediaRecorder(st, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 24000 }), id = t.id + '-' + Date.now();
   const ficha = { id, destino: t.destino.nombre, conductor: t.conductorNombre || '', placa: t.placa || '', tipo: (m.mimeType || tipo || 'audio/webm').split(';')[0], inicio: Date.now(), dur: 0 };
   const yo = rec = { m, st, viaje: t.id };
+  let guardado = Promise.resolve(), fin; ultimo = new Promise((ok) => { fin = ok; }); m.onstop = () => guardado.then(fin, fin);
   // Un fallo al guardar detiene la grabación: no se deja creer que sigue.
   const falla = () => { if (rec === yo) { para(); error = 'La grabación se detuvo: no se pudo guardar en tu celular.'; cambio(); } };
   m.ondataavailable = (e) => {
     if (!e.data.size) return;
     ficha.dur = Math.round((Date.now() - ficha.inicio) / 1000);
-    e.data.arrayBuffer().then((b) => op(['audios', 'trozos'], 'readwrite', (tx) => { tx.objectStore('audios').put(ficha); tx.objectStore('trozos').add({ de: id, b }); })).catch(falla);
+    guardado = e.data.arrayBuffer().then((b) => op(['audios', 'trozos'], 'readwrite', (tx) => { tx.objectStore('audios').put(ficha); tx.objectStore('trozos').add({ de: id, b }); })).catch(falla);
   };
   st.getAudioTracks()[0].onended = () => { if (rec === yo) { para(); error = 'La grabación se detuvo: otra app tomó el micrófono.'; cambio(); } };
   yo.tope = setTimeout(para, MAX);
@@ -95,9 +98,10 @@ function cierra() { if (hoja) { hoja.querySelectorAll('audio').forEach((a) => { 
 function ofrece(deNoche) {
   const c = abre(deNoche ? 'Graba el audio de tus viajes de noche' : 'Grabar el audio de este viaje', true), err = el('div', 'gb-e'); err.setAttribute('role', 'alert');
   c.append(el('p', '', deNoche ? 'Tu celular puede grabar solo en los viajes de 9 p. m. a 5 a. m. Puedes apagarlo cuando quieras en Seguridad.' : 'Graba con tu celular mientras dura el viaje.'),
-    linea(CANDADO, 'El audio queda solo en tu celular. ANAVRIN no lo recibe. Se borra a los ' + DIAS + ' días, salvo que lo guardes.'),
+    linea(CANDADO, 'El audio queda en tu celular. ANAVRIN no lo recibe. Se borra a los ' + DIAS + ' días. Solo sale si tú lo envías.'),
     linea(PERSONA, 'Tu conductor recibe un aviso en el chat de que estás grabando.'),
     linea(CEL, 'Deja la app abierta: si bloqueas el celular, la grabación puede cortarse.'));
+  const q = el('div', 'gb-i'); q.style.cssText = 'flex-direction:column;gap:9px'; q.append(el('b', '', 'Al terminar, enviar el audio y el informe a:'), window.ANV_informe.elige(() => { cierra(); window.ANV_seguridad.contactos(() => ofrece(deNoche)); })); c.append(q);
   const g = boton('p', 'Grabar audio', async () => { g.disabled = true; g.textContent = 'Empezando…'; if (await inicia()) { if (deNoche && viaje.id !== DEMO) ponNoche(true); cierra(); } else { err.textContent = error; g.disabled = false; g.textContent = 'Grabar audio'; } });
   c.append(err, g, boton('s', 'Ahora no', () => { if (deNoche && viaje && viaje.id !== DEMO) ponNoche(false); cierra(); }));
 }
@@ -113,7 +117,8 @@ async function misAudios() {
     n.append(el('small', '', new Date(a.inicio).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + Math.max(1, Math.round(a.dur / 60)) + ' min · ' + [a.conductor, a.placa].filter(Boolean).join(', ')));
     const blob = () => trozos(a.id).then((p) => new Blob(p.map((x) => x.b), { type: a.tipo }));
     f.append(boton('', 'Escuchar', async () => { if (g.querySelector('audio')) return; const au = el('audio'); au.controls = true; au.src = URL.createObjectURL(await blob()); f.before(au); au.play().catch(() => {}); }),
-      boton('', 'Guardar', async () => { const u = URL.createObjectURL(await blob()), k = el('a'); k.href = u; k.download = 'viaje-anavrin-' + new Date(a.inicio).toISOString().slice(0, 16).replace(/[T:]/g, '-') + (a.tipo === 'audio/mp4' ? '.m4a' : a.tipo === 'audio/ogg' ? '.ogg' : '.webm'); k.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }),
+      boton('', 'Guardar', async () => { const u = URL.createObjectURL(await blob()), k = el('a'); k.href = u; k.download = 'viaje-anavrin-' + new Date(a.inicio).toISOString().slice(0, 16).replace(/[T:]/g, '-') + (EXT[a.tipo] || '.webm'); k.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }),
+      ...(window.ANV_informe.hay(a.id.replace(/-\d+$/, '')) ? [boton('', 'Enviar', () => { cierra(); window.ANV_informe.abre(a.id.replace(/-\d+$/, '')); })] : []),
       boton('', 'Borrar', async (e) => { if (e.target.textContent === 'Borrar') { e.target.textContent = '¿Seguro?'; return; } await borra(a.id); misAudios(); }));
     g.append(n, f); c.append(g);
   });
@@ -132,6 +137,8 @@ window.ANV_grabar = {
   fin() { para(); viaje = null; error = ''; cierra(); },
   boton: () => (rec ? grabando() : ofrece(viaje.id === DEMO || esNoche(Date.now()))),
   info: () => ({ on: !!rec, error, puede: puede() }),
+  // Los audios de un viaje, con su archivo, para enviarlos con el informe (web/informe.js).
+  async del(id) { await Promise.race([ultimo, new Promise((ok) => setTimeout(ok, 4000))]); const l = (await lista()).filter((a) => a.id.replace(/-\d+$/, '') === id); return Promise.all(l.map(async (a) => ({ ...a, ext: EXT[a.tipo] || '.webm', blob: new Blob((await trozos(a.id)).map((x) => x.b), { type: a.tipo }) }))); },
   misAudios, noche: () => noche() === '1', ponNoche
 };
 limpia();

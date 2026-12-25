@@ -12,6 +12,7 @@ import './cancelar.js';
 import './seguridad.js';
 import './viaje.js';
 import './grabar.js';
+import './informe.js';
 import { REGLAS } from './juego.js';
 import { conDemo } from './demo.js';
 import './afilia.js';
