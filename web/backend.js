@@ -6,7 +6,10 @@
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
 import './chat.js';
 import './llamada.js';
+import './cancelar.js';
+import './seguridad.js';
 import { REGLAS } from './juego.js';
+import { conDemo } from './demo.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
@@ -14,7 +17,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, writeBatch, runTransaction
+  onSnapshot, getDocs, serverTimestamp, Timestamp, limit, orderBy, writeBatch, runTransaction
 } from 'firebase/firestore';
 
 const params = new URLSearchParams(location.search);
@@ -133,6 +136,7 @@ if (ANV.real) {
   ANV.ready = new Promise((resolve) => {
     onAuthStateChanged(auth, async () => {
       await loadAccount();
+      ANV.cargaContactos().then(emit);
       if (first) { first = false; resolve(); }
       emit();
     });
@@ -283,7 +287,7 @@ if (ANV.real) {
     try { await updateDoc(doc(db, 'users', ANV.user.uid), { ...identity(ANV.profile.nombre, ciudad), actualizado: serverTimestamp() }); await loadAccount(); } catch (e) { console.warn(e); }
   };
   const clean = (v, n) => String(v || '').trim().slice(0, n);
-  ANV.saveDriver = async ({ nombre, ciudad, vehiculo, placa, color, dni, licenciaCategoria, licenciaVence, soatVence, docs }) => {
+  ANV.saveDriver = async ({ nombre, ciudad, vehiculo, placa, color, dni, licenciaCategoria, licenciaVence, soatVence, docs, mujer }) => {
     try {
       const u = auth.currentUser;
       await u.getIdToken(true);
@@ -292,12 +296,18 @@ if (ANV.real) {
         ...identity(nombre, ciudad), vehiculo: clean(vehiculo, 60), placa: clean(placa, 10).toUpperCase(), color: clean(color, 20),
         dni: clean(dni, 8), licenciaCategoria, licenciaVence, soatVence, docs: [...docs]
       };
-      if (ANV.driver) await updateDoc(ref, { ...data, estado: 'En revisión', actualizado: serverTimestamp() });
-      else await setDoc(ref, { ...data, estado: 'En revisión', creado: serverTimestamp(), actualizado: serverTimestamp() });
+      const guarda = (extra) => (ANV.driver ? updateDoc(ref, { ...data, ...extra, estado: 'En revisión', actualizado: serverTimestamp() })
+        : setDoc(ref, { ...data, ...extra, estado: 'En revisión', creado: serverTimestamp(), actualizado: serverTimestamp() }));
+      // Si el servidor aún no tiene la regla de conductoras, el registro se guarda igual, sin ese dato.
+      if (mujer || (ANV.driver && 'mujer' in ANV.driver)) await guarda({ mujer: !!mujer }).catch((e) => { if (e.code !== 'permission-denied') throw e; return guarda(); });
+      else await guarda();
       await loadAccount(); emit();
       return { ok: true };
     } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
   };
+  // Conductora mujer: ella lo indica y el administrador lo verifica. Solo con las dos cosas recibe esos pedidos.
+  ANV.esConductora = () => !!(ANV.driver && ANV.driver.mujer && ANV.driver.mujerOk);
+  ANV.setMujer = (mujer) => updateDoc(doc(db, 'drivers', ANV.user.uid), { mujer, actualizado: serverTimestamp() }).then(() => ({ ok: true }), (e) => ({ ok: false, error: e.code === 'permission-denied' ? 'Esta opción todavía no está activa. Inténtalo más tarde.' : ANV.errorText(e) }));
   // Cada documento va en drivers/{uid}/docs/{clave}, aparte de la ficha, para que la lista del administrador cargue rápido.
   ANV.uploadDriverDoc = async (key, prepared) => {
     try {
@@ -366,6 +376,8 @@ if (ANV.real) {
     if (ANV.user && ANV.driver && ANV.driver.estado === 'Aprobado') { try { await deleteDoc(doc(db, 'online', ANV.user.uid)); } catch (e) {} }
   };
   ANV.lastPosition = () => lastPos;
+  // Última ubicación que publicó un conductor en línea (cada 30 segundos). null si no la publica.
+  ANV.watchPos = (uid, cb) => onSnapshot(doc(db, 'online', uid), (s) => { const v = s.data({ serverTimestamps: 'estimate' }); cb(v ? { lat: v.lat, lng: v.lng, hora: v.actualizado ? v.actualizado.toMillis() : 0 } : null); }, () => cb(null));
 
   // ---------- Viajes ----------
   // Número al azar de 0 a n-1, difícil de adivinar.
@@ -375,41 +387,85 @@ if (ANV.real) {
     try {
       const nombre = (ANV.profile && ANV.profile.nombre || '').split(/\s+/)[0] || 'Pasajero';
       // El viaje nace con su código (solo lo ve el pasajero) y su señal de encuentro (la ven los dos).
-      const r = doc(collection(db, 'trips')), b = writeBatch(db);
+      const r = doc(collection(db, 'trips'));
       const datos = {
         pasajero: ANV.user.uid, pasajeroNombre: nombre, ciudad: t.ciudad, origen: t.origen, destino: t.destino,
         servicio: t.servicio, precio: t.precio, estado: 'buscando', creado: serverTimestamp(), actualizado: serverTimestamp()
       };
+      if (t.soloMujer) datos.soloMujer = true;
       // Viaje gratis: en el mismo paso se descuentan los puntos y el viaje dice cuánto cubre.
+      let quedan;
       if (t.gratis) {
         const s = await getDoc(misPuntos()), p = s.exists() ? s.data() : null;
         if (!p || p.puntos < REGLAS.meta) return { ok: false, error: 'Todavía no te alcanzan los puntos para un viaje gratis.' };
-        datos.descuento = Math.min(t.precio, REGLAS.cubre);
-        b.update(misPuntos(), { puntos: p.puntos - REGLAS.meta, canje: r.id, actualizado: serverTimestamp() });
+        datos.descuento = Math.min(t.precio, REGLAS.cubre); quedan = p.puntos - REGLAS.meta;
       }
-      b.set(r, datos);
-      b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
-      b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
-      try { await b.commit(); } catch (e) {
+      const pedir = (extra) => {
+        const b = writeBatch(db);
+        if (t.gratis) b.update(misPuntos(), { puntos: quedan, canje: r.id, actualizado: serverTimestamp() });
+        b.set(r, { ...datos, ...extra });
+        b.set(doc(r, 'privado', 'codigo'), { codigo: nuevoCodigo(), creado: serverTimestamp() });
+        b.set(doc(r, 'privado', 'senal'), { animal: azar(12), color: azar(6) });
+        return b.commit();
+      };
+      const sinPermiso = (e) => { if (e.code !== 'permission-denied') throw e; };
+      let listo = false;
+      // Si acaba de cancelar con un conductor, este pedido no se le ofrece otra vez a él (si el servidor ya tiene esa regla).
+      if (t.evita) await pedir({ evita: t.evita }).then(() => { listo = true; }, sinPermiso);
+      if (!listo) try { await pedir(); } catch (e) {
         // Si el servidor aún no tiene las reglas del código de viaje, el viaje se pide como antes, sin código ni chat.
-        if (e.code !== 'permission-denied' || t.gratis) throw e;
+        if (t.gratis || t.soloMujer) throw e;
+        sinPermiso(e);
         await setDoc(r, datos);
       }
       return { ok: true, id: r.id };
-    } catch (e) { return { ok: false, error: ANV.errorText(e) }; }
+    } catch (e) {
+      // Nunca se pide el viaje sin la preferencia a escondidas: la persona decide.
+      if (t.soloMujer && ANV.seguridadLista === false) return { ok: false, error: 'Pedir conductora mujer todavía no está activo. Elige otro servicio o quita esa opción para pedir tu viaje.' };
+      return { ok: false, error: ANV.errorText(e) };
+    }
   };
-  ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => s.exists() && cb({ id, ...s.data() }), () => {});
-  ANV.cancelTrip = async (id) => {
+  // Nadie aceptó todavía: el mismo pedido se abre a todos los conductores.
+  ANV.ampliaBusqueda = (id) => updateDoc(doc(db, 'trips', id), { soloMujer: false, actualizado: serverTimestamp() }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
+  // Una cancelación propia que el servidor aún no confirma no se avisa: podría rechazarla.
+  ANV.watchTrip = (id, cb) => onSnapshot(doc(db, 'trips', id), (s) => { if (s.exists() && !(s.data().estado === 'cancelado' && s.metadata.hasPendingWrites)) cb({ id, ...s.data() }); }, () => {});
+  // m = { motivo, detalle }: se guarda aparte, en cancelaciones/{viaje}, y solo lo lee el administrador.
+  ANV.cancelTrip = async (id, m) => {
     const fin = { estado: 'cancelado', actualizado: serverTimestamp() }, ref = doc(db, 'trips', id);
-    try {
-      if (!(ANV.puntos && ANV.puntos.canje === id)) return await updateDoc(ref, fin);
+    const cancela = async (m) => {
+      const anota = (x) => { if (m) x.set(doc(db, 'cancelaciones', id), nota('pasajero', m)); };
+      if (!(ANV.puntos && ANV.puntos.canje === id)) { const b = writeBatch(db); b.update(ref, fin); anota(b); return b.commit(); }
       // Era un viaje gratis: los puntos vuelven en el mismo paso.
-      await runTransaction(db, async (tx) => {
+      return runTransaction(db, async (tx) => {
         const p = (await tx.get(misPuntos())).data();
-        tx.update(ref, fin); tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() });
+        tx.update(ref, fin); tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() }); anota(tx);
       });
-    } catch (e) { console.warn('cancelar', e); }
+    };
+    try {
+      // Si el servidor aún no tiene las reglas del motivo, el viaje se cancela igual, sin guardarlo.
+      try { await cancela(m); } catch (e) { if (!m || e.code !== 'permission-denied') throw e; await cancela(); }
+      return { ok: true };
+    } catch (e) {
+      console.warn('cancelar', e);
+      return { ok: false, error: e.code === 'permission-denied' ? 'Este viaje ya no se puede cancelar.' : 'No se pudo cancelar. Revisa tu internet e inténtalo otra vez.' };
+    }
   };
+  const nota = (por, m) => ({ por, uid: ANV.user.uid, motivo: m.motivo, ...(m.detalle ? { detalle: m.detalle } : {}), creado: serverTimestamp() });
+  // El conductor cancela antes de iniciar. El pasajero se entera al momento y puede pedir otro.
+  ANV.driverCancelTrip = async (id, m) => {
+    try {
+      const b = writeBatch(db);
+      b.update(doc(db, 'trips', id), { estado: 'cancelado', canceladoPor: 'conductor', actualizado: serverTimestamp() });
+      b.set(doc(db, 'cancelaciones', id), nota('conductor', m));
+      await b.commit();
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.code === 'permission-denied' ? 'No se pudo cancelar el viaje. Pídele a tu pasajero que lo cancele desde su app.' : 'No se pudo cancelar. Revisa tu internet e inténtalo otra vez.' }; }
+  };
+  // El conductor canceló un viaje gratis: el pasajero recupera sus puntos.
+  ANV.recuperaPuntos = (id) => runTransaction(db, async (tx) => {
+    const p = (await tx.get(misPuntos())).data();
+    if (p && p.canje === id) tx.update(misPuntos(), { puntos: p.puntos + REGLAS.meta, canje: '', actualizado: serverTimestamp() });
+  }).catch((e) => console.warn('puntos', e));
   // Mis viajes (historial real): como pasajero o como conductor, del más nuevo al más antiguo.
   ANV.myTrips = async (rol = 'pasajero') => {
     if (!ANV.user) return [];
@@ -441,6 +497,39 @@ if (ANV.real) {
     return (await ANV.myTrips(rol)).find((t) => max[t.estado] && Date.now() - (t.actualizado?.toMillis?.() || 0) < max[t.estado]) || null;
   };
 
+  // ---------- Seguridad: contactos de confianza y alertas SOS ----------
+  // seguridadLista: null = aún no se sabe, false = el servidor todavía no tiene estas reglas.
+  ANV.seguridadLista = null; ANV.contactos = [];
+  ANV.cargaContactos = async () => {
+    const uid = ANV.user && ANV.user.uid; if (!uid) { ANV.contactos = []; ANV.seguridadLista = null; return; }
+    let l = [];
+    try { l = JSON.parse(localStorage.getItem('anv-contactos-' + uid)) || []; } catch (e) {}
+    try { const s = await getDoc(doc(db, 'contactos', uid)); ANV.seguridadLista = true; if (s.exists()) l = s.data().lista; } catch (e) { if (e.code === 'permission-denied') ANV.seguridadLista = false; }
+    if (ANV.user && ANV.user.uid === uid) ANV.contactos = l;
+  };
+  // Quedan en este celular (para avisarles aunque falle el servidor) y en la cuenta (para que ANAVRIN pueda llamarlos).
+  ANV.guardaContactos = async (lista) => {
+    const uid = ANV.user.uid;
+    ANV.contactos = lista; try { localStorage.setItem('anv-contactos-' + uid, JSON.stringify(lista)); } catch (e) {}
+    try { await setDoc(doc(db, 'contactos', uid), { lista, actualizado: serverTimestamp() }); return { ok: true }; } catch (e) { return { ok: false }; }
+  };
+  // Devuelve el id enseguida y "listo", que se cumple solo cuando el servidor confirma que la guardó.
+  ANV.nuevaAlerta = (viaje, d) => {
+    const r = doc(collection(db, 'alertas'));
+    const envia = () => setDoc(r, { ...d, uid: ANV.user.uid, viaje, estado: 'abierta', creado: serverTimestamp(), actualizado: serverTimestamp() });
+    return { id: r.id, listo: envia().then(() => ({ ok: true }), (e) => ({ ok: false, code: e.code })) };
+  };
+  ANV.actualizaAlerta = (id, d) => updateDoc(doc(db, 'alertas', id), { ...d, actualizado: serverTimestamp() }).then(() => true, () => false);
+  ANV.alertaBien = (id) => ANV.actualizaAlerta(id, { bien: serverTimestamp() });
+  ANV.miraAlerta = (id, cb) => onSnapshot(doc(db, 'alertas', id), (s) => { if (s.exists() && !s.metadata.hasPendingWrites) cb({ id, ...s.data() }); }, () => {});
+  // Alerta sin cerrar de este viaje, para retomarla si la app se cerró.
+  ANV.alertaDe = async (viaje) => {
+    try {
+      const l = []; (await getDocs(query(collection(db, 'alertas'), where('uid', '==', ANV.user.uid), where('viaje', '==', viaje)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
+      return l.find((a) => a.estado !== 'cerrada') || null;
+    } catch (e) { return null; }
+  };
+
   // ---------- Juego y puntos ----------
   function misPuntos() { return doc(db, 'puntos', ANV.user.uid); }
   const juego = (id) => doc(db, 'trips', id, 'privado', 'juego');
@@ -458,6 +547,7 @@ if (ANV.real) {
         getDoc(doc(db, 'trips', ANV.puntos.canje)).then((d) => {
           const v = d.data(), max = v && { buscando: 15 * 60000, aceptado: 3 * 3600000 }[v.estado];
           if (max && Date.now() - v.actualizado.toMillis() > max) ANV.cancelTrip(d.id);
+          else if (v && v.estado === 'cancelado') ANV.recuperaPuntos(d.id);
         }).catch(() => {});
       }
     }, () => { ANV.puntos = null; cb(null); });
@@ -583,7 +673,7 @@ if (ANV.real) {
     const rows = [];
     us.forEach((d) => { const v = d.data(); rows.push({ id: d.id, tipo: 'Pasajero', nombre: v.nombre, celular: v.celular, google: v.google, email: v.email || '', ciudad: v.ciudad, fecha: iso(v.creado), estado: 'Activo' }); });
     ds.forEach((d) => { const v = d.data(); rows.push({ id: d.id, tipo: 'Conductor', nombre: v.nombre, celular: v.celular, google: v.google, email: v.email || '', ciudad: v.ciudad, fecha: iso(v.creado), estado: v.estado, vehiculo: v.vehiculo + ' · ' + v.placa + (v.color ? ' · ' + v.color : ''),
-      ficha: { dni: v.dni || '', licenciaCategoria: v.licenciaCategoria || '', licenciaVence: v.licenciaVence || '', soatVence: v.soatVence || '', docs: v.docs || [] } }); });
+      ficha: { dni: v.dni || '', licenciaCategoria: v.licenciaCategoria || '', licenciaVence: v.licenciaVence || '', soatVence: v.soatVence || '', docs: v.docs || [], mujer: !!v.mujer, mujerOk: !!v.mujerOk } }); });
     rows.sort((a, b) => b.fecha.localeCompare(a.fecha));
     return rows;
   };
@@ -592,7 +682,32 @@ if (ANV.real) {
     const l = []; (await getDocs(query(collection(db, 'trips'), where('descuento', '>', 0)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
     return l.filter((t) => t.estado === 'terminado').sort((a, b) => (a.descuentoPagado ? 1 : 0) - (b.descuentoPagado ? 1 : 0) || b.actualizado.toMillis() - a.actualizado.toMillis());
   };
+  // Las últimas cancelaciones con su motivo y los datos del viaje.
+  ANV.cancellations = async () => {
+    const l = []; (await getDocs(query(collection(db, 'cancelaciones'), orderBy('creado', 'desc'), limit(50)))).forEach((d) => l.push({ id: d.id, ...d.data() }));
+    return Promise.all(l.map(async (c) => { const t = await getDoc(doc(db, 'trips', c.id)); return { ...c, viaje: t.exists() ? t.data() : null }; }));
+  };
+  // Alertas SOS en vivo, de la más nueva a la más antigua, con los datos del viaje, las dos personas y los contactos.
+  ANV.watchAlertas = (cb) => {
+    const datos = {}; // una sola lectura por alerta
+    const lee = (...ruta) => getDoc(doc(db, ...ruta)).then((s) => (s.exists() ? s.data() : null), () => null);
+    const busca = async (a) => {
+      const viaje = await lee('trips', a.viaje);
+      const [pasajero, conductor, contactos] = await Promise.all([lee('users', a.uid), viaje && viaje.conductor ? lee('drivers', viaje.conductor) : null, lee('contactos', a.uid)]);
+      return { trip: viaje, pasajero, conductor, contactos: (contactos && contactos.lista) || [] };
+    };
+    let turno = 0;
+    return onSnapshot(query(collection(db, 'alertas'), orderBy('creado', 'desc'), limit(30)), async (qs) => {
+      const yo = ++turno, l = []; qs.forEach((d) => l.push({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+      const r = await Promise.all(l.map(async (a) => ({ ...a, ...(await (datos[a.id] = datos[a.id] || busca(a))) })));
+      if (yo === turno) cb(r);
+    }, (e) => cb(null, e));
+  };
+  ANV.atiendeAlerta = (id, estado) => updateDoc(doc(db, 'alertas', id), { estado, [estado]: serverTimestamp(), atendio: ANV.user.uid }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
+  ANV.setMujerOk = (uid, mujerOk) => updateDoc(doc(db, 'drivers', uid), { mujerOk }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.payFreeTrip = (id) => updateDoc(doc(db, 'trips', id), { descuentoPagado: true }).then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
   ANV.setDriverEstado = (uid, estado) => updateDoc(doc(db, 'drivers', uid), { estado, revisado: serverTimestamp(), revisadoPor: ANV.user.uid })
     .then(() => ({ ok: true }), (e) => ({ ok: false, error: ANV.errorText(e) }));
+
+  conDemo(ANV); // al final: envuelve las funciones ya definidas
 }
