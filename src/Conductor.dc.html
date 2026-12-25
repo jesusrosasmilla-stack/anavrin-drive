@@ -86,7 +86,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 </div>
 </sc-if>
 
-<div style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
+<div data-mapa="1" style="position: relative; flex: none; height: {{mapH}}px; overflow: hidden">
 <svg width="390" height="100%" viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block">
 <rect width="390" height="600" fill="#2B2B30"></rect>
 <rect x="98" y="-7" width="35" height="44" rx="3" fill="#161618"></rect>
@@ -217,8 +217,8 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 </div>
 </div>
 
-<div style="flex: 1; margin-top: -20px; position: relative; background: #000000; border-radius: 20px 20px 0 0; border-top: 1px solid #222222; padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
-<div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A3A; align-self: center; flex: none"></div>
+<div data-hoja="1" style="flex: 1; min-height: 0; margin-top: -20px; position: relative; background: #000000; border-radius: 30px 30px 0 0; border-top: 0.5px solid #3A3A3C; box-shadow: 0 -14px 40px rgba(0,0,0,0.5); padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+<button data-asa="1" type="button" aria-label="Subir o bajar la hoja"><i></i></button>
 
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes{{enLinea}} · 0% comisión</span></div>

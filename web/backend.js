@@ -4,6 +4,7 @@
 //   viajes, calificaciones y panel de administrador.
 // - Con ?emulador=1 en la dirección usa los emuladores locales de Firebase (para probar sin costo).
 // Se empaqueta con esbuild en vendor/anv-backend.js (npm run build).
+import './hoja.js';
 import './chat.js';
 import './llamada.js';
 import './cancelar.js';
