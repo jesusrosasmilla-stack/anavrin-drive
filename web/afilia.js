@@ -20,6 +20,7 @@ const CSS = `.af{position:absolute;inset:0;z-index:3000;display:flex;flex-direct
 .af-f{box-sizing:border-box;background:#151516;padding:18px;overflow-y:auto}
 .af-f h3{margin:0 0 4px;font-size:22px}.af-f .fi-grid,.af-f .fi-data{grid-template-columns:repeat(2,minmax(0,1fr))}.af-f .fi-doc img{height:84px}
 .af-f .fi-actions{position:sticky;bottom:-18px;margin:16px -18px -18px;padding:12px 18px;background:#151516}
+.af-con [data-asa]{background:linear-gradient(#000 45%,rgba(0,0,0,0))}.af-con [data-asa] i{background:#3a3a3a}
 .af-t{animation:afT .7s ease-out infinite alternate}
 @keyframes afT{from{box-shadow:0 0 0 0 rgba(217,185,126,.95)}to{box-shadow:0 0 0 7px rgba(217,185,126,.6)}}
 @media (prefers-reduced-motion:reduce){.af-t{animation:none;box-shadow:0 0 0 5px #D9B97E}}`;
@@ -88,7 +89,7 @@ const PASOS = [
       Object.fromEntries(ANV.DRIVER_DOCS.map((x) => [x.key, { tipo: 'image/svg+xml', data: foto(x.key) }])));
     return { nodo: n, baja: tramo(p, 0.15, 0.6), toca: ok ? '' : 'Aprobar' };
   } },
-  { de: CON, ms: 6000, n: 'Aprobado: ya puede conectarse y recibir viajes. Ahora mira uno completo.', ve: (p) => ({ ...con({ reg: 'done' }, {}, { mujerSub: 'Para recibir pedidos que prefieren conductora. ANAVRIN lo verifica.' }), baja: tramo(p, 0.35, 0.6), toca: 'GO' }) }
+  { de: CON, ms: 6000, n: 'Aprobado: ya puede conectarse y recibir viajes. Ahora mira uno completo.', ve: (p) => ({ ...con({ reg: 'done' }, {}, { mujerSub: 'Para recibir pedidos que prefieren conductora. ANAVRIN lo verifica.' }), toca: 'Conectarme' }) }
 ];
 
 let a = null; // la afiliación en marcha
@@ -98,6 +99,7 @@ function dibuja() {
   if (clave !== a.clave) {
     a.clave = clave;
     caja.replaceChildren(...(v.nodo ? [v.nodo] : ANV_pinta(v.app, v.cambios, v.extra)));
+    caja.classList.toggle('af-con', v.app === 'conductor');
     caja.classList.toggle('anv-dark', v.app === 'pasajero' && document.getElementById('app-pasajero').classList.contains('anv-dark'));
   }
   if (v.baja != null) { const l = [...caja.querySelectorAll('[style*="overflow-y: auto"]')][0]; if (l) l.scrollTop = v.baja * (l.scrollHeight - l.clientHeight); }
