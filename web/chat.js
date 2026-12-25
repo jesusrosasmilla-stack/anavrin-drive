@@ -421,7 +421,7 @@ window.ANV_chat = {
     const c = chats[app]; if (!c || c.wa === tel) return;
     c.wa = tel;
     // Si el aviso ya está abierto, se actualiza con la respuesta del conductor.
-    const o = frameOf(app).querySelector('.cv-sh.wa'); if (o) { o.remove(); this.whatsapp(app); }
+    const o = frameOf(app).querySelector('.cv-sh.wa:not([data-sombra])'); if (o) { o.remove(); this.whatsapp(app); }
   },
   // WhatsApp siempre muestra el número de quien escribe: se avisa antes de salir de la app.
   whatsapp(app) {
