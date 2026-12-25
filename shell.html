@@ -122,16 +122,16 @@ html.en-app main{padding:0}
 html.en-app .frame{border-radius:0;box-shadow:none}
 footer{text-align:center;color:#8A8A8A;font-size:12px;padding:0 16px 32px}
 html.en-app header{display:none}
-#rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
-#rol[hidden]{display:none}
-#rol img{width:72px;height:72px;border-radius:18px}
-#rol h1{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}
-#rol p{margin:0 0 8px;color:#A8A8A8;font-size:15px}
-#rol button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;border-radius:18px;padding:18px;text-align:left;border:none}
-#rol button b{font-size:20px;font-weight:800}
-#rol button span{font-size:14px;opacity:.75}
-#rol .pax{background:#fff;color:#000}
-#rol .drv{background:#D9B97E;color:#000}
+.rol{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px 22px}
+.rol[hidden]{display:none}
+.rol img{width:72px;height:72px;border-radius:18px}
+.rol h1{margin:6px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.rol p{margin:0 0 8px;color:#A8A8A8;font-size:15px}
+.rol button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;border-radius:18px;padding:18px;text-align:left;border:none}
+.rol button b{font-size:20px;font-weight:800}
+.rol button span{font-size:14px;opacity:.75}
+.rol .pax{background:#fff;color:#000}
+.rol .drv{background:#D9B97E;color:#000}
 @media (max-width:900px){.frame{border-radius:0;box-shadow:none}main{padding:8px 0 24px}}
 .sos-l{display:flex;flex-direction:column;gap:12px;margin:18px 0}
 .sos-c{background:#1F1F21;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -179,7 +179,7 @@ html.en-app header{display:none}
 <p class="adm-note" id="adm-note">Prototipo: aquí ves las cuentas creadas desde este navegador más registros de ejemplo. En la versión final se guardan en una base de datos segura y el panel pide inicio de sesión de administrador.</p>
 </div>
 </section>
-<section id="rol" hidden aria-labelledby="rol-t"><img src="icons/icon-192.png" alt=""><h1 id="rol-t">Bienvenido a ANAVRIN</h1><p>¿Cómo quieres usar la app?</p>
+<section id="rol" class="rol" hidden aria-labelledby="rol-t"><img src="icons/icon-192.png" alt=""><h1 id="rol-t">Bienvenido a ANAVRIN</h1><p>¿Cómo quieres usar la app?</p>
 <button type="button" class="pax" data-rol="pasajero"><b>Soy pasajero</b><span>Pide viajes, motos y envíos en todo el Perú</span></button>
 <button type="button" class="drv" data-rol="conductor"><b>Soy conductor</b><span>Maneja con ANAVRIN y gana con 0% de comisión</span></button>
 <p style="font-size:12px;margin-top:6px">Puedes cambiarlo después desde tu cuenta.</p></section>
@@ -651,10 +651,11 @@ const REG = {
     });
     box.appendChild(ctr);
   }
+  const comps = {};
   function mount(key) {
     const tpl = document.getElementById('tpl-' + key);
     const host = document.getElementById('app-' + key);
-    const comp = new APPS[key]({});
+    const comp = comps[key] = new APPS[key]({});
     const src = Array.from(tpl.content.childNodes);
     comp._render = function () {
       const sel = '[style*="overflow-y: auto"]';
@@ -676,6 +677,13 @@ const REG = {
     comp._render();
   }
   Object.keys(APPS).forEach(mount);
+  // Dibuja una pantalla con otros datos sin tocar la app abierta (web/afilia.js).
+  // cambios = { state, campos }: estado y campos propios de la copia. extra: valores que reemplazan a los calculados.
+  window.ANV_pinta = (key, cambios, extra) => {
+    const copia = Object.assign(Object.create(comps[key]), cambios.campos, { state: { ...comps[key].state, ...cambios.state }, setState() {} }), out = [];
+    renderNodes(Array.from(document.getElementById('tpl-' + key).content.childNodes), { ...copia.renderVals(), ...extra }, out);
+    return out;
+  };
   // Dentro de la app instalada se muestra solo una app a la vez, a pantalla completa.
   // En celulares la dirección normal también abre la app real a pantalla completa (sin la maqueta de escritorio).
   const qp = new URLSearchParams(location.search);
@@ -847,31 +855,25 @@ const REG = {
   });
   // Ficha del conductor: datos, fotos y documentos para revisar antes de aprobar.
   const fiDlg = document.getElementById('adm-ficha');
-  async function openFicha(uid) {
-    const r = realRows.find((x) => x.id === uid); if (!r) return;
+  const fichaSub = (r) => r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
+  function fichaDatos(r) {
     const fi = r.ficha || { docs: [] };
     const today = new Date().toISOString().slice(0, 10);
     const miss = '<span class="fi-miss">Falta</span>';
     const venc = (v) => v ? esc(v) + (v < today ? ' <b style="color:#F4B4B4">VENCIDO</b>' : '') : miss;
-    document.getElementById('fi-title').textContent = r.nombre;
-    document.getElementById('fi-sub').textContent = r.vehiculo + ' · ' + r.ciudad + ' · ' + (r.celular || '');
-    document.getElementById('fi-data').innerHTML = [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)], ['Conductora mujer', !fi.mujer ? 'No lo indicó' : fi.mujerOk ? 'Verificada ✓' : '<b style="color:#F0D7A6">Por verificar con su DNI y foto</b>']]
+    return [['DNI', fi.dni ? esc(fi.dni) : miss], ['Licencia', fi.licenciaCategoria ? esc(fi.licenciaCategoria) : miss], ['Licencia vence', venc(fi.licenciaVence)], ['SOAT vence', venc(fi.soatVence)], ['Estado', esc(r.estado)], ['Conductora mujer', !fi.mujer ? 'No lo indicó' : fi.mujerOk ? 'Verificada ✓' : '<b style="color:#F0D7A6">Por verificar con su DNI y foto</b>']]
       .map((x) => '<div><span>' + x[0] + '</span>' + x[1] + '</div>').join('');
-    const grid = document.getElementById('fi-docs');
-    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
-    document.getElementById('fi-err').textContent = '';
-    document.getElementById('fi-actions').innerHTML = (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
+  }
+  function fichaBotones(r) {
+    const fi = r.ficha || { docs: [] };
+    return (r.estado !== 'Aprobado' ? '<button type="button" style="background:#D9B97E;color:#000" data-e="Aprobado">Aprobar</button>' : '')
       + (r.estado !== 'Rechazado' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="Rechazado">Rechazar</button>' : '')
       + (r.estado !== 'En revisión' ? '<button type="button" style="background:#2A2A2A;color:#fff" data-e="En revisión">Pedir que corrija</button>' : '')
       + (fi.mujer ? '<button type="button" style="background:#2A2A2A;color:#fff" data-mujer="' + (fi.mujerOk ? '0' : '1') + '">' + (fi.mujerOk ? 'Quitar verificación de conductora' : 'Verificar como conductora') + '</button>' : '')
       + '<button type="button" style="background:#fff;color:#000" data-close="1">Cerrar</button>';
-    fiDlg.dataset.uid = uid;
-    fiDlg._docs = null;
-    if (!fiDlg.open) fiDlg.showModal();
-    let docs = {};
-    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
-    fiDlg._docs = docs;
-    grid.innerHTML = ANV.DRIVER_DOCS.map((x) => {
+  }
+  function fichaDocs(docs) {
+    return ANV.DRIVER_DOCS.map((x) => {
       const d = docs[x.key];
       if (!d) return '<div class="fi-doc"><b>' + esc(x.label) + '</b><span class="fi-miss">No lo subió</span></div>';
       const view = d.tipo === 'application/pdf'
@@ -879,6 +881,25 @@ const REG = {
         : '<img alt="' + esc(x.label) + '" src="' + esc(d.data) + '" data-open="' + x.key + '">';
       return '<div class="fi-doc"><b>' + esc(x.label) + '</b>' + view + '</div>';
     }).join('');
+  }
+  // La misma ficha con datos de ejemplo, para la demostración (web/afilia.js).
+  window.ANV_ficha = (r, docs) => '<h3>' + esc(r.nombre) + '</h3><p style="margin:0;color:#A8A8A8;font-size:14px">' + esc(fichaSub(r)) + '</p><div class="fi-data">' + fichaDatos(r) + '</div><div class="fi-grid">' + fichaDocs(docs) + '</div><div class="fi-actions">' + fichaBotones(r) + '</div>';
+  async function openFicha(uid) {
+    const r = realRows.find((x) => x.id === uid); if (!r) return;
+    document.getElementById('fi-title').textContent = r.nombre;
+    document.getElementById('fi-sub').textContent = fichaSub(r);
+    document.getElementById('fi-data').innerHTML = fichaDatos(r);
+    const grid = document.getElementById('fi-docs');
+    grid.innerHTML = '<p style="color:#A8A8A8">Cargando documentos…</p>';
+    document.getElementById('fi-err').textContent = '';
+    document.getElementById('fi-actions').innerHTML = fichaBotones(r);
+    fiDlg.dataset.uid = uid;
+    fiDlg._docs = null;
+    if (!fiDlg.open) fiDlg.showModal();
+    let docs = {};
+    try { docs = await ANV.driverDocs(uid); } catch (e) { document.getElementById('fi-err').textContent = ANV.errorText(e); }
+    fiDlg._docs = docs;
+    grid.innerHTML = fichaDocs(docs);
   }
   fiDlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return fiDlg.close();

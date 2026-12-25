@@ -221,7 +221,7 @@ a{color:#D9B97E}a:hover{color:#F0D7A6}
 <div style="width: 40px; height: 4px; border-radius: 2px; background: #3A3A3A; align-self: center; flex: none"></div>
 
 <sc-if value="{{isOff}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes · 6 h 20 min en línea · 0% comisión</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0"><span style="font-size: 13px; color: #98989F; font-weight: 600">Ganancias de hoy</span><span style="font-size: 40px; font-weight: 700; letter-spacing: -0.03em">S/ {{earned}}</span><span style="font-size: 13px; color: #98989F">{{trips}} viajes{{enLinea}} · 0% comisión</span></div>
 <div style="background: #1C1C1E; border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center">
 <span style="width: 40px; height: 40px; border-radius: 50%; background: #D9B97E; color: #000000; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none">S/</span>
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">Plan diario activo</span><span style="font-size: 13px; color: #98989F">S/ 15 al día y te quedas con el 100% de cada viaje.</span></span>
@@ -550,7 +550,7 @@ class Component extends DCLogic {
       isOff: s.step === 0, isWaiting: s.step === 1, isRequest: s.step === 2, isTrip: s.step === 3, isPaid: s.step === 4,
       statusLabel: online ? 'En línea' : 'Desconectado',
       statusBg: online ? '#FFFFFF' : '#2C2C2E', statusFg: online ? '#000000' : '#FFFFFF', statusDot: online ? '#2E9E5B' : '#777777',
-      earned: s.earned.toFixed(2), trips: s.trips,
+      earned: s.earned.toFixed(2), trips: s.trips, enLinea: R ? '' : ' · 6 h 20 min en línea',
       homeMode: s.homeMode, homeTrack: s.homeMode ? '#D9B97E' : '#3A3A3A', homeKnob: s.homeMode ? 23 : 3,
       toggleHome: () => this.setState({ homeMode: !s.homeMode }),
       goOnline: go(1), goOff: go(0), goRequest: go(2), goWaiting: go(1),

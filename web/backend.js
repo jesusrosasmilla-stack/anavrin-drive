@@ -12,6 +12,7 @@ import './viaje.js';
 import './grabar.js';
 import { REGLAS } from './juego.js';
 import { conDemo } from './demo.js';
+import './afilia.js';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber,
